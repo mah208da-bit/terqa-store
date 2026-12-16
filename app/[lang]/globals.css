@@ -1,0 +1,529 @@
+:root {
+  --emerald: #0e4a3a;
+  --emerald-deep: #082f25;
+  --gold: #b08d4a;
+  --gold-soft: #d9c392;
+  --ivory: #f7f3e8;
+  --sand: #ebe3cf;
+  --ink: #141414;
+  --muted: #4d4a42;
+
+  --font-display: "Reem Kufi", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
+
+  --gutter: clamp(16px, 4vw, 48px);
+  --maxw: 1200px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ---------- الشريط العلوي ---------- */
+.topbar {
+  background: var(--ink);
+  color: var(--ivory);
+  border-block-end: 3px solid var(--gold);
+}
+
+.topbar-inner {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: 12px var(--gutter);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "mark nav actions"
+    "search search search";
+  align-items: center;
+  gap: 12px 28px;
+}
+
+.wordmark {
+  grid-area: mark;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--gold-soft);
+}
+
+.wordmark.small {
+  font-size: 1.5rem;
+}
+
+.star-mark {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--gold);
+  flex: none;
+}
+
+.nav {
+  grid-area: nav;
+  display: none;
+  gap: 24px;
+  font-size: 0.95rem;
+}
+
+.nav a:hover {
+  color: var(--gold-soft);
+}
+
+.search {
+  grid-area: search;
+}
+
+.search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #5b5446;
+  border-radius: 2px;
+  background: #1f1f1f;
+  color: var(--ivory);
+  font: inherit;
+}
+
+.search input::placeholder {
+  color: #b9b2a1;
+}
+
+.actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 0.95rem;
+  justify-self: end;
+}
+
+.lang-switch {
+  color: var(--gold-soft);
+}
+
+.cart {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart-count {
+  min-width: 22px;
+  padding: 0 6px;
+  text-align: center;
+  background: var(--gold);
+  color: var(--ink);
+  border-radius: 11px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  line-height: 22px;
+}
+
+@media (min-width: 900px) {
+  .topbar-inner {
+    grid-template-columns: auto 1fr minmax(220px, 300px) auto;
+    grid-template-areas: "mark nav search actions";
+  }
+  .nav {
+    display: flex;
+  }
+}
+
+/* ---------- القسم الأول ---------- */
+.hero {
+  background: var(--emerald);
+  color: var(--ivory);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  padding: clamp(32px, 6vw, 72px) var(--gutter);
+  max-width: none;
+}
+
+.hero > * {
+  max-width: 100%;
+}
+
+.hero-text {
+  align-self: center;
+  max-width: 560px;
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.75rem, 9vw, 5.5rem);
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.hero h1 span {
+  display: block;
+}
+
+.hero h1 span:last-child {
+  color: var(--gold-soft);
+}
+
+.hero-text p {
+  margin-block-start: 20px;
+  font-size: 1.125rem;
+  max-width: 46ch;
+}
+
+.hero-buttons {
+  margin-block-start: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hero-art {
+  justify-self: center;
+  width: min(100%, 380px);
+}
+
+.arch {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: 1.1fr 0.9fr;
+    padding-inline: max(var(--gutter), calc((100vw - var(--maxw)) / 2 + var(--gutter)));
+  }
+  .hero-art {
+    justify-self: end;
+    width: min(100%, 400px);
+  }
+}
+
+/* ---------- الأزرار ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 28px;
+  border: 2px solid transparent;
+  border-radius: 2px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.btn-gold:hover {
+  background: var(--gold-soft);
+}
+
+.btn-line {
+  border-color: var(--gold-soft);
+  color: var(--ivory);
+}
+
+.btn-line:hover {
+  background: rgba(247, 243, 232, 0.1);
+}
+
+.btn-ink {
+  background: var(--ink);
+  color: var(--ivory);
+  width: 100%;
+}
+
+.btn-ink:hover {
+  background: var(--emerald);
+}
+
+/* ---------- الأقسام العامة ---------- */
+.section {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: clamp(40px, 7vw, 80px) var(--gutter);
+}
+
+.section-head {
+  margin-block-end: 28px;
+}
+
+.section-head h2,
+.perks h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.3;
+}
+
+.section-head p {
+  color: var(--muted);
+  margin-block-start: 4px;
+}
+
+/* ---------- الأقسام (التصنيفات) ---------- */
+.cat-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 560px) {
+  .cat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .cat-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.cat a {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 170px;
+  padding: 20px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+}
+
+.cat-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1.3;
+}
+
+.cat-sub {
+  font-size: 0.95rem;
+}
+
+/* أشرطة الأبلق بحسب اللون */
+.cat-emerald a {
+  color: var(--ivory);
+  background: repeating-linear-gradient(
+    180deg,
+    var(--emerald) 0 22px,
+    var(--emerald-deep) 22px 44px
+  );
+}
+
+.cat-ink a {
+  color: var(--ivory);
+  background: repeating-linear-gradient(180deg, #141414 0 22px, #262626 22px 44px);
+}
+
+.cat-gold a {
+  color: var(--ink);
+  background: repeating-linear-gradient(
+    180deg,
+    var(--gold-soft) 0 22px,
+    #c9ad74 22px 44px
+  );
+}
+
+.cat-sand a {
+  color: var(--ink);
+  background: repeating-linear-gradient(180deg, var(--sand) 0 22px, #e0d6bd 22px 44px);
+  border-color: #d3c8aa;
+}
+
+.cat a:hover .cat-name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+/* ---------- المنتجات التجريبية ---------- */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .product-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.product {
+  border: 1px solid #d3c8aa;
+  background: #fffdf6;
+}
+
+.product-img {
+  aspect-ratio: 4 / 5;
+  border-block-end: 1px solid #d3c8aa;
+}
+
+.img-1 {
+  background:
+    radial-gradient(circle at 50% 50%, var(--gold) 0 14%, transparent 15%),
+    repeating-linear-gradient(45deg, var(--emerald) 0 18px, var(--emerald-deep) 18px 36px);
+}
+
+.img-2 {
+  background:
+    radial-gradient(circle at 50% 50%, var(--ivory) 0 14%, transparent 15%),
+    repeating-linear-gradient(45deg, var(--ink) 0 18px, #2a2a2a 18px 36px);
+}
+
+.img-3 {
+  background:
+    radial-gradient(circle at 50% 50%, var(--emerald) 0 14%, transparent 15%),
+    repeating-linear-gradient(45deg, var(--gold-soft) 0 18px, #c9ad74 18px 36px);
+}
+
+.img-4 {
+  background:
+    radial-gradient(circle at 50% 50%, var(--gold) 0 14%, transparent 15%),
+    repeating-linear-gradient(45deg, var(--sand) 0 18px, #e0d6bd 18px 36px);
+}
+
+.product-body {
+  padding: 14px;
+  display: grid;
+  gap: 4px;
+}
+
+.product-body h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.price {
+  color: var(--muted);
+  margin-block-end: 8px;
+}
+
+/* ---------- مزايا المتجر ---------- */
+.perks {
+  background: var(--ink);
+  color: var(--ivory);
+  border-block-start: 3px solid var(--gold);
+}
+
+.perks-inner {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: clamp(40px, 7vw, 72px) var(--gutter);
+}
+
+.perks h2 {
+  color: var(--gold-soft);
+  margin-block-end: 28px;
+}
+
+.perks ul {
+  display: grid;
+  gap: 28px 40px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 700px) {
+  .perks ul {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1000px) {
+  .perks ul {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.perks li {
+  border-inline-start: 3px solid var(--gold);
+  padding-inline-start: 16px;
+}
+
+.perks h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.perks li p {
+  margin-block-start: 6px;
+  color: #ddd6c4;
+  max-width: 34ch;
+}
+
+/* ---------- التذييل ---------- */
+.footer {
+  background: var(--emerald-deep);
+  color: var(--ivory);
+}
+
+.footer-inner {
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: 28px var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
