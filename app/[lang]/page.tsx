@@ -125,7 +125,7 @@ export default async function Home({
             <a href={t.switchHref} className="lang-switch" lang={lang === "ar" ? "en" : "ar"}>
               {t.switchLabel}
             </a>
-            <a href="#">{t.account}</a>
+            <a href={`/${lang}/account`}>{t.account}</a>
             <a href="#" className="cart">
               {t.cart}
               <span className="cart-count">0</span>
