@@ -1,5 +1,8 @@
 import { notFound } from "next/navigation";
 import { dictionary, isLocale } from "@/lib/dictionary";
+import { getCategories } from "@/lib/categories";
+
+export const revalidate = 60;
 
 /* قوس دمشقي بحجارة أبلق: أشرطة متناوبة من الزمرد والعاجي داخل قوس مدبّب */
 function AblaqArch() {
@@ -93,6 +96,7 @@ export default async function Home({
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = dictionary[lang];
+  const categories = await getCategories(lang);
   const [heroLine1, heroLine2] = t.heroTitle.split("\n");
   const tones = ["emerald", "ink", "gold", "sand", "emerald", "ink"] as const;
 
@@ -158,11 +162,11 @@ export default async function Home({
             <p>{t.categoriesText}</p>
           </div>
           <ul className="cat-grid">
-            {t.categories.map((c, i) => (
-              <li key={c.name} className={`cat cat-${tones[i]}`}>
+            {categories.map((c, i) => (
+              <li key={c.slug} className={`cat cat-${tones[i % tones.length]}`}>
                 <a href="#">
                   <span className="cat-name">{c.name}</span>
-                  <span className="cat-sub">{c.count}</span>
+                  {c.count && <span className="cat-sub">{c.count}</span>}
                 </a>
               </li>
             ))}
