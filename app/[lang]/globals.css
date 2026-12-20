@@ -660,3 +660,198 @@ input:focus-visible {
 .btn-line-dark:hover {
   background: var(--sand);
 }
+
+/* ---------- المنتجات الحقيقية ---------- */
+.product-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-block-end: 1px solid #d3c8aa;
+}
+
+.product-body .btn-ink {
+  text-decoration: none;
+}
+
+.product-page {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 56px) var(--gutter);
+}
+
+.product-detail {
+  display: grid;
+  gap: 28px;
+  margin-block-start: 12px;
+}
+
+@media (min-width: 800px) {
+  .product-detail {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.product-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 1px solid #d3c8aa;
+}
+
+.product-detail h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.3;
+}
+
+.product-price {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.75rem;
+  margin-block: 8px;
+}
+
+.stock-in {
+  color: var(--emerald);
+  font-weight: 600;
+}
+
+.stock-out {
+  color: #9b2c2c;
+  font-weight: 600;
+}
+
+.product-desc {
+  margin-block-start: 16px;
+  max-width: 55ch;
+}
+
+/* ---------- لوحة الإدارة ---------- */
+.admin-wrap {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 56px) var(--gutter);
+}
+
+.admin-wrap h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1.3;
+  margin-block-end: 16px;
+}
+
+.admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 16px;
+}
+
+.admin-bar h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.admin-empty {
+  padding: 24px;
+  border: 1px dashed #b9ad8c;
+  color: var(--muted);
+}
+
+.admin-list {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border: 1px solid #d3c8aa;
+  background: #fffdf6;
+}
+
+.admin-item {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.admin-item span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.admin-thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border: 1px solid #d3c8aa;
+  flex: none;
+}
+
+.admin-thumb-empty {
+  background: repeating-linear-gradient(45deg, var(--sand) 0 10px, #e0d6bd 10px 20px);
+}
+
+.admin-form textarea,
+.admin-form select {
+  padding: 8px 14px;
+  border: 1px solid #b9ad8c;
+  border-radius: 2px;
+  background: #fffdf6;
+  font: inherit;
+  color: var(--ink);
+}
+
+.admin-form select {
+  min-height: 48px;
+}
+
+.admin-row {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .admin-row {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+
+.admin-check {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-check input {
+  min-height: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.btn-danger {
+  background: transparent;
+  border-color: #9b2c2c;
+  color: #9b2c2c;
+}
+
+.btn-danger:hover {
+  background: #f8e7e3;
+}
+
+.btn-line-dark,
+.btn-danger,
+.admin-list .btn {
+  text-decoration: none;
+}

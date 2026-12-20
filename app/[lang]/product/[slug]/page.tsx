@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { dictionary, isLocale } from "@/lib/dictionary";
+import {
+  formatPrice,
+  getProductBySlug,
+  productDescription,
+  productName,
+} from "@/lib/products";
+
+export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string; slug: string }>;
+}): Promise<Metadata> {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) return {};
+  const p = await getProductBySlug(slug);
+  if (!p) return {};
+  return {
+    title: `${productName(p, lang)} | ${dictionary[lang].brand}`,
+    description: productDescription(p, lang).slice(0, 160),
+  };
+}
+
+export default async function ProductPage({
+  params,
+}: {
+  params: Promise<{ lang: string; slug: string }>;
+}) {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) notFound();
+  const p = await getProductBySlug(slug);
+  if (!p) notFound();
+  const s = dictionary[lang].shop;
+
+  return (
+    <main className="product-page">
+      <a className="auth-brand" href={`/${lang}`}>
+        {s.back}
+      </a>
+      <div className="product-detail">
+        {p.image_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="product-photo" src={p.image_url} alt={productName(p, lang)} />
+        ) : (
+          <div className="product-photo img-1" aria-hidden="true" />
+        )}
+        <div>
+          <h1>{productName(p, lang)}</h1>
+          <p className="product-price">{formatPrice(p.price, p.currency, lang)}</p>
+          <p className={p.stock > 0 ? "stock-in" : "stock-out"}>
+            {p.stock > 0 ? s.inStock : s.outOfStock}
+          </p>
+          {productDescription(p, lang) && (
+            <p className="product-desc">{productDescription(p, lang)}</p>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,187 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import type { Product } from "@/lib/products";
+
+type Strings = Record<string, string>;
+type Category = { id: string; name: string };
+
+function makeSlug(name: string) {
+  const base = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `${base || "product"}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+export default function ProductForm({
+  lang,
+  t,
+  categories,
+  product,
+}: {
+  lang: string;
+  t: Strings;
+  categories: Category[];
+  product?: Product;
+}) {
+  const router = useRouter();
+  const [nameAr, setNameAr] = useState(product?.name_ar ?? "");
+  const [nameEn, setNameEn] = useState(product?.name_en ?? "");
+  const [descAr, setDescAr] = useState(product?.description_ar ?? "");
+  const [descEn, setDescEn] = useState(product?.description_en ?? "");
+  const [price, setPrice] = useState(product ? String(product.price) : "");
+  const [currency, setCurrency] = useState(product?.currency ?? "USD");
+  const [stock, setStock] = useState(product ? String(product.stock) : "0");
+  const [categoryId, setCategoryId] = useState(product?.category_id ?? "");
+  const [active, setActive] = useState(product?.is_active ?? true);
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const supabase = createClient();
+      let imageUrl = product?.image_url ?? null;
+
+      if (file) {
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+        const path = `${crypto.randomUUID()}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from("products")
+          .upload(path, file, { contentType: file.type });
+        if (upErr) throw upErr;
+        imageUrl = supabase.storage.from("products").getPublicUrl(path).data
+          .publicUrl;
+      }
+
+      const row = {
+        name_ar: nameAr.trim(),
+        name_en: nameEn.trim(),
+        description_ar: descAr.trim() || null,
+        description_en: descEn.trim() || null,
+        price: Number(price),
+        currency,
+        stock: Math.max(0, parseInt(stock, 10) || 0),
+        category_id: categoryId || null,
+        is_active: active,
+        image_url: imageUrl,
+      };
+
+      const { error: dbErr } = product
+        ? await supabase.from("products").update(row).eq("id", product.id)
+        : await supabase
+            .from("products")
+            .insert({ ...row, slug: makeSlug(nameEn || nameAr) });
+      if (dbErr) throw dbErr;
+
+      router.push(`/${lang}/admin`);
+      router.refresh();
+    } catch {
+      setError(t.error);
+      setBusy(false);
+    }
+  }
+
+  async function onDelete() {
+    if (!product || !window.confirm(t.confirmDelete)) return;
+    setBusy(true);
+    const { error: dbErr } = await createClient()
+      .from("products")
+      .delete()
+      .eq("id", product.id);
+    if (dbErr) {
+      setError(t.error);
+      setBusy(false);
+      return;
+    }
+    router.push(`/${lang}/admin`);
+    router.refresh();
+  }
+
+  return (
+    <form className="auth-form admin-form" onSubmit={onSubmit}>
+      <label>
+        <span>{t.nameAr}</span>
+        <input required value={nameAr} onChange={(e) => setNameAr(e.target.value)} />
+      </label>
+      <label>
+        <span>{t.nameEn}</span>
+        <input required dir="ltr" value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
+      </label>
+      <label>
+        <span>{t.descAr}</span>
+        <textarea rows={3} value={descAr} onChange={(e) => setDescAr(e.target.value)} />
+      </label>
+      <label>
+        <span>{t.descEn}</span>
+        <textarea rows={3} dir="ltr" value={descEn} onChange={(e) => setDescEn(e.target.value)} />
+      </label>
+      <div className="admin-row">
+        <label>
+          <span>{t.price}</span>
+          <input required type="number" min="0" step="0.01" dir="ltr" value={price} onChange={(e) => setPrice(e.target.value)} />
+        </label>
+        <label>
+          <span>{t.currency}</span>
+          <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
+            <option value="USD">USD</option>
+            <option value="SYP">SYP</option>
+          </select>
+        </label>
+        <label>
+          <span>{t.stock}</span>
+          <input required type="number" min="0" step="1" dir="ltr" value={stock} onChange={(e) => setStock(e.target.value)} />
+        </label>
+      </div>
+      <label>
+        <span>{t.category}</span>
+        <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+          <option value="">{t.noCategory}</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span>{t.image}</span>
+        {product?.image_url && !file && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="admin-thumb" src={product.image_url} alt="" />
+        )}
+        <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        <small>{t.imageHelp}</small>
+      </label>
+      <label className="admin-check">
+        <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+        <span>{t.active}</span>
+      </label>
+
+      {error && (
+        <p className="auth-msg auth-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="account-actions">
+        <button type="submit" className="btn btn-gold" disabled={busy}>
+          {busy ? t.saving : t.save}
+        </button>
+        <a className="btn btn-line-dark" href={`/${lang}/admin`}>
+          {t.cancel}
+        </a>
+        {product && (
+          <button type="button" className="btn btn-danger" disabled={busy} onClick={onDelete}>
+            {t.delete}
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}

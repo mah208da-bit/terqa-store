@@ -1,6 +1,11 @@
 import { notFound } from "next/navigation";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { getCategories } from "@/lib/categories";
+import {
+  formatPrice,
+  getLatestProducts,
+  productName,
+} from "@/lib/products";
 
 export const revalidate = 60;
 
@@ -97,6 +102,7 @@ export default async function Home({
   if (!isLocale(lang)) notFound();
   const t = dictionary[lang];
   const categories = await getCategories(lang);
+  const latest = await getLatestProducts(8);
   const [heroLine1, heroLine2] = t.heroTitle.split("\n");
   const tones = ["emerald", "ink", "gold", "sand", "emerald", "ink"] as const;
 
@@ -179,20 +185,44 @@ export default async function Home({
             <p>{t.newText}</p>
           </div>
           <ul className="product-grid">
-            {[1, 2, 3, 4].map((n) => (
-              <li key={n} className="product">
-                <div className={`product-img img-${n}`} aria-hidden="true" />
-                <div className="product-body">
-                  <h3>
-                    {t.sampleName} {n}
-                  </h3>
-                  <p className="price">{t.samplePrice}</p>
-                  <button type="button" className="btn btn-ink">
-                    {t.addToCart}
-                  </button>
-                </div>
-              </li>
-            ))}
+            {latest.length > 0
+              ? latest.map((p, i) => (
+                  <li key={p.id} className="product">
+                    <a href={`/${lang}/product/${p.slug}`}>
+                      {p.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          className="product-img"
+                          src={p.image_url}
+                          alt={productName(p, lang)}
+                        />
+                      ) : (
+                        <div className={`product-img img-${(i % 4) + 1}`} aria-hidden="true" />
+                      )}
+                    </a>
+                    <div className="product-body">
+                      <h3>{productName(p, lang)}</h3>
+                      <p className="price">{formatPrice(p.price, p.currency, lang)}</p>
+                      <a className="btn btn-ink" href={`/${lang}/product/${p.slug}`}>
+                        {t.shop.view}
+                      </a>
+                    </div>
+                  </li>
+                ))
+              : [1, 2, 3, 4].map((n) => (
+                  <li key={n} className="product">
+                    <div className={`product-img img-${n}`} aria-hidden="true" />
+                    <div className="product-body">
+                      <h3>
+                        {t.sampleName} {n}
+                      </h3>
+                      <p className="price">{t.samplePrice}</p>
+                      <button type="button" className="btn btn-ink">
+                        {t.addToCart}
+                      </button>
+                    </div>
+                  </li>
+                ))}
           </ul>
         </section>
 

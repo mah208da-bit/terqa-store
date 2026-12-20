@@ -22,7 +22,7 @@ export default async function Account({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, points, referral_code")
+    .select("full_name, points, referral_code, is_admin")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -50,6 +50,11 @@ export default async function Account({
         <a className="btn btn-gold" href={`/${lang}`}>
           {a.backHome}
         </a>
+        {profile?.is_admin && (
+          <a className="btn btn-line-dark" href={`/${lang}/admin`}>
+            {dictionary[lang].admin.account}
+          </a>
+        )}
         <LogoutButton lang={lang} label={a.logout} />
       </div>
     </main>
