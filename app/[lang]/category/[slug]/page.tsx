@@ -1,0 +1,68 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { dictionary, isLocale } from "@/lib/dictionary";
+import {
+  formatPrice,
+  getCategoryWithProducts,
+  productName,
+} from "@/lib/products";
+
+export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string; slug: string }>;
+}): Promise<Metadata> {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) return {};
+  const c = await getCategoryWithProducts(slug);
+  if (!c) return {};
+  return { title: `${lang === "ar" ? c.name_ar : c.name_en} | ${dictionary[lang].brand}` };
+}
+
+export default async function CategoryPage({
+  params,
+}: {
+  params: Promise<{ lang: string; slug: string }>;
+}) {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) notFound();
+  const c = await getCategoryWithProducts(slug);
+  if (!c) notFound();
+  const s = dictionary[lang].shop;
+
+  return (
+    <main className="product-page">
+      <a className="auth-brand" href={`/${lang}`}>
+        {s.back}
+      </a>
+      <h1>{lang === "ar" ? c.name_ar : c.name_en}</h1>
+      {c.products.length === 0 ? (
+        <p className="admin-empty">{s.emptyCategory}</p>
+      ) : (
+        <ul className="product-grid">
+          {c.products.map((p, i) => (
+            <li key={p.id} className="product">
+              <a href={`/${lang}/product/${p.slug}`}>
+                {p.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="product-img" src={p.image_url} alt={productName(p, lang)} />
+                ) : (
+                  <div className={`product-img img-${(i % 4) + 1}`} aria-hidden="true" />
+                )}
+              </a>
+              <div className="product-body">
+                <h3>{productName(p, lang)}</h3>
+                <p className="price">{formatPrice(p.price, p.currency, lang)}</p>
+                <a className="btn btn-ink" href={`/${lang}/product/${p.slug}`}>
+                  {s.view}
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}

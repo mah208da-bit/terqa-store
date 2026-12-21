@@ -75,3 +75,31 @@ export function productDescription(p: Product, lang: Locale) {
 }
 
 export { formatPrice } from "@/lib/format";
+
+export async function getCategoryWithProducts(
+  slug: string,
+): Promise<{ name_ar: string; name_en: string; products: Product[] } | null> {
+  try {
+    const supabase = publicClient();
+    if (!supabase) return null;
+    const { data: cat } = await supabase
+      .from("categories")
+      .select("id, name_ar, name_en")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (!cat) return null;
+    const { data } = await supabase
+      .from("products")
+      .select(COLUMNS)
+      .eq("category_id", cat.id)
+      .eq("is_active", true)
+      .order("created_at", { ascending: false });
+    return {
+      name_ar: cat.name_ar,
+      name_en: cat.name_en,
+      products: (data ?? []).map((p) => ({ ...p, price: Number(p.price) })) as Product[],
+    };
+  } catch {
+    return null;
+  }
+}

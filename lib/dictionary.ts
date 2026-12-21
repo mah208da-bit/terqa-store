@@ -60,6 +60,7 @@ export const dictionary = {
     shop: {
       view: "عرض المنتج",
       inStock: "متوفر",
+      emptyCategory: "ما في منتجات بهذا القسم بعد. ارجع قريباً.",
       outOfStock: "نفد من المخزون",
       back: "العودة إلى المتجر",
       notFound: "هذا المنتج غير موجود.",
@@ -295,6 +296,7 @@ export const dictionary = {
     shop: {
       view: "View product",
       inStock: "In stock",
+      emptyCategory: "No products in this category yet. Check back soon.",
       outOfStock: "Out of stock",
       back: "Back to the store",
       notFound: "This product does not exist.",

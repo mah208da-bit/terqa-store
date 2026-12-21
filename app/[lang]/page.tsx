@@ -168,7 +168,7 @@ export default async function Home({
           <ul className="cat-grid">
             {categories.map((c, i) => (
               <li key={c.slug} className={`cat cat-${tones[i % tones.length]}`}>
-                <a href="#">
+                <a href={`/${lang}/category/${c.slug}`}>
                   <span className="cat-name">{c.name}</span>
                   {c.count && <span className="cat-sub">{c.count}</span>}
                 </a>
