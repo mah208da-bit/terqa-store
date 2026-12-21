@@ -124,8 +124,8 @@ export default async function Home({
             ))}
           </nav>
 
-          <form className="search" role="search" action="#">
-            <input type="search" placeholder={t.search} aria-label={t.search} />
+          <form className="search" role="search" action={`/${lang}/search`}>
+            <input type="search" name="q" placeholder={t.search} aria-label={t.search} />
           </form>
 
           <div className="actions">

@@ -997,3 +997,6 @@ input:focus-visible {
 .policies section{margin:1.6rem 0}
 .policies ul{padding-inline-start:1.2rem;display:grid;gap:.5rem;line-height:1.8}
 .footer-inner a{color:inherit;text-decoration:underline}
+
+.search-page{margin:1rem 0}
+.search-page input{width:100%}

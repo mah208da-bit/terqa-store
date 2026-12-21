@@ -60,6 +60,8 @@ export const dictionary = {
     shop: {
       view: "عرض المنتج",
       inStock: "متوفر",
+      searchFor: "نتائج البحث عن",
+      noResults: "ما لقينا منتج بهالاسم. جرّب كلمة ثانية أو تصفّح الأقسام.",
       emptyCategory: "ما في منتجات بهذا القسم بعد. ارجع قريباً.",
       outOfStock: "نفد من المخزون",
       back: "العودة إلى المتجر",
@@ -296,6 +298,8 @@ export const dictionary = {
     shop: {
       view: "View product",
       inStock: "In stock",
+      searchFor: "Results for",
+      noResults: "No products found. Try another word or browse the categories.",
       emptyCategory: "No products in this category yet. Check back soon.",
       outOfStock: "Out of stock",
       back: "Back to the store",
