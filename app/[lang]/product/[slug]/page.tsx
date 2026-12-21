@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import AddToCartButton from "@/components/AddToCartButton";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import {
   formatPrice,
@@ -54,6 +55,25 @@ export default async function ProductPage({
           <p className={p.stock > 0 ? "stock-in" : "stock-out"}>
             {p.stock > 0 ? s.inStock : s.outOfStock}
           </p>
+          <div className="account-actions">
+            <AddToCartButton
+              disabled={p.stock <= 0}
+              label={dictionary[lang].cartPage.add}
+              addedLabel={dictionary[lang].cartPage.added}
+              item={{
+                id: p.id,
+                slug: p.slug,
+                name_ar: p.name_ar,
+                name_en: p.name_en,
+                price: p.price,
+                currency: p.currency,
+                image_url: p.image_url,
+              }}
+            />
+            <a className="btn btn-line-dark" href={`/${lang}/cart`}>
+              {dictionary[lang].cartPage.title}
+            </a>
+          </div>
           {productDescription(p, lang) && (
             <p className="product-desc">{productDescription(p, lang)}</p>
           )}

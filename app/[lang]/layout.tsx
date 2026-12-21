@@ -6,6 +6,7 @@ import "@fontsource/ibm-plex-sans-arabic/400.css";
 import "@fontsource/ibm-plex-sans-arabic/500.css";
 import "@fontsource/ibm-plex-sans-arabic/600.css";
 import "./globals.css";
+import { CartProvider } from "@/components/CartProvider";
 import { dictionary, isLocale, locales } from "@/lib/dictionary";
 
 export function generateStaticParams() {
@@ -39,7 +40,9 @@ export default async function LangLayout({
 
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
-      <body>{children}</body>
+      <body>
+        <CartProvider>{children}</CartProvider>
+      </body>
     </html>
   );
 }

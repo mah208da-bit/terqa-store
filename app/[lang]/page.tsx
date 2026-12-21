@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { dictionary, isLocale } from "@/lib/dictionary";
+import CartLink from "@/components/CartLink";
 import { getCategories } from "@/lib/categories";
 import {
   formatPrice,
@@ -132,10 +133,7 @@ export default async function Home({
               {t.switchLabel}
             </a>
             <a href={`/${lang}/account`}>{t.account}</a>
-            <a href="#" className="cart">
-              {t.cart}
-              <span className="cart-count">0</span>
-            </a>
+            <CartLink lang={lang} label={t.cart} />
           </div>
         </div>
       </header>

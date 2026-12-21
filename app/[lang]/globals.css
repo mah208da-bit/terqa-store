@@ -855,3 +855,135 @@ input:focus-visible {
 .admin-list .btn {
   text-decoration: none;
 }
+
+/* ---------- السلة والطلبات ---------- */
+.qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #b9ad8c;
+}
+
+.qty button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: #fffdf6;
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.qty button:hover {
+  background: var(--sand);
+}
+
+.qty span {
+  min-width: 36px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.link-btn {
+  border: 0;
+  background: none;
+  color: #9b2c2c;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.cart-total {
+  margin-block: 20px;
+  font-size: 1.25rem;
+}
+
+.checkout-grid {
+  display: grid;
+  gap: 32px;
+}
+
+@media (min-width: 800px) {
+  .checkout-grid {
+    grid-template-columns: 3fr 2fr;
+    align-items: start;
+  }
+}
+
+.checkout-grid h2,
+.account-h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.4rem;
+  margin-block: 8px 12px;
+}
+
+.pay-note {
+  padding: 12px 14px;
+  border-inline-start: 4px solid var(--gold);
+  background: #fffdf6;
+}
+
+.order-summary {
+  padding: 16px;
+  border: 1px solid #d3c8aa;
+  background: #fffdf6;
+}
+
+.order-summary ul {
+  display: grid;
+  gap: 8px;
+}
+
+.order-summary li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.status-select {
+  display: grid;
+  gap: 4px;
+}
+
+.status-select select {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #b9ad8c;
+  background: #fffdf6;
+  font: inherit;
+}
+
+.orders-list li {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.orders-list .admin-item span {
+  overflow-wrap: anywhere;
+}
+
+.auth-form textarea {
+  padding: 8px 14px;
+  border: 1px solid #b9ad8c;
+  border-radius: 2px;
+  background: #fffdf6;
+  font: inherit;
+  color: var(--ink);
+}
+
+.admin-wrap .admin-list a:hover {
+  text-decoration: underline;
+}
+
+/* payment methods */
+.pay-methods{border:0;padding:0;margin:0;display:grid;gap:.6rem}
+.pay-methods legend{font-weight:700;margin-bottom:.4rem}
+.pay-opt{display:flex;gap:.7rem;align-items:flex-start;padding:.8rem 1rem;border:1.5px solid rgba(0,0,0,.18);border-radius:10px;cursor:pointer;background:#fff}
+.pay-opt.on{border-color:#b8923a;box-shadow:0 0 0 2px rgba(184,146,58,.25)}
+.pay-opt input{margin-top:.3rem;width:auto}
+.pay-opt span{display:grid;gap:.2rem}
+.pay-opt small{opacity:.75;line-height:1.5}
+.sham-box{margin:1.2rem 0;padding:1rem 1.2rem;border:1.5px solid #b8923a;border-radius:12px;background:#fffaf0}
+.sham-account{line-height:1.9}
+.orders-list li{flex-wrap:wrap;gap:.6rem}

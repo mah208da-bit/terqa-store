@@ -28,4 +28,13 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/ar/account", "/en/account", "/ar/admin/:path*", "/en/admin/:path*"] };
+export const config = { matcher: [
+    "/ar/account",
+    "/en/account",
+    "/ar/checkout",
+    "/en/checkout",
+    "/ar/orders/:path*",
+    "/en/orders/:path*",
+    "/ar/admin/:path*",
+    "/en/admin/:path*",
+  ] };

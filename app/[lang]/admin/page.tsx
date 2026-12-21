@@ -27,6 +27,14 @@ export default async function AdminHome({
         {dictionary[lang].brand}
       </a>
       <h1>{t.title}</h1>
+      <p>
+        <a className="btn btn-line-dark" href={`/${lang}/admin/orders`}>
+          {dictionary[lang].orders.all}
+        </a>
+        <a className="btn btn-line-dark" href={`/${lang}/admin/settings`}>
+          {dictionary[lang].settings.link}
+        </a>
+      </p>
       <div className="admin-bar">
         <h2>{t.products}</h2>
         <a className="btn btn-gold" href={`/${lang}/admin/products/new`}>

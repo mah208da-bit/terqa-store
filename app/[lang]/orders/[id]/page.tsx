@@ -1,0 +1,138 @@
+import { notFound, redirect } from "next/navigation";
+import { dictionary, isLocale } from "@/lib/dictionary";
+import { formatPrice } from "@/lib/format";
+import PaymentReferenceForm from "@/components/PaymentReferenceForm";
+import { getSettings } from "@/lib/settings";
+import { createClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+
+type Item = { product_name: string; unit_price: number; quantity: number };
+
+export default async function OrderPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ lang: string; id: string }>;
+  searchParams: Promise<{ placed?: string }>;
+}) {
+  const { lang, id } = await params;
+  const { placed } = await searchParams;
+  if (!isLocale(lang)) notFound();
+  const t = dictionary[lang].orders;
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(`/${lang}/login`);
+
+  const { data: order } = await supabase
+    .from("orders")
+    .select(
+      "id, status, payment_method, payment_status, payment_reference, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, order_items(product_name, unit_price, quantity)",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (!order) notFound();
+
+  const isSham = order.payment_method === "sham_cash";
+  const settings = isSham && order.payment_status !== "paid" ? await getSettings(supabase) : {};
+  const tt = t as Record<string, string>;
+  const items = (order.order_items ?? []) as Item[];
+  const statusLabel = (t as Record<string, string>)[order.status] ?? order.status;
+  const date = new Date(order.created_at).toLocaleDateString(
+    lang === "ar" ? "ar-SY-u-nu-latn" : "en-US",
+  );
+
+  return (
+    <main className="admin-wrap">
+      <a className="auth-brand" href={`/${lang}`}>
+        {dictionary[lang].brand}
+      </a>
+      <h1>
+        {t.order} #{order.id.slice(0, 8)}
+      </h1>
+      {placed && (
+        <p className="auth-msg auth-info" role="status">
+          {t.thanks}
+        </p>
+      )}
+      <dl className="account-stats">
+        <div>
+          <dt>{t.status}</dt>
+          <dd>{statusLabel}</dd>
+          <small>
+            {t.date}: {date} · {isSham ? t.methodSham : t.methodCod}
+          </small>
+        </div>
+        {isSham && (
+          <div>
+            <dt>{t.paymentStatus}</dt>
+            <dd>{tt[order.payment_status] ?? order.payment_status}</dd>
+            {order.payment_reference && (
+              <small>
+                {t.refShown}: <span dir="ltr">{order.payment_reference}</span>
+              </small>
+            )}
+          </div>
+        )}
+      </dl>
+      {isSham && order.payment_status !== "paid" && order.status !== "cancelled" && (
+        <section className="sham-box">
+          <h2>{t.shamTitle}</h2>
+          <p>{t.shamIntro}</p>
+          <p className="cart-total">
+            {t.amount}: <strong>{formatPrice(Number(order.total), order.currency, lang)}</strong>
+          </p>
+          {settings.sham_cash_account ? (
+            <p className="sham-account">
+              {t.account}: <strong dir="ltr">{settings.sham_cash_account}</strong>
+              {settings.sham_cash_name && (
+                <>
+                  <br />
+                  {t.holder}: <strong>{settings.sham_cash_name}</strong>
+                </>
+              )}
+              {settings.sham_cash_note && (
+                <>
+                  <br />
+                  {settings.sham_cash_note}
+                </>
+              )}
+            </p>
+          ) : (
+            <p className="auth-msg auth-error">{t.noAccount}</p>
+          )}
+          <PaymentReferenceForm orderId={order.id} initial={order.payment_reference ?? ""} t={tt} />
+        </section>
+      )}
+      <h2>{t.items}</h2>
+      <ul className="admin-list">
+        {items.map((i, n) => (
+          <li key={n}>
+            <div className="admin-item">
+              <strong>{i.product_name}</strong>
+              <span>
+                {formatPrice(Number(i.unit_price), order.currency, lang)} × {i.quantity}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="cart-total">
+        {t.total}: <strong>{formatPrice(Number(order.total), order.currency, lang)}</strong>
+      </p>
+      <p className="auth-switch">
+        {order.shipping_name} · {order.shipping_phone}
+        <br />
+        {order.shipping_city}، {order.shipping_address}
+      </p>
+      <div className="account-actions">
+        <a className="btn btn-line-dark" href={`/${lang}/account`}>
+          {dictionary[lang].auth.accountTitle}
+        </a>
+      </div>
+    </main>
+  );
+}

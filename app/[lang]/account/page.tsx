@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import LogoutButton from "@/components/LogoutButton";
 import { dictionary, isLocale } from "@/lib/dictionary";
+import { formatPrice } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,13 @@ export default async function Account({
     .eq("id", user.id)
     .maybeSingle();
 
+  const { data: orders } = await supabase
+    .from("orders")
+    .select("id, status, total, currency, created_at")
+    .order("created_at", { ascending: false })
+    .limit(10);
+  const o = dictionary[lang].orders as Record<string, string>;
+
   return (
     <main className="auth-wrap">
       <a className="auth-brand" href={`/${lang}`}>
@@ -46,6 +54,27 @@ export default async function Account({
           <small>{a.referralHelp}</small>
         </div>
       </dl>
+      <h2 className="account-h2">{o.title}</h2>
+      {!orders || orders.length === 0 ? (
+        <p className="admin-empty">{o.none}</p>
+      ) : (
+        <ul className="admin-list">
+          {orders.map((x) => (
+            <li key={x.id}>
+              <div className="admin-item">
+                <a href={`/${lang}/orders/${x.id}`}>
+                  <strong>
+                    {o.order} #{x.id.slice(0, 8)}
+                  </strong>
+                </a>
+                <span>
+                  {o[x.status] ?? x.status} · {formatPrice(Number(x.total), x.currency, lang)}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="account-actions">
         <a className="btn btn-gold" href={`/${lang}`}>
           {a.backHome}
