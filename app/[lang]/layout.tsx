@@ -8,6 +8,7 @@ import "@fontsource/ibm-plex-sans-arabic/600.css";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import { dictionary, isLocale, locales } from "@/lib/dictionary";
+import { SITE_URL } from "@/lib/site";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -22,9 +23,17 @@ export async function generateMetadata({
   if (!isLocale(lang)) return {};
   const t = dictionary[lang];
   return {
-    title: t.metaTitle,
+    metadataBase: new URL(SITE_URL),
+    title: { default: t.metaTitle, template: `%s | ${t.brand}` },
     description: t.metaDescription,
-    alternates: { languages: { ar: "/ar", en: "/en" } },
+    openGraph: {
+      type: "website",
+      siteName: t.brand,
+      title: t.metaTitle,
+      description: t.metaDescription,
+      locale: lang === "ar" ? "ar_SY" : "en_US",
+    },
+    twitter: { card: "summary_large_image", title: t.metaTitle, description: t.metaDescription },
   };
 }
 

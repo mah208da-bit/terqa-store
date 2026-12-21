@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AddToCartButton from "@/components/AddToCartButton";
 import { dictionary, isLocale } from "@/lib/dictionary";
+import { SITE_URL } from "@/lib/site";
 import {
   formatPrice,
   getProductBySlug,
@@ -20,9 +21,21 @@ export async function generateMetadata({
   if (!isLocale(lang)) return {};
   const p = await getProductBySlug(slug);
   if (!p) return {};
+  const title = productName(p, lang);
+  const description = productDescription(p, lang).slice(0, 160) || title;
   return {
-    title: `${productName(p, lang)} | ${dictionary[lang].brand}`,
-    description: productDescription(p, lang).slice(0, 160),
+    title: { absolute: `${title} | ${dictionary[lang].brand}` },
+    description,
+    alternates: {
+      canonical: `/${lang}/product/${p.slug}`,
+      languages: { ar: `/ar/product/${p.slug}`, en: `/en/product/${p.slug}` },
+    },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      ...(p.image_url ? { images: [p.image_url] } : {}),
+    },
   };
 }
 
@@ -37,8 +50,27 @@ export default async function ProductPage({
   if (!p) notFound();
   const s = dictionary[lang].shop;
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: productName(p, lang),
+    description: productDescription(p, lang) || undefined,
+    image: p.image_url ? [p.image_url] : undefined,
+    offers: {
+      "@type": "Offer",
+      price: p.price,
+      priceCurrency: p.currency,
+      availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      url: `${SITE_URL}/${lang}/product/${p.slug}`,
+    },
+  };
+
   return (
     <main className="product-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <a className="auth-brand" href={`/${lang}`}>
         {s.back}
       </a>

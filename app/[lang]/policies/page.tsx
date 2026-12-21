@@ -1,5 +1,22 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { dictionary, isLocale } from "@/lib/dictionary";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  return {
+    title: dictionary[lang].policies.title,
+    alternates: {
+      canonical: `/${lang}/policies`,
+      languages: { ar: "/ar/policies", en: "/en/policies" },
+    },
+  };
+}
 
 export default async function PoliciesPage({
   params,

@@ -18,7 +18,13 @@ export async function generateMetadata({
   if (!isLocale(lang)) return {};
   const c = await getCategoryWithProducts(slug);
   if (!c) return {};
-  return { title: `${lang === "ar" ? c.name_ar : c.name_en} | ${dictionary[lang].brand}` };
+  return {
+    title: { absolute: `${lang === "ar" ? c.name_ar : c.name_en} | ${dictionary[lang].brand}` },
+    alternates: {
+      canonical: `/${lang}/category/${slug}`,
+      languages: { ar: `/ar/category/${slug}`, en: `/en/category/${slug}` },
+    },
+  };
 }
 
 export default async function CategoryPage({

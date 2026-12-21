@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import CartLink from "@/components/CartLink";
@@ -92,6 +93,15 @@ function StarMark() {
       <circle r="11" fill="var(--ivory)" />
     </svg>
   );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  return { alternates: { canonical: `/${lang}`, languages: { ar: "/ar", en: "/en" } } };
 }
 
 export default async function Home({
