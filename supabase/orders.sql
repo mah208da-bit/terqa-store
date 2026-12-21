@@ -1,6 +1,9 @@
 -- Orders: safe checkout, payments (Sham Cash or cash on delivery), stock and loyalty points.
 -- Run once in Supabase: SQL Editor > New query > paste > Run.
 
+-- ---------- Free delivery flag per product ----------
+alter table public.products add column if not exists free_shipping boolean not null default false;
+
 -- ---------- Payment columns ----------
 alter table public.orders
   add column if not exists payment_method text not null default 'cod'
@@ -27,7 +30,7 @@ grant select on public.store_settings to anon, authenticated;
 grant insert, update, delete on public.store_settings to authenticated;
 
 insert into public.store_settings (key, value) values
-  ('sham_cash_account', ''),
+  ('sham_cash_account', '9bc596eebaa66959541494e49f8d3828'),
   ('sham_cash_name', ''),
   ('sham_cash_note', '')
 on conflict (key) do nothing;

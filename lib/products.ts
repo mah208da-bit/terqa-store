@@ -14,10 +14,11 @@ export type Product = {
   image_url: string | null;
   is_active: boolean;
   category_id: string | null;
+  free_shipping: boolean;
 };
 
 const COLUMNS =
-  "id, slug, name_ar, name_en, description_ar, description_en, price, currency, stock, image_url, is_active, category_id";
+  "id, slug, name_ar, name_en, description_ar, description_en, price, currency, stock, image_url, is_active, category_id, free_shipping";
 
 function publicClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

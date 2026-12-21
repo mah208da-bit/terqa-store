@@ -246,6 +246,7 @@ export default async function Home({
             <span>{t.brand}</span>
           </span>
           <p>{t.footerNote}</p>
+          <a href={`/${lang}/policies`}>{t.policies.link}</a>
         </div>
       </footer>
     </>

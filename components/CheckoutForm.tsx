@@ -46,6 +46,7 @@ export default function CheckoutForm({
 
   const currencies = Array.from(new Set(items.map((i) => i.currency)));
   const mixed = currencies.length > 1;
+  const allFree = items.every((i) => i.free_shipping);
   const total = items.reduce((n, i) => n + i.price * i.quantity, 0);
 
   async function onSubmit(e: React.FormEvent) {
@@ -140,6 +141,10 @@ export default function CheckoutForm({
             {error}
           </p>
         )}
+        <p className="pay-note">
+          {allFree ? t.shipFree : t.shipCarrier}{" "}
+          <a href={`/${lang}/policies`}>{t.policies}</a>
+        </p>
         <button type="submit" className="btn btn-gold" disabled={busy || mixed}>
           {busy ? t.placing : t.place}
         </button>

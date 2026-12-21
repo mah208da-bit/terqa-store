@@ -55,6 +55,7 @@ export default async function ProductPage({
           <p className={p.stock > 0 ? "stock-in" : "stock-out"}>
             {p.stock > 0 ? s.inStock : s.outOfStock}
           </p>
+          {p.free_shipping && <p className="free-ship">{dictionary[lang].policies.freeShip}</p>}
           <div className="account-actions">
             <AddToCartButton
               disabled={p.stock <= 0}
@@ -68,6 +69,7 @@ export default async function ProductPage({
                 price: p.price,
                 currency: p.currency,
                 image_url: p.image_url,
+                free_shipping: p.free_shipping,
               }}
             />
             <a className="btn btn-line-dark" href={`/${lang}/cart`}>

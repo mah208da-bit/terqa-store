@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { formatPrice } from "@/lib/format";
+import CopyButton from "@/components/CopyButton";
 import PaymentReferenceForm from "@/components/PaymentReferenceForm";
 import { getSettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
@@ -85,22 +86,23 @@ export default async function OrderPage({
           <p className="cart-total">
             {t.amount}: <strong>{formatPrice(Number(order.total), order.currency, lang)}</strong>
           </p>
+          <div className="sham-qr">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/sham-cash-qr.png" alt={t.scan} width={220} height={220} />
+            <small>{t.scan}</small>
+          </div>
           {settings.sham_cash_account ? (
-            <p className="sham-account">
-              {t.account}: <strong dir="ltr">{settings.sham_cash_account}</strong>
+            <div className="sham-account">
+              <span>{t.orCode}</span>
+              <strong dir="ltr" className="sham-code">{settings.sham_cash_account}</strong>
+              <CopyButton text={settings.sham_cash_account} label={t.copy} doneLabel={t.copied} />
               {settings.sham_cash_name && (
-                <>
-                  <br />
+                <p>
                   {t.holder}: <strong>{settings.sham_cash_name}</strong>
-                </>
+                </p>
               )}
-              {settings.sham_cash_note && (
-                <>
-                  <br />
-                  {settings.sham_cash_note}
-                </>
-              )}
-            </p>
+              {settings.sham_cash_note && <p>{settings.sham_cash_note}</p>}
+            </div>
           ) : (
             <p className="auth-msg auth-error">{t.noAccount}</p>
           )}

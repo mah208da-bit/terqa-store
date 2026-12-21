@@ -17,6 +17,7 @@ export type CartItem = {
   price: number;
   currency: string;
   image_url: string | null;
+  free_shipping?: boolean;
   quantity: number;
 };
 

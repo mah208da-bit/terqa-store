@@ -36,6 +36,7 @@ export default function ProductForm({
   const [currency, setCurrency] = useState(product?.currency ?? "USD");
   const [stock, setStock] = useState(product ? String(product.stock) : "0");
   const [categoryId, setCategoryId] = useState(product?.category_id ?? "");
+  const [freeShip, setFreeShip] = useState(product?.free_shipping ?? false);
   const [active, setActive] = useState(product?.is_active ?? true);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -70,6 +71,7 @@ export default function ProductForm({
         stock: Math.max(0, parseInt(stock, 10) || 0),
         category_id: categoryId || null,
         is_active: active,
+        free_shipping: freeShip,
         image_url: imageUrl,
       };
 
@@ -158,6 +160,10 @@ export default function ProductForm({
         )}
         <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         <small>{t.imageHelp}</small>
+      </label>
+      <label className="admin-check">
+        <input type="checkbox" checked={freeShip} onChange={(e) => setFreeShip(e.target.checked)} />
+        <span>{t.freeShipping}</span>
       </label>
       <label className="admin-check">
         <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
