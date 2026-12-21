@@ -202,13 +202,8 @@ export const dictionary = {
       ],
       returnTitle: "الإرجاع والاستبدال",
       returns: [
-        "عندك ٧ أيام من استلام الطلب لتطلب الإرجاع أو الاستبدال.",
+        "عندنا استبدال بس، ما في إرجاع للمبلغ.",
         "المنتج لازم يكون غير مستعمل وبعبوته الأصلية.",
-        "إذا وصلك المنتج تالف أو غلط: منستبدله أو منرجّع المبلغ، وأجور الشحن علينا.",
-        "إذا غيّرت رأيك: منستبدله أو منرجّع المبلغ، وأجور الإرجاع على الزبون.",
-        "منرجّع المبلغ بنفس طريقة الدفع (شام كاش أو نقداً) خلال ٣ أيام عمل من استلامنا للمنتج.",
-        "للطلب، تواصل معنا عبر واتساب أو إنستغرام وابعت رقم الطلب وصورة للمنتج.",
-        "ما منقبل إرجاع منتجات العناية الشخصية والملابس الداخلية للأسباب الصحية.",
       ],
     },
     settings: {
@@ -442,13 +437,8 @@ export const dictionary = {
       ],
       returnTitle: "Returns and exchanges",
       returns: [
-        "You have 7 days from receiving your order to ask for a return or exchange.",
+        "We offer exchanges only. We do not refund payments.",
         "The product must be unused and in its original packaging.",
-        "If the product arrives damaged or wrong, we exchange it or refund you, and we pay the shipping.",
-        "If you changed your mind, we exchange or refund, and the return shipping is paid by the customer.",
-        "We refund through the original payment method (Sham Cash or cash) within 3 business days of receiving the product.",
-        "To start, contact us on WhatsApp or Instagram with your order number and a photo of the product.",
-        "We do not accept returns on personal care items and underwear for hygiene reasons.",
       ],
     },
     settings: {
