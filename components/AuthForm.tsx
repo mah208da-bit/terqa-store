@@ -14,21 +14,26 @@ type Strings = {
   invalid: string;
   generic: string;
   checkEmail: string;
+  refCode?: string;
+  refHint?: string;
 };
 
 export default function AuthForm({
   mode,
   lang,
   t,
+  initialRef = "",
 }: {
   mode: "login" | "signup";
   lang: string;
   t: Strings;
+  initialRef?: string;
 }) {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [refCode, setRefCode] = useState(initialRef);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
@@ -44,7 +49,12 @@ export default function AuthForm({
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { full_name: fullName } },
+          options: {
+            data: {
+              full_name: fullName,
+              ...(refCode.trim() ? { referral_code: refCode.trim().toUpperCase() } : {}),
+            },
+          },
         });
         if (error) {
           setError(t.generic);
@@ -111,6 +121,19 @@ export default function AuthForm({
         />
         {mode === "signup" && <small>{t.passwordHint}</small>}
       </label>
+      {mode === "signup" && t.refCode && (
+        <label>
+          <span>{t.refCode}</span>
+          <input
+            type="text"
+            dir="ltr"
+            maxLength={16}
+            value={refCode}
+            onChange={(e) => setRefCode(e.target.value)}
+          />
+          {t.refHint && <small>{t.refHint}</small>}
+        </label>
+      )}
       {error && (
         <p className="auth-msg auth-error" role="alert">
           {error}

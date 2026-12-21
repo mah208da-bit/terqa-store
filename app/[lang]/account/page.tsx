@@ -1,7 +1,9 @@
 import { notFound, redirect } from "next/navigation";
+import CopyButton from "@/components/CopyButton";
 import LogoutButton from "@/components/LogoutButton";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { formatPrice } from "@/lib/format";
+import { SITE_URL } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +54,13 @@ export default async function Account({
           <dt>{a.referral}</dt>
           <dd dir="ltr">{profile?.referral_code ?? "-"}</dd>
           <small>{a.referralHelp}</small>
+          {profile?.referral_code && (
+            <CopyButton
+              text={`${SITE_URL}/${lang}/signup?ref=${profile.referral_code}`}
+              label={a.copyLink}
+              doneLabel={a.copied}
+            />
+          )}
         </div>
       </dl>
       <h2 className="account-h2">{o.title}</h2>
