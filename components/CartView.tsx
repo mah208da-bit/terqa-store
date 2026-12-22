@@ -52,7 +52,7 @@ export default function CartView({ lang, t }: { lang: Locale; t: Strings }) {
 
   const currentItems = useMemo(() => items.map((item) => {
     const p = fresh[item.id];
-    return p ? { ...item, price: salePrice(p), currency: p.currency, available: p.is_active && p.stock >= item.quantity } : { ...item, available: false };
+    return p ? { ...item, price: salePrice(p), listPrice: Number(p.price), currency: p.currency, available: p.is_active && p.stock >= item.quantity } : { ...item, available: false };
   }), [items, fresh]);
 
   if (!ready) return null;
@@ -71,7 +71,7 @@ export default function CartView({ lang, t }: { lang: Locale; t: Strings }) {
       {failed && <p className="auth-msg auth-error" role="alert">{lang === "ar" ? "تعذر تحديث الأسعار. حدّث الصفحة وحاول مرة ثانية." : "Could not refresh prices. Refresh and try again."}</p>}
       <ul className="admin-list">
         {currentItems.map((i) => {
-          const original = items.find((x) => x.id === i.id)?.price ?? i.price;
+          const original = i.listPrice;
           return (
             <li key={i.id}>
               {i.image_url ? <img className="admin-thumb" src={i.image_url} alt="" /> : <span className="admin-thumb admin-thumb-empty" aria-hidden="true" />}
