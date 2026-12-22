@@ -23,7 +23,8 @@ alter table public.products
     check (discount_starts_on is null or discount_ends_on is null or discount_ends_on >= discount_starts_on);
 
 -- Checkout always calculates the current discount from the database.
--- Cart/browser prices are never trusted for the order total.
+-- Remove both historical overloads so an older six-argument checkout cannot remain callable.
+drop function if exists public.place_order(jsonb, text, text, text, text, text);
 drop function if exists public.place_order(jsonb, text, text, text, text, text, text);
 
 create or replace function public.place_order(
@@ -55,7 +56,7 @@ begin
   if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
     raise exception 'empty_cart';
   end if;
-  if p_payment_method not in ('cod', 'sham_cash') then raise exception 'bad_payment_method'; end if;
+  if coalesce(p_payment_method, '') not in ('cod', 'sham_cash') then raise exception 'bad_payment_method'; end if;
   if length(trim(coalesce(p_name, ''))) = 0
      or length(trim(coalesce(p_phone, ''))) = 0
      or length(trim(coalesce(p_city, ''))) = 0
