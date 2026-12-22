@@ -41,7 +41,8 @@ export default async function PointsPage({
       <header className="account-hero">
         <a className="auth-brand" href={`/${lang}`}>{dictionary[lang].brand}</a>
         <span className="account-eyebrow">TERQA · PERSONAL SPACE</span>
-        <h1>{a.accountTitle}</h1>
+        <h1>{lang === "ar" ? "نقاطي" : "My points"}</h1>
+        <p><a className="btn btn-line-dark" href={`/${lang}/account`}>{lang === "ar" ? "العودة إلى حسابي" : "Back to my account"}</a></p>
         <p>{a.welcome}، {profile?.full_name || user.email}</p>
       </header>
 
