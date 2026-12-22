@@ -1,6 +1,9 @@
 -- TERQA product promotions and stock alerts.
 -- Run once in Supabase SQL Editor after schema.sql and orders.sql.
 
+alter table public.order_items
+  add column if not exists free_shipping boolean not null default false;
+
 alter table public.products
   add column if not exists discount_type text,
   add column if not exists discount_value numeric(12,2),
@@ -100,8 +103,8 @@ begin
     end if;
 
     update public.products set stock = stock - v_qty where id = v_prod.id;
-    insert into public.order_items (order_id, product_id, product_name, unit_price, quantity)
-      values (v_order, v_prod.id, v_prod.name_ar, v_unit_price, v_qty);
+    insert into public.order_items (order_id, product_id, product_name, unit_price, quantity, free_shipping)
+      values (v_order, v_prod.id, v_prod.name_ar, v_unit_price, v_qty, coalesce(v_prod.free_shipping, false));
     v_total := v_total + v_unit_price * v_qty;
   end loop;
 
