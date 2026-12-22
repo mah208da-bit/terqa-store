@@ -17,10 +17,7 @@ export default function HideOrderButton({ orderId, lang }: { orderId: string; la
     setBusy(true);
     const { data: { user } } = await createClient().auth.getUser();
     if (!user) { setBusy(false); return; }
-    const { error } = await createClient().from("hidden_customer_orders").upsert(
-      { user_id: user.id, order_id: orderId },
-      { onConflict: "user_id,order_id" },
-    );
+    const { error } = await createClient().from("hidden_customer_orders").insert({ user_id: user.id, order_id: orderId });
     setBusy(false);
     if (error) {
       window.alert(ar ? "تعذر إخفاء الطلب. تأكد من تحديث قاعدة البيانات ثم حاول مجدداً." : "Could not hide the order. Check the database setup and try again.");
