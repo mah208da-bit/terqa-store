@@ -1724,3 +1724,5 @@ input:focus-visible {
 .admin-inventory-alerts { border-inline-start: 4px solid #b38a45; }
 .admin-inventory-alerts .admin-list li { border-color: #e1d5bd; }
 .admin-inventory-alerts .admin-item span { color: #805c2d; }
+
+.stock-low { color: #95682b; font-weight: 800; }
