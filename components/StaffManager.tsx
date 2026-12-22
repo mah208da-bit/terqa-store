@@ -20,12 +20,13 @@ export default function StaffManager({ staff, lang }: { staff: StaffMember[]; la
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
 
   const labels = ar
-    ? { title: "إضافة موظف جديد", name: "اسم الموظف (اختياري)", email: "البريد الإلكتروني", add: "إضافة الموظف", adding: "جارٍ الإضافة...", active: "نشط", paused: "موقوف", linked: "حسابه مربوط", pending: "بانتظار إنشاء الحساب", permission: "إدارة الطلبات وخدمة العملاء", pause: "إيقاف الوصول", enable: "إعادة التفعيل", empty: "ما أضفت أي موظف حتى الآن.", success: "تمت إضافة الموظف أو تحديث بياناته.", invalid: "تحقق من البريد الإلكتروني.", failed: "تعذرت العملية. تأكد أن قاعدة البيانات محدّثة وأنك بصلاحية المدير." }
-    : { title: "Add a team member", name: "Employee name (optional)", email: "Email address", add: "Add employee", adding: "Adding...", active: "Active", paused: "Paused", linked: "Account linked", pending: "Waiting for account signup", permission: "Orders and customer service", pause: "Suspend access", enable: "Reactivate", empty: "No team members yet.", success: "Employee added or updated.", invalid: "Check the email address.", failed: "Could not complete the action. Check the database setup and admin access." };
+    ? { title: "إضافة موظف جديد", name: "اسم الموظف (اختياري)", email: "البريد الإلكتروني", add: "إضافة الموظف", adding: "جارٍ الإضافة...", active: "نشط", paused: "موقوف", linked: "حسابه مربوط", pending: "بانتظار إنشاء الحساب", permission: "إدارة الطلبات وخدمة العملاء", pause: "إيقاف الوصول", enable: "إعادة التفعيل", remove: "حذف نهائياً", removing: "جارٍ الحذف...", confirmRemove: "هل تريد حذف هذا الموظف نهائياً من الفريق؟ لن يتم حذف حسابه الشخصي أو طلباته.", empty: "ما أضفت أي موظف حتى الآن.", success: "تمت إضافة الموظف أو تحديث بياناته.", invalid: "تحقق من البريد الإلكتروني.", failed: "تعذرت العملية. تأكد أن قاعدة البيانات محدّثة وأنك بصلاحية المدير." }
+    : { title: "Add a team member", name: "Employee name (optional)", email: "Email address", add: "Add employee", adding: "Adding...", active: "Active", paused: "Paused", linked: "Account linked", pending: "Waiting for account signup", permission: "Orders and customer service", pause: "Suspend access", enable: "Reactivate", remove: "Delete permanently", removing: "Deleting...", confirmRemove: "Permanently remove this team member? Their personal account and orders will not be deleted.", empty: "No team members yet.", success: "Employee added or updated.", invalid: "Check the email address.", failed: "Could not complete the action. Check the database setup and admin access." };
 
   async function addStaff(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -48,6 +49,16 @@ export default function StaffManager({ staff, lang }: { staff: StaffMember[]; la
     const { error: updateError } = await createClient().from("staff_members").update({ is_active: active }).eq("id", member.id);
     if (updateError) { setError(true); setMessage(labels.failed); return; }
     setMessage(""); router.refresh();
+  }
+
+  async function removeStaff(member: StaffMember) {
+    if (!window.confirm(labels.confirmRemove)) return;
+    setDeletingId(member.id); setMessage(""); setError(false);
+    const { error: deleteError } = await createClient().from("staff_members").delete().eq("id", member.id);
+    setDeletingId(null);
+    if (deleteError) { setError(true); setMessage(labels.failed); return; }
+    setMessage(ar ? "تم حذف الموظف من الفريق نهائياً." : "Team member permanently removed.");
+    router.refresh();
   }
 
   return (
@@ -85,6 +96,7 @@ export default function StaffManager({ staff, lang }: { staff: StaffMember[]; la
               <div className="staff-card-actions">
                 <span className={member.is_active ? "staff-status is-active" : "staff-status is-paused"}>{member.is_active ? labels.active : labels.paused}</span>
                 <button type="button" className="staff-toggle" onClick={() => setActive(member, !member.is_active)}>{member.is_active ? labels.pause : labels.enable}</button>
+                <button type="button" className="staff-delete" disabled={deletingId === member.id} onClick={() => removeStaff(member)}>{deletingId === member.id ? labels.removing : labels.remove}</button>
               </div>
             </article>
           ))}
