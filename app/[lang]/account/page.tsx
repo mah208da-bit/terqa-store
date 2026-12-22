@@ -23,6 +23,8 @@ export default async function Account({
   } = await supabase.auth.getUser();
   if (!user) redirect(`/${lang}/login`);
 
+  const { data: canManageOrders } = await supabase.rpc("can_manage_orders");
+
   const { data: profile } = await supabase
     .from("profiles")
     .select("full_name, points, referral_code, is_admin")
@@ -161,6 +163,9 @@ export default async function Account({
         <a className="btn btn-gold" href={`/${lang}`}>{a.backHome}</a>
         {profile?.is_admin && (
           <a className="btn btn-line-dark" href={`/${lang}/admin`}>{dictionary[lang].admin.account}</a>
+        )}
+        {!profile?.is_admin && canManageOrders && (
+          <a className="btn btn-line-dark" href={`/${lang}/admin/orders`}>{lang === "ar" ? "مساحة إدارة الطلبات" : "Order management workspace"}</a>
         )}
         <LogoutButton lang={lang} label={a.logout} />
       </footer>
