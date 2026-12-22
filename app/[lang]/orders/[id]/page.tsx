@@ -31,7 +31,7 @@ export default async function OrderPage({
   const { data: order } = await supabase
     .from("orders")
     .select(
-      "id, status, payment_method, payment_status, payment_reference, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, order_items(product_name, unit_price, quantity)",
+      "id, status, payment_method, payment_status, payment_reference, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, shipping_company_name, shipping_company_phone, shipping_tracking_url, shipping_tracking_number, shipping_expected_date, shipping_note, order_items(product_name, unit_price, quantity)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -45,7 +45,7 @@ export default async function OrderPage({
   const date = new Date(order.created_at).toLocaleDateString(
     lang === "ar" ? "ar-SY-u-nu-latn" : "en-US",
   );
-  const trackingSteps = ["pending", "confirmed", "shipped", "delivered"];
+  const trackingSteps = ["pending", "confirmed", "shipped", "in_transit", "delivered"];
   const currentStep = trackingSteps.indexOf(order.status);
 
   return (
@@ -82,6 +82,27 @@ export default async function OrderPage({
           </ol>
         )}
       </section>
+      {(order.shipping_company_name || order.shipping_tracking_number || order.shipping_expected_date || order.shipping_note) && (
+        <section className="tracking-panel" aria-labelledby="carrier-title">
+          <h2 id="carrier-title">{lang === "ar" ? "تفاصيل الشحنة" : "Shipment details"}</h2>
+          {order.shipping_company_name && (
+            <p><strong>{lang === "ar" ? "شركة الشحن:" : "Shipping company:"}</strong> {order.shipping_company_name}</p>
+          )}
+          {order.shipping_company_phone && (
+            <p><strong>{lang === "ar" ? "هاتف الشركة:" : "Company phone:"}</strong> <a dir="ltr" href={`tel:${order.shipping_company_phone}`}>{order.shipping_company_phone}</a></p>
+          )}
+          {order.shipping_tracking_number && (
+            <p><strong>{lang === "ar" ? "رقم التتبع:" : "Tracking number:"}</strong> <span dir="ltr">{order.shipping_tracking_number}</span></p>
+          )}
+          {order.shipping_expected_date && (
+            <p><strong>{lang === "ar" ? "موعد الوصول المتوقع:" : "Expected delivery:"}</strong> {new Date(`${order.shipping_expected_date}T00:00:00`).toLocaleDateString(lang === "ar" ? "ar-SY-u-nu-latn" : "en-US")}</p>
+          )}
+          {order.shipping_note && <p>{order.shipping_note}</p>}
+          {order.shipping_tracking_url && (order.shipping_tracking_url.startsWith("https://") || order.shipping_tracking_url.startsWith("http://")) && (
+            <p><a className="btn btn-line-dark" href={order.shipping_tracking_url} target="_blank" rel="noopener noreferrer">{lang === "ar" ? "تابع الشحنة لدى شركة الشحن" : "Track with shipping company"}</a></p>
+          )}
+        </section>
+      )}
       <dl className="account-stats">
         <div>
           <dt>{t.status}</dt>
