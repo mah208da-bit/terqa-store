@@ -38,7 +38,7 @@ export async function searchProducts(q: string): Promise<Product[]> {
     const { data, error } = await supabase
       .from("products")
       .select(
-        "id, slug, name_ar, name_en, description_ar, description_en, price, currency, stock, image_url, is_active, category_id, free_shipping, categories(name_ar, name_en)",
+        "id, slug, name_ar, name_en, description_ar, description_en, price, currency, stock, image_url, is_active, category_id, free_shipping, discount_type, discount_value, discount_starts_on, discount_ends_on, min_stock, categories(name_ar, name_en)",
       )
       .eq("is_active", true)
       .order("created_at", { ascending: false })
