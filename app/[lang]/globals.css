@@ -1645,3 +1645,18 @@ input:focus-visible {
 }
 .staff-delete:hover:not(:disabled) { color: #fff; background: #91463d; border-color: #91463d; }
 .staff-delete:disabled { opacity: .55; cursor: wait; }
+
+
+.account-hide-order {
+  border: 1px solid #d8c9b0;
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #806a4b;
+  padding: 9px 14px;
+  font: inherit;
+  font-size: .78rem;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+.account-hide-order:hover:not(:disabled) { background: #f4eee3; border-color: #b99a68; color: #4f432f; }
+.account-hide-order:disabled { opacity: .55; cursor: wait; }
