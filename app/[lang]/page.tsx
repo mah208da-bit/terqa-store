@@ -130,7 +130,7 @@ export default async function Home({
             {t.nav.map((item, index) => (
               <a
                 key={item}
-                href={["#categories", latest.length > 0 ? "#new" : "#categories", "#perks", "#footer"][index] ?? "#categories"}
+                href={["#categories", latest.length > 0 ? "#new" : "#categories", "#perks", `/${lang}/contact`][index] ?? "#categories"}
               >
                 {item}
               </a>
@@ -250,6 +250,7 @@ export default async function Home({
           </span>
           <p>{t.footerNote}</p>
           <a href={`/${lang}/policies`}>{t.policies.link}</a>
+          <a href={`/${lang}/contact`}>{lang === "ar" ? "تواصل معنا" : "Contact us"}</a>
         </div>
       </footer>
     </>
