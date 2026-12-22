@@ -45,6 +45,8 @@ export default async function OrderPage({
   const date = new Date(order.created_at).toLocaleDateString(
     lang === "ar" ? "ar-SY-u-nu-latn" : "en-US",
   );
+  const trackingSteps = ["pending", "confirmed", "shipped", "delivered"];
+  const currentStep = trackingSteps.indexOf(order.status);
 
   return (
     <main className="admin-wrap">
@@ -59,6 +61,27 @@ export default async function OrderPage({
           {t.thanks}
         </p>
       )}
+      <section className="tracking-panel" aria-labelledby="tracking-title">
+        <h2 id="tracking-title">{tt.trackingTitle}</h2>
+        {order.status === "cancelled" ? (
+          <p className="tracking-cancelled">{tt.cancelled}</p>
+        ) : (
+          <ol className="order-tracking">
+            {trackingSteps.map((step, index) => (
+              <li
+                key={step}
+                className={`tracking-step ${currentStep >= index ? "is-complete" : ""} ${currentStep === index ? "is-current" : ""}`}
+                aria-current={currentStep === index ? "step" : undefined}
+              >
+                <span className="tracking-dot" aria-hidden="true">
+                  {currentStep > index ? "✓" : index + 1}
+                </span>
+                <strong>{tt[step]}</strong>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
       <dl className="account-stats">
         <div>
           <dt>{t.status}</dt>
