@@ -262,7 +262,7 @@ export const dictionary = {
     cart: "Cart",
     account: "Account",
     heroEyebrow: "TERQA | Considered with care",
-    heroTitle: "A finer way\nto choose",
+    heroTitle: "Everyday style\nwith intention",
     heroText:
       "TERQA curates watches, accessories, eyewear and smart essentials with care — pieces chosen for their design, usefulness and the details that make everyday life feel more considered.",
     heroCta: "Shop now",
