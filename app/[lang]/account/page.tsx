@@ -48,7 +48,7 @@ export default async function Account({
       </header>
 
       <section className="account-overview" aria-label={a.accountTitle}>
-        <article className="account-stat-card account-points-card">
+        <article id="points" className="account-stat-card account-points-card">
           <span className="account-stat-label">{a.points}</span>
           <strong>{profile?.points ?? 0}</strong>
           <span className="account-stat-note">TERQA POINTS</span>
