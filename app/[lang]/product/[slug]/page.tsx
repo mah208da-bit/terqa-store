@@ -88,8 +88,12 @@ export default async function ProductPage({
         <div>
           <h1>{productName(p, lang)}</h1>
           <p className="product-price">{discounted && <del className="product-old-price">{formatPrice(p.price, p.currency, lang)}</del>} <strong>{formatPrice(salePrice, p.currency, lang)}</strong>{discounted && <span className="product-sale-label">{lang === "ar" ? "عرض خاص" : "SALE"}</span>}</p>
-          <p className={p.stock > 0 ? "stock-in" : "stock-out"}>
-            {p.stock > 0 ? s.inStock : s.outOfStock}
+          <p className={p.stock <= 0 ? "stock-out" : p.stock <= (p.min_stock ?? 3) ? "stock-low" : "stock-in"}>
+            {p.stock <= 0
+              ? s.outOfStock
+              : p.stock <= (p.min_stock ?? 3)
+                ? (lang === "ar" ? "متبقي " + p.stock + " فقط — سارع بالطلب" : "Only " + p.stock + " left — order soon")
+                : s.inStock}
           </p>
           {p.free_shipping && <p className="free-ship">{dictionary[lang].policies.freeShip}</p>}
           <div className="account-actions">
