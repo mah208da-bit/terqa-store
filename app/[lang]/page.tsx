@@ -127,8 +127,8 @@ export default async function Home({
           </a>
 
           <nav className="nav" aria-label="main">
-            {t.nav.map((item) => (
-              <a key={item} href="#">
+            {t.nav.map((item, index) => (
+              <a key={item} href={["#categories", "#new", "#perks", "#footer"][index] ?? "#categories"}>
                 {item}
               </a>
             ))}
@@ -187,54 +187,41 @@ export default async function Home({
           </ul>
         </section>
 
-        <section className="section">
-          <div className="section-head">
-            <h2>{t.newTitle}</h2>
-            <p>{t.newText}</p>
-          </div>
-          <ul className="product-grid">
-            {latest.length > 0
-              ? latest.map((p, i) => (
-                  <li key={p.id} className="product">
-                    <a href={`/${lang}/product/${p.slug}`}>
-                      {p.image_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          className="product-img"
-                          src={p.image_url}
-                          alt={productName(p, lang)}
-                        />
-                      ) : (
-                        <div className={`product-img img-${(i % 4) + 1}`} aria-hidden="true" />
-                      )}
+        {latest.length > 0 && (
+          <section className="section" id="new">
+            <div className="section-head">
+              <h2>{t.newTitle}</h2>
+              <p>{t.newText}</p>
+            </div>
+            <ul className="product-grid">
+              {latest.map((p, i) => (
+                <li key={p.id} className="product">
+                  <a href={`/${lang}/product/${p.slug}`}>
+                    {p.image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        className="product-img"
+                        src={p.image_url}
+                        alt={productName(p, lang)}
+                      />
+                    ) : (
+                      <div className={`product-img img-${(i % 4) + 1}`} aria-hidden="true" />
+                    )}
+                  </a>
+                  <div className="product-body">
+                    <h3>{productName(p, lang)}</h3>
+                    <p className="price">{formatPrice(p.price, p.currency, lang)}</p>
+                    <a className="btn btn-ink" href={`/${lang}/product/${p.slug}`}>
+                      {t.shop.view}
                     </a>
-                    <div className="product-body">
-                      <h3>{productName(p, lang)}</h3>
-                      <p className="price">{formatPrice(p.price, p.currency, lang)}</p>
-                      <a className="btn btn-ink" href={`/${lang}/product/${p.slug}`}>
-                        {t.shop.view}
-                      </a>
-                    </div>
-                  </li>
-                ))
-              : [1, 2, 3, 4].map((n) => (
-                  <li key={n} className="product">
-                    <div className={`product-img img-${n}`} aria-hidden="true" />
-                    <div className="product-body">
-                      <h3>
-                        {t.sampleName} {n}
-                      </h3>
-                      <p className="price">{t.samplePrice}</p>
-                      <button type="button" className="btn btn-ink">
-                        {t.addToCart}
-                      </button>
-                    </div>
-                  </li>
-                ))}
-          </ul>
-        </section>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-        <section className="perks">
+        <section className="perks" id="perks">
           <div className="perks-inner">
             <h2>{t.perksTitle}</h2>
             <ul>
@@ -249,7 +236,7 @@ export default async function Home({
         </section>
       </main>
 
-      <footer className="footer">
+      <footer className="footer" id="footer">
         <div className="footer-inner">
           <span className="wordmark small">
             <StarMark />
