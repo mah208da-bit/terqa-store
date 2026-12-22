@@ -35,13 +35,14 @@ export default async function AdminHome({
       .from("products")
       .select("id, slug, name_ar, name_en, price, currency, stock, image_url, is_active")
       .order("created_at", { ascending: false }),
-    supabase.from("orders").select("id", { count: "exact", head: true }).is("deleted_at", null),
+    supabase.from("orders").select("id", { count: "exact", head: true }).is("deleted_at", null).not("status", "in", '("delivered","cancelled")'),
     supabase.from("orders").select("id", { count: "exact", head: true }).is("deleted_at", null).in("status", ["pending", "confirmed"]),
     supabase.from("profiles").select("id", { count: "exact", head: true }),
     supabase
       .from("orders")
       .select("id, status, total, currency, created_at, shipping_name")
       .is("deleted_at", null)
+      .not("status", "in", '("delivered","cancelled")')
       .order("created_at", { ascending: false })
       .limit(6),
   ]);
@@ -71,7 +72,7 @@ export default async function AdminHome({
 
       <section className="admin-metrics" aria-label={lang === "ar" ? "ملخص المتجر" : "Store overview"}>
         <article className="admin-metric admin-metric-featured">
-          <span>{lang === "ar" ? "إجمالي الطلبات" : "All orders"}</span>
+          <span>{lang === "ar" ? "الطلبات الفعّالة" : "Active orders"}</span>
           <strong>{orderCount ?? 0}</strong>
           <small>{lang === "ar" ? "كل الطلبات المسجلة" : "Orders recorded"}</small>
         </article>
@@ -103,6 +104,11 @@ export default async function AdminHome({
           <a className="admin-module admin-module-primary" href={`/${lang}/admin/orders`}>
             <span className="admin-module-icon">↗</span>
             <span><strong>{lang === "ar" ? "الطلبات" : "Orders"}</strong><small>{lang === "ar" ? "متابعة الطلبات والعملاء وحالات الدفع والشحن" : "Orders, customers, payment and shipping status"}</small></span>
+            <b>←</b>
+          </a>
+          <a className="admin-module" href={`/${lang}/admin/orders/archive`}>
+            <span className="admin-module-icon">▤</span>
+            <span><strong>{lang === "ar" ? "أرشيف الطلبات" : "Order archive"}</strong><small>{lang === "ar" ? "الطلبات التي تم تسليمها أو إلغاؤها ومراجعتها عند الحاجة" : "Review delivered and cancelled orders"}</small></span>
             <b>←</b>
           </a>
           <a className="admin-module" href={`/${lang}/admin/products/new`}>
