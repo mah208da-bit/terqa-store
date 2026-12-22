@@ -178,7 +178,7 @@ export default async function Home({
               {t.switchLabel}
             </a>
             <a href={`/${lang}/account`}>{t.account}</a>
-            <a href={`/${lang}/account#points`}>{t.auth.points}</a>
+            <a href={`/${lang}/points`}>{t.auth.points}</a>
             <CartLink lang={lang} label={t.cart} />
           </div>
         </div>
