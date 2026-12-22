@@ -128,9 +128,9 @@ export default async function Home({
   addContact("facebook", "Facebook", settings.contact_facebook ?? "", settings.contact_facebook ?? "", "facebook");
   addContact("email", lang === "ar" ? "البريد الإلكتروني" : "Email", settings.contact_email ?? "", `mailto:${settings.contact_email ?? ""}`, "email");
   const service = settings.contact_customer_service ?? "";
-  addContact("service", lang === "ar" ? "خدمة العملاء" : "Customer service", service, isUrl(service) ? service : `tel:${service.replace(/\\s/g, "")}`, "phone");
+  addContact("service", lang === "ar" ? "خدمة العملاء" : "Customer service", service, isUrl(service) ? service : `tel:${service.replace(/\s/g, "")}`, "phone");
   const mainPhone = settings.contact_main_phone ?? "";
-  addContact("phone", lang === "ar" ? "اتصل بنا" : "Call us", mainPhone, `tel:${mainPhone.replace(/\\s/g, "")}`, "phone");
+  addContact("phone", lang === "ar" ? "اتصل بنا" : "Call us", mainPhone, `tel:${mainPhone.replace(/\s/g, "")}`, "phone");
   (settings.contact_extra_links ?? "").split("\n").map((line) => line.trim()).filter(Boolean).forEach((line, index) => {
     const [label, url] = line.split("|").map((part) => part.trim());
     if (label && url && isUrl(url)) addContact(`extra-${index}`, label, url, url, "link");
