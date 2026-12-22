@@ -56,6 +56,7 @@ export default async function Account({
       <section className="account-overview">
         <AccountProfileForm
           lang={lang}
+          userId={user.id}
           initialName={profile?.full_name ?? ""}
           initialPhone={profile?.phone ?? ""}
           initialCity={profile?.city ?? ""}
