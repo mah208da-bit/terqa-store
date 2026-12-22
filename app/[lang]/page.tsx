@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import CartLink from "@/components/CartLink";
+import { createClient } from "@/lib/supabase/server";
+import { getSettings } from "@/lib/settings";
 import { getCategories } from "@/lib/categories";
 import {
   formatPrice,
@@ -114,6 +116,25 @@ export default async function Home({
   const t = dictionary[lang];
   const categories = await getCategories(lang);
   const latest = await getLatestProducts(8);
+  const settings = await getSettings(await createClient());
+  const contactItems: { key: string; label: string; href: string; icon: string }[] = [];
+  const addContact = (key: string, label: string, value: string, href: string, icon: string) => {
+    if (value.trim() && href.trim()) contactItems.push({ key, label, href, icon });
+  };
+  const isUrl = (value: string) => value.startsWith("http://") || value.startsWith("https://");
+  const whatsapp = settings.contact_whatsapp ?? "";
+  addContact("whatsapp", "WhatsApp", whatsapp, isUrl(whatsapp) ? whatsapp : `https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`, "whatsapp");
+  addContact("instagram", "Instagram", settings.contact_instagram ?? "", settings.contact_instagram ?? "", "instagram");
+  addContact("facebook", "Facebook", settings.contact_facebook ?? "", settings.contact_facebook ?? "", "facebook");
+  addContact("email", lang === "ar" ? "البريد الإلكتروني" : "Email", settings.contact_email ?? "", `mailto:${settings.contact_email ?? ""}`, "email");
+  const service = settings.contact_customer_service ?? "";
+  addContact("service", lang === "ar" ? "خدمة العملاء" : "Customer service", service, isUrl(service) ? service : `tel:${service.replace(/\\s/g, "")}`, "phone");
+  const mainPhone = settings.contact_main_phone ?? "";
+  addContact("phone", lang === "ar" ? "اتصل بنا" : "Call us", mainPhone, `tel:${mainPhone.replace(/\\s/g, "")}`, "phone");
+  (settings.contact_extra_links ?? "").split("\n").map((line) => line.trim()).filter(Boolean).forEach((line, index) => {
+    const [label, url] = line.split("|").map((part) => part.trim());
+    if (label && url && isUrl(url)) addContact(`extra-${index}`, label, url, url, "link");
+  });
   const [heroLine1, heroLine2] = t.heroTitle.split("\n");
   const tones = ["emerald", "ink", "gold", "sand", "emerald", "ink"] as const;
 
@@ -130,15 +151,9 @@ export default async function Home({
             {t.nav.map((item, index) => (
               <a
                 key={item}
-                className={index === 3 ? "nav-contact" : undefined}
+                className={undefined}
                 href={["#categories", latest.length > 0 ? "#new" : "#categories", "#perks", `/${lang}/contact`][index] ?? "#categories"}
               >
-                {index === 3 && (
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 7.7 7.7 0 0 1-3.5-.85L4 20l1.85-4.35A7.5 7.5 0 1 1 20 11.5Z" />
-                    <path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01" />
-                  </svg>
-                )}
                 <span>{item}</span>
               </a>
             ))}
@@ -232,6 +247,32 @@ export default async function Home({
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {contactItems.length > 0 && (
+          <section className="home-contact" id="contact">
+            <div className="home-contact-inner">
+              <div className="home-contact-heading">
+                <span className="home-contact-kicker">TERQA · CONNECT</span>
+                <h2>{lang === "ar" ? "تواصل معنا" : "Get in touch"}</h2>
+                <p>{lang === "ar" ? "نحن هنا لمساعدتك. اختر الطريقة التي تناسبك." : "We are here to help. Choose the way that works best for you."}</p>
+              </div>
+              <div className="home-contact-links">
+                {contactItems.map((item) => (
+                  <a key={item.key} className={`home-contact-link contact-${item.icon}`} href={item.href} target={item.href.startsWith("http") ? "_blank" : undefined} rel={item.href.startsWith("http") ? "noreferrer" : undefined}>
+                    <span className="home-contact-icon" aria-hidden="true">
+                      {item.icon === "whatsapp" ? "◉" : item.icon === "instagram" ? "◎" : item.icon === "facebook" ? "f" : item.icon === "email" ? "✉" : item.icon === "phone" ? "⌕" : "↗"}
+                    </span>
+                    <span>{item.label}</span>
+                    <span className="home-contact-arrow" aria-hidden="true">↗</span>
+                  </a>
+                ))}
+              </div>
+              <a className="home-contact-more" href={`/${lang}/contact`}>
+                {lang === "ar" ? "كل وسائل التواصل" : "All contact options"} <span aria-hidden="true">←</span>
+              </a>
+            </div>
           </section>
         )}
 
