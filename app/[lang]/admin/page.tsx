@@ -35,12 +35,13 @@ export default async function AdminHome({
       .from("products")
       .select("id, slug, name_ar, name_en, price, currency, stock, image_url, is_active")
       .order("created_at", { ascending: false }),
-    supabase.from("orders").select("id", { count: "exact", head: true }),
-    supabase.from("orders").select("id", { count: "exact", head: true }).in("status", ["pending", "confirmed"]),
+    supabase.from("orders").select("id", { count: "exact", head: true }).is("deleted_at", null),
+    supabase.from("orders").select("id", { count: "exact", head: true }).is("deleted_at", null).in("status", ["pending", "confirmed"]),
     supabase.from("profiles").select("id", { count: "exact", head: true }),
     supabase
       .from("orders")
       .select("id, status, total, currency, created_at, shipping_name")
+      .is("deleted_at", null)
       .order("created_at", { ascending: false })
       .limit(6),
   ]);
