@@ -6,7 +6,7 @@ import { formatPrice } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-type Item = { product_name: string; quantity: number };
+type Item = { product_name: string; quantity: number; free_shipping?: boolean };
 
 export default async function AdminOrderArchive({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -15,7 +15,7 @@ export default async function AdminOrderArchive({ params }: { params: Promise<{ 
   const { supabase } = await requireOrderManager(lang);
   const { data } = await supabase
     .from("orders")
-    .select("id, status, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, notes, order_items(product_name, quantity)")
+    .select("id, status, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, notes, order_items(product_name, quantity, free_shipping)")
     .is("deleted_at", null)
     .in("status", ["delivered", "cancelled"])
     .order("created_at", { ascending: false })
@@ -44,7 +44,7 @@ export default async function AdminOrderArchive({ params }: { params: Promise<{ 
                 <span>{ar ? "العميل" : "Customer"}: {o.shipping_name} · {o.shipping_phone}</span>
                 <span>{o.shipping_city}، {o.shipping_address}</span>
                 <span>{new Date(o.created_at).toLocaleString(ar ? "ar-SY" : "en-US")}</span>
-                <span>{((o.order_items ?? []) as Item[]).map((i) => `${i.product_name} × ${i.quantity}`).join("، ")}</span>
+                <span>{((o.order_items ?? []) as Item[]).map((i) => `${i.product_name} × ${i.quantity}${i.free_shipping ? (ar ? " (توصيل مجاني لهذا المنتج)" : " (free shipping for this item)") : ""}`).join("، ")}</span>
                 {o.notes && <span>{o.notes}</span>}
               </div>
               <OrderStatusSelect
