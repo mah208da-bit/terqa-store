@@ -5,6 +5,8 @@ import { dictionary, isLocale } from "@/lib/dictionary";
 import { SITE_URL } from "@/lib/site";
 import {
   formatPrice,
+  getEffectivePrice,
+  hasActiveDiscount,
   getProductBySlug,
   productDescription,
   productName,
@@ -49,6 +51,8 @@ export default async function ProductPage({
   const p = await getProductBySlug(slug);
   if (!p) notFound();
   const s = dictionary[lang].shop;
+  const salePrice = getEffectivePrice(p);
+  const discounted = hasActiveDiscount(p);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -58,7 +62,7 @@ export default async function ProductPage({
     image: p.image_url ? [p.image_url] : undefined,
     offers: {
       "@type": "Offer",
-      price: p.price,
+      price: salePrice,
       priceCurrency: p.currency,
       availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       url: `${SITE_URL}/${lang}/product/${p.slug}`,
@@ -83,7 +87,7 @@ export default async function ProductPage({
         )}
         <div>
           <h1>{productName(p, lang)}</h1>
-          <p className="product-price">{formatPrice(p.price, p.currency, lang)}</p>
+          <p className="product-price">{discounted && <del className="product-old-price">{formatPrice(p.price, p.currency, lang)}</del>} <strong>{formatPrice(salePrice, p.currency, lang)}</strong>{discounted && <span className="product-sale-label">{lang === "ar" ? "عرض خاص" : "SALE"}</span>}</p>
           <p className={p.stock > 0 ? "stock-in" : "stock-out"}>
             {p.stock > 0 ? s.inStock : s.outOfStock}
           </p>
@@ -98,7 +102,7 @@ export default async function ProductPage({
                 slug: p.slug,
                 name_ar: p.name_ar,
                 name_en: p.name_en,
-                price: p.price,
+                price: salePrice,
                 currency: p.currency,
                 image_url: p.image_url,
                 free_shipping: p.free_shipping,
