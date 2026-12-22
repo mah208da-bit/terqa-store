@@ -35,6 +35,11 @@ export default function ProductForm({
   const [price, setPrice] = useState(product ? String(product.price) : "");
   const [currency, setCurrency] = useState(product?.currency ?? "USD");
   const [stock, setStock] = useState(product ? String(product.stock) : "0");
+  const [minStock, setMinStock] = useState(product ? String(product.min_stock ?? 3) : "3");
+  const [discountType, setDiscountType] = useState(product?.discount_type ?? "");
+  const [discountValue, setDiscountValue] = useState(product?.discount_value ? String(product.discount_value) : "");
+  const [discountStart, setDiscountStart] = useState(product?.discount_starts_on ?? "");
+  const [discountEnd, setDiscountEnd] = useState(product?.discount_ends_on ?? "");
   const [categoryId, setCategoryId] = useState(product?.category_id ?? "");
   const [freeShip, setFreeShip] = useState(product?.free_shipping ?? false);
   const [active, setActive] = useState(product?.is_active ?? true);
@@ -69,6 +74,11 @@ export default function ProductForm({
         price: Number(price),
         currency,
         stock: Math.max(0, parseInt(stock, 10) || 0),
+        min_stock: Math.max(0, parseInt(minStock, 10) || 0),
+        discount_type: discountType || null,
+        discount_value: discountType && discountValue ? Number(discountValue) : null,
+        discount_starts_on: discountType ? discountStart || null : null,
+        discount_ends_on: discountType ? discountEnd || null : null,
         category_id: categoryId || null,
         is_active: active,
         free_shipping: freeShip,
@@ -141,6 +151,43 @@ export default function ProductForm({
           <input required type="number" min="0" step="1" dir="ltr" value={stock} onChange={(e) => setStock(e.target.value)} />
         </label>
       </div>
+
+      <section className="admin-product-controls">
+        <h2>{lang === "ar" ? "العروض وتنبيهات المخزون" : "Promotions & stock alerts"}</h2>
+        <div className="admin-row">
+          <label>
+            <span>{lang === "ar" ? "حد التنبيه للمخزون" : "Low-stock alert threshold"}</span>
+            <input type="number" min="0" step="1" dir="ltr" value={minStock} onChange={(e) => setMinStock(e.target.value)} />
+          </label>
+          <label>
+            <span>{lang === "ar" ? "نوع الخصم" : "Discount type"}</span>
+            <select value={discountType} onChange={(e) => setDiscountType(e.target.value)}>
+              <option value="">{lang === "ar" ? "بدون خصم" : "No discount"}</option>
+              <option value="percentage">{lang === "ar" ? "نسبة مئوية" : "Percentage"}</option>
+              <option value="fixed">{lang === "ar" ? "قيمة ثابتة" : "Fixed amount"}</option>
+            </select>
+          </label>
+          {discountType && (
+            <label>
+              <span>{discountType === "percentage" ? (lang === "ar" ? "نسبة الخصم %" : "Discount %") : (lang === "ar" ? "قيمة الخصم" : "Discount amount")}</span>
+              <input required type="number" min="0.01" max={discountType === "percentage" ? 100 : undefined} step="0.01" dir="ltr" value={discountValue} onChange={(e) => setDiscountValue(e.target.value)} />
+            </label>
+          )}
+        </div>
+        {discountType && (
+          <div className="admin-row">
+            <label>
+              <span>{lang === "ar" ? "بداية الخصم (اختياري)" : "Discount starts (optional)"}</span>
+              <input type="date" value={discountStart} onChange={(e) => setDiscountStart(e.target.value)} />
+            </label>
+            <label>
+              <span>{lang === "ar" ? "نهاية الخصم (اختياري)" : "Discount ends (optional)"}</span>
+              <input type="date" min={discountStart || undefined} value={discountEnd} onChange={(e) => setDiscountEnd(e.target.value)} />
+            </label>
+          </div>
+        )}
+        <small>{lang === "ar" ? "يُطبّق الخصم تلقائياً في الطلب وفق السعر المحفوظ في قاعدة البيانات، ولا يتأثر بتعديل السلة." : "Checkout applies the discount from the database; cart edits cannot change the price."}</small>
+      </section>
       <label>
         <span>{t.category}</span>
         <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
