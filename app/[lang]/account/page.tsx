@@ -46,6 +46,25 @@ export default async function Account({
     .limit(10);
   const o = dictionary[lang].orders as Record<string, string>;
   const orderCount = orders?.length ?? 0;
+  const orderStatusHint = (status: string) => {
+    const arHints: Record<string, string> = {
+      pending: "وصلنا طلبك، وعم نراجعه لتأكيده.",
+      confirmed: "طلبك قيد التجهيز بعناية.",
+      shipped: "صار طلبك مع شركة الشحن.",
+      in_transit: "طلبك بالطريق إليك.",
+      delivered: "تم تسليم طلبك بنجاح. نتمنى تكون تجربتك حلوة.",
+      cancelled: "تم إلغاء هذا الطلب، ولن تستمر إجراءات تجهيزه أو شحنه.",
+    };
+    const enHints: Record<string, string> = {
+      pending: "We received your order and are reviewing it.",
+      confirmed: "Your order is being carefully prepared.",
+      shipped: "Your order has been handed to the shipping company.",
+      in_transit: "Your order is on its way.",
+      delivered: "Your order was delivered successfully. We hope you enjoyed the experience.",
+      cancelled: "This order was cancelled and will not proceed to shipping.",
+    };
+    return (lang === "ar" ? arHints : enHints)[status] ?? "";
+  };
 
   return (
     <main className="account-page">
@@ -135,10 +154,13 @@ export default async function Account({
               <article className="account-order-card" key={x.id}>
                 <div className="account-order-topline">
                   <span className="account-order-number">{o.order} <bdi>#{x.id.slice(0, 8).toUpperCase()}</bdi></span>
-                  <span className={`account-order-status status-${x.status}`}>
-                    <i aria-hidden="true" />
-                    {o[x.status] ?? x.status}
-                  </span>
+                  <div className="account-order-status-wrap">
+                    <span className={`account-order-status status-${x.status}`}>
+                      <i aria-hidden="true" />
+                      {o[x.status] ?? x.status}
+                    </span>
+                    <small className={`account-order-status-hint status-hint-${x.status}`}>{orderStatusHint(x.status)}</small>
+                  </div>
                 </div>
                 <div className="account-order-bottomline">
                   <div className="account-order-meta">
