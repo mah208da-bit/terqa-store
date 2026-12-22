@@ -33,12 +33,14 @@ export default async function Account({
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect(`/${lang}/login`);
 
-  const [{ data: profile }, { data: orders }] = await Promise.all([
+  const [{ data: profile }, { data: orders }, { data: hiddenOrders }] = await Promise.all([
     supabase.from("profiles").select("full_name, phone, city, address, referral_code, is_admin").eq("id", user.id).maybeSingle(),
-    supabase.from("orders").select("id, status, total, currency, created_at, order_items(product_name, quantity)").eq("user_id", user.id).is("deleted_at", null).order("created_at", { ascending: false }).limit(20),
+    supabase.from("orders").select("id, status, total, currency, created_at, order_items(product_name, quantity)").eq("user_id", user.id).is("deleted_at", null).order("created_at", { ascending: false }).limit(50),
+    supabase.from("hidden_customer_orders").select("order_id").eq("user_id", user.id),
   ]);
 
-  const orderRows = (orders ?? []) as CustomerOrder[];
+  const hiddenOrderIds = new Set((hiddenOrders ?? []).map((item) => item.order_id));
+  const orderRows = ((orders ?? []).filter((order) => !hiddenOrderIds.has(order.id)).slice(0, 20)) as CustomerOrder[];
   const statusLabels: Record<string, string> = {
     pending: t.pending, confirmed: t.confirmed, shipped: t.shipped,
     in_transit: t.in_transit, delivered: t.delivered, cancelled: t.cancelled,
