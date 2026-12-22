@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import CopyButton from "@/components/CopyButton";
 import LogoutButton from "@/components/LogoutButton";
+import HideOrderButton from "@/components/HideOrderButton";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { formatPrice } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
@@ -44,8 +45,15 @@ export default async function Account({
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(10);
+
+  const { data: hiddenOrders } = await supabase
+    .from("hidden_customer_orders")
+    .select("order_id")
+    .eq("user_id", user.id);
+  const hiddenOrderIds = new Set((hiddenOrders ?? []).map((item) => item.order_id));
+  const visibleOrders = (orders ?? []).filter((order) => !hiddenOrderIds.has(order.id));
   const o = dictionary[lang].orders as Record<string, string>;
-  const orderCount = orders?.length ?? 0;
+  const orderCount = visibleOrders.length;
   const orderStatusHint = (status: string) => {
     const arHints: Record<string, string> = {
       pending: "وصلنا طلبك، وعم نراجعه لتأكيده.",
@@ -142,7 +150,7 @@ export default async function Account({
           <span className="account-order-count">{orderCount} {lang === "ar" ? "طلبات" : "orders"}</span>
         </div>
 
-        {!orders || orders.length === 0 ? (
+        {visibleOrders.length === 0 ? (
           <div className="account-empty">
             <span className="account-empty-mark">✦</span>
             <h3>{o.none}</h3>
@@ -150,7 +158,7 @@ export default async function Account({
           </div>
         ) : (
           <div className="account-order-list">
-            {orders.map((x) => (
+            {visibleOrders.map((x) => (
               <article className="account-order-card" key={x.id}>
                 <div className="account-order-topline">
                   <span className="account-order-number">{o.order} <bdi>#{x.id.slice(0, 8).toUpperCase()}</bdi></span>
@@ -174,6 +182,7 @@ export default async function Account({
                   <a className="account-track-button" href={`/${lang}/orders/${x.id}`}>
                     {o.trackOrder}<span aria-hidden="true">←</span>
                   </a>
+                  <HideOrderButton orderId={x.id} lang={lang} />
                 </div>
               </article>
             ))}
