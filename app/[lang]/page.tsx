@@ -170,22 +170,25 @@ export default async function Home({
           </div>
         </section>
 
-        <section className="section" id="categories">
-          <div className="section-head">
-            <h2>{t.categoriesTitle}</h2>
-            <p>{t.categoriesText}</p>
-          </div>
-          <ul className="cat-grid">
-            {categories.map((c, i) => (
-              <li key={c.slug} className={`cat cat-${tones[i % tones.length]}`}>
-                <a href={`/${lang}/category/${c.slug}`}>
-                  <span className="cat-name">{c.name}</span>
-                  {c.count && <span className="cat-sub">{c.count}</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {categories.length > 0 && (
+          <section className="section" id="categories">
+            <div className="section-head">
+              <h2>{t.categoriesTitle}</h2>
+              <p>{t.categoriesText}</p>
+            </div>
+            <ul className="cat-grid">
+              {categories.map((c, i) => (
+                <li key={c.slug} className={`cat cat-${tones[i % tones.length]}`}>
+                  <a href={`/${lang}/category/${c.slug}`}>
+                    <span className="cat-name">{c.name}</span>
+                    {c.count && <span className="cat-sub">{c.count}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+  
+          )}
 
         {latest.length > 0 && (
           <section className="section" id="new">
