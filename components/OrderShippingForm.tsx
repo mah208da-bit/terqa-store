@@ -57,7 +57,7 @@ export default function OrderShippingForm({
     const company = companies.find((item) => item.id === companyId);
     const payload = {
       shipping_company_id: companyId || null,
-      shipping_company_name: company?.name ?? companyName.trim() || null,
+      shipping_company_name: company?.name ?? (companyName.trim() || null),
       shipping_company_phone: phone.trim() || null,
       shipping_tracking_url: trackingUrl.trim() || null,
       shipping_tracking_number: trackingNumber.trim() || null,
