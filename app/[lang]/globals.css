@@ -1686,17 +1686,26 @@ input:focus-visible {
 }
 .account-track-button:hover { color: #fff; background: #0e4a3a; border-color: #0e4a3a; }
 .account-hide-order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 16px;
   border: 1px solid #176044;
-  border-radius: 999px;
-  color: #176044;
-  background: #f7fcf7;
-  padding: 8px 15px;
+  border-radius: 8px;
+  color: #fffdf6;
+  background: linear-gradient(135deg, #176044, #0e4a3a);
+  box-shadow: 0 4px 12px rgb(14 74 58 / 16%), inset 0 1px rgb(255 255 255 / 16%);
+  font: inherit;
+  font-size: .82rem;
   font-weight: 700;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
 }
 .account-hide-order:hover:not(:disabled) {
-  color: #fff;
-  border-color: #0e4a3a;
-  background: #0e4a3a;
+  background: linear-gradient(135deg, #0e4a3a, #082f25);
+  box-shadow: 0 6px 16px rgb(14 74 58 / 22%);
+  transform: translateY(-1px);
 }
 .account-hide-order:disabled { opacity: .6; cursor: wait; }
 @media (max-width: 560px) {
