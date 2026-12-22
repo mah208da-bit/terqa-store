@@ -1546,3 +1546,38 @@ input:focus-visible {
 .home-contact-more { display: inline-block; margin-top: 8px; color: var(--gold); font-size: .9rem; text-decoration: none; }
 .home-contact-more:hover { text-decoration: underline; }
 @media (max-width: 520px) { .home-contact-links { gap: 9px; } .home-contact-link { min-height: 44px; padding: 8px 12px; font-size: .9rem; } }
+
+
+/* TERQA manually managed gift campaign */
+.reward-campaign {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(36px, 6vw, 68px) var(--gutter);
+  color: var(--ivory);
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 0%, rgb(217 195 146 / 15%), transparent 48%), linear-gradient(135deg, #102f27, #0e4a3a 52%, #082f25);
+  border-block: 1px solid var(--gold);
+}
+.reward-campaign::before, .reward-campaign::after {
+  content: "✦";
+  position: absolute;
+  color: rgb(217 195 146 / 10%);
+  font-size: clamp(6rem, 18vw, 13rem);
+  line-height: 1;
+  pointer-events: none;
+}
+.reward-campaign::before { inset: 8px auto auto 5%; }
+.reward-campaign::after { inset: auto 5% 0 auto; }
+.reward-campaign-inner { position: relative; z-index: 1; max-width: 780px; margin: auto; }
+.reward-campaign-kicker { color: var(--gold-soft); font-size: .72rem; font-weight: 700; letter-spacing: .24em; }
+.reward-campaign h2 { margin: 10px 0 4px; color: var(--ivory); font-family: var(--font-display); font-size: clamp(1.8rem, 5vw, 3rem); }
+.reward-campaign-intro { color: #e5ddca; }
+.reward-campaign-prize { display: grid; gap: 4px; width: min(100%, 460px); margin: 24px auto 16px; padding: 20px; border: 1px solid rgb(217 195 146 / 55%); background: rgb(255 255 255 / 5%); box-shadow: inset 0 1px rgb(255 255 255 / 8%); }
+.reward-campaign-prize span { color: var(--gold-soft); font-size: .72rem; letter-spacing: .16em; }
+.reward-campaign-prize strong { color: #fff7e5; font-size: clamp(1.35rem, 4vw, 2rem); }
+.reward-campaign-threshold { color: #f2e8d3; font-size: 1.05rem; }
+.reward-campaign-threshold strong { color: var(--gold-soft); font-size: 1.5em; font-variant-numeric: tabular-nums; }
+.reward-campaign-details { max-width: 620px; margin: 12px auto 0; color: #e4ddcc; white-space: pre-line; }
+.reward-campaign-dates { margin-top: 14px; color: #c8bea9; font-size: .82rem; }
+.admin-checkbox-label { display: flex; align-items: center; gap: 10px; }
+.admin-checkbox-label input { width: 18px; height: 18px; accent-color: var(--emerald); }
