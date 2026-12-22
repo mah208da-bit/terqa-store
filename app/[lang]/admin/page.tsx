@@ -114,6 +114,11 @@ export default async function AdminHome({
             <span><strong>{lang === "ar" ? "شركات الشحن" : "Shipping partners"}</strong><small>{lang === "ar" ? "إدارة شركات الشحن وبيانات التتبع" : "Manage carriers and tracking details"}</small></span>
             <b>←</b>
           </a>
+          <a className="admin-module" href={`/${lang}/admin/team`}>
+            <span className="admin-module-icon">♙</span>
+            <span><strong>{lang === "ar" ? "إدارة الفريق" : "Team management"}</strong><small>{lang === "ar" ? "إضافة الموظفين والتحكم بصلاحياتهم" : "Add staff and control their access"}</small></span>
+            <b>←</b>
+          </a>
           <a className="admin-module" href={`/${lang}/admin/settings`}>
             <span className="admin-module-icon">⚙</span>
             <span><strong>{lang === "ar" ? "إعدادات المتجر" : "Store settings"}</strong><small>{lang === "ar" ? "إعدادات الدفع والتواصل والتحكم" : "Payments, contact and store preferences"}</small></span>
