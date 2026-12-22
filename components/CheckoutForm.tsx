@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/CartProvider";
 import { createClient } from "@/lib/supabase/client";
@@ -8,6 +8,32 @@ import { formatPrice } from "@/lib/format";
 import type { Locale } from "@/lib/dictionary";
 
 type Strings = Record<string, string>;
+type LiveProduct = {
+  id: string;
+  name_ar: string;
+  name_en: string;
+  price: number;
+  currency: string;
+  stock: number;
+  is_active: boolean;
+  free_shipping: boolean;
+  discount_type: "percentage" | "fixed" | null;
+  discount_value: number | null;
+  discount_starts_on: string | null;
+  discount_ends_on: string | null;
+};
+
+function effectivePrice(product: LiveProduct) {
+  const today = new Date().toISOString().slice(0, 10);
+  const inPeriod =
+    (!product.discount_starts_on || product.discount_starts_on <= today) &&
+    (!product.discount_ends_on || product.discount_ends_on >= today);
+  if (!inPeriod || !product.discount_type || !product.discount_value) return Number(product.price);
+  if (product.discount_type === "percentage") {
+    return Math.round(Number(product.price) * (1 - Math.min(product.discount_value, 100) / 100) * 100) / 100;
+  }
+  return Math.max(0, Math.round((Number(product.price) - product.discount_value) * 100) / 100);
+}
 
 export default function CheckoutForm({
   lang,
@@ -30,6 +56,57 @@ export default function CheckoutForm({
   const [method, setMethod] = useState<"cod" | "sham_cash">("cod");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [liveProducts, setLiveProducts] = useState<Record<string, LiveProduct>>({});
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState(false);
+
+  useEffect(() => {
+    if (!ready) return;
+    if (items.length === 0) {
+      setLiveProducts({});
+      setCatalogLoading(false);
+      setCatalogError(false);
+      return;
+    }
+    let cancelled = false;
+    setCatalogLoading(true);
+    setCatalogError(false);
+    createClient()
+      .from("products")
+      .select("id,name_ar,name_en,price,currency,stock,is_active,free_shipping,discount_type,discount_value,discount_starts_on,discount_ends_on")
+      .in("id", items.map((item) => item.id))
+      .then(({ data, error: queryError }) => {
+        if (cancelled) return;
+        if (queryError || !data) {
+          setCatalogError(true);
+          setLiveProducts({});
+        } else {
+          setLiveProducts(Object.fromEntries(data.map((p) => [p.id, {
+            ...p,
+            price: Number(p.price),
+            discount_value: p.discount_value == null ? null : Number(p.discount_value),
+          } as LiveProduct])));
+        }
+        setCatalogLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [ready, items]);
+
+  const currentItems = useMemo(
+    () => items.map((item) => {
+      const product = liveProducts[item.id];
+      return product ? {
+        ...item,
+        name_ar: product.name_ar,
+        name_en: product.name_en,
+        price: effectivePrice(product),
+        currency: product.currency,
+        free_shipping: product.free_shipping,
+        available: product.is_active && product.stock >= item.quantity,
+      } : { ...item, available: false };
+    }),
+    [items, liveProducts],
+  );
 
   if (!ready) return null;
 
@@ -44,13 +121,15 @@ export default function CheckoutForm({
     );
   }
 
-  const currencies = Array.from(new Set(items.map((i) => i.currency)));
+  const currencies = Array.from(new Set(currentItems.map((i) => i.currency)));
   const mixed = currencies.length > 1;
-  const allFree = items.every((i) => i.free_shipping);
-  const total = items.reduce((n, i) => n + i.price * i.quantity, 0);
+  const allFree = currentItems.length > 0 && currentItems.every((i) => i.free_shipping);
+  const total = currentItems.reduce((n, i) => n + i.price * i.quantity, 0);
+  const productsReady = !catalogLoading && !catalogError && currentItems.every((i) => liveProducts[i.id] && i.available);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!productsReady) return;
     setBusy(true);
     setError("");
     try {
@@ -112,40 +191,23 @@ export default function CheckoutForm({
         <fieldset className="pay-methods">
           <legend>{t.payMethod}</legend>
           <label className={method === "sham_cash" ? "pay-opt on" : "pay-opt"}>
-            <input
-              type="radio"
-              name="pay"
-              checked={method === "sham_cash"}
-              onChange={() => setMethod("sham_cash")}
-            />
-            <span>
-              <strong>{t.payShamName}</strong>
-              <small>{t.payShamHelp}</small>
-            </span>
+            <input type="radio" name="pay" checked={method === "sham_cash"} onChange={() => setMethod("sham_cash")} />
+            <span><strong>{t.payShamName}</strong><small>{t.payShamHelp}</small></span>
           </label>
           <label className={method === "cod" ? "pay-opt on" : "pay-opt"}>
-            <input
-              type="radio"
-              name="pay"
-              checked={method === "cod"}
-              onChange={() => setMethod("cod")}
-            />
-            <span>
-              <strong>{t.payCod}</strong>
-              <small>{t.payCodHelp}</small>
-            </span>
+            <input type="radio" name="pay" checked={method === "cod"} onChange={() => setMethod("cod")} />
+            <span><strong>{t.payCod}</strong><small>{t.payCodHelp}</small></span>
           </label>
         </fieldset>
-        {error && (
-          <p className="auth-msg auth-error" role="alert">
-            {error}
-          </p>
-        )}
+        {catalogLoading && <p className="pay-note">{lang === "ar" ? "عم نتحقق من الأسعار والتوفر..." : "Checking current prices and availability..."}</p>}
+        {catalogError && <p className="auth-msg auth-error" role="alert">{lang === "ar" ? "تعذر التحقق من أسعار المنتجات حالياً. حدّث الصفحة وحاول مرة ثانية." : "Could not verify current product prices. Refresh and try again."}</p>}
+        {!catalogLoading && !catalogError && currentItems.some((i) => !i.available) && <p className="auth-msg auth-error" role="alert">{t.errUnavailable}</p>}
+        {error && <p className="auth-msg auth-error" role="alert">{error}</p>}
         <p className="pay-note">
           {allFree ? t.shipFree : t.shipCarrier}{" "}
           <a href={`/${lang}/policies`}>{t.policies}</a>
         </p>
-        <button type="submit" className="btn btn-gold" disabled={busy || mixed}>
+        <button type="submit" className="btn btn-gold" disabled={busy || mixed || !productsReady}>
           {busy ? t.placing : t.place}
         </button>
       </form>
@@ -153,14 +215,22 @@ export default function CheckoutForm({
       <aside className="order-summary">
         <h2>{t.summary}</h2>
         <ul>
-          {items.map((i) => (
-            <li key={i.id}>
-              <span>
-                {lang === "ar" ? i.name_ar : i.name_en} × {i.quantity}
-              </span>
-              <span>{formatPrice(i.price * i.quantity, i.currency, lang)}</span>
-            </li>
-          ))}
+          {currentItems.map((i) => {
+            const oldPrice = items.find((original) => original.id === i.id)?.price ?? i.price;
+            const discounted = i.price < oldPrice;
+            return (
+              <li key={i.id}>
+                <span>
+                  {lang === "ar" ? i.name_ar : i.name_en} × {i.quantity}
+                  {i.free_shipping && <small className="free-ship">{lang === "ar" ? "توصيل مجاني لهذا المنتج" : "Free shipping for this product"}</small>}
+                </span>
+                <span>
+                  {discounted && <del className="product-old-price">{formatPrice(oldPrice, i.currency, lang)}</del>}{" "}
+                  {formatPrice(i.price * i.quantity, i.currency, lang)}
+                </span>
+              </li>
+            );
+          })}
         </ul>
         {mixed ? (
           <p className="auth-msg auth-error">{cartT.mixed}</p>
