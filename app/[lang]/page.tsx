@@ -130,9 +130,16 @@ export default async function Home({
             {t.nav.map((item, index) => (
               <a
                 key={item}
+                className={index === 3 ? "nav-contact" : undefined}
                 href={["#categories", latest.length > 0 ? "#new" : "#categories", "#perks", `/${lang}/contact`][index] ?? "#categories"}
               >
-                {item}
+                {index === 3 && (
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 7.7 7.7 0 0 1-3.5-.85L4 20l1.85-4.35A7.5 7.5 0 1 1 20 11.5Z" />
+                    <path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01" />
+                  </svg>
+                )}
+                <span>{item}</span>
               </a>
             ))}
           </nav>
