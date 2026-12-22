@@ -160,7 +160,8 @@ export default async function OrderPage({
             <div className="admin-item">
               <strong>{i.product_name}</strong>
               <span>
-                {formatPrice(Number(i.unit_price), order.currency, lang)} × {i.quantity}\n              {i.free_shipping && <small className="free-ship">{lang === "ar" ? "توصيل مجاني لهذا المنتج فقط" : "Free shipping for this product only"}</small>}
+                {formatPrice(Number(i.unit_price), order.currency, lang)} × {i.quantity}
+                {i.free_shipping && <small className="free-ship">{lang === "ar" ? "توصيل مجاني لهذا المنتج فقط" : "Free shipping for this product only"}</small>}
               </span>
             </div>
           </li>
