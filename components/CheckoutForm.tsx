@@ -104,7 +104,7 @@ export default function CheckoutForm({
         currency: product.currency,
         free_shipping: product.free_shipping,
         available: product.is_active && product.stock >= item.quantity,
-      } : { ...item, available: false };
+      } : { ...item, listPrice: item.price, available: false };
     }),
     [items, liveProducts],
   );
