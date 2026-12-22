@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import OrderStatusSelect from "@/components/OrderStatusSelect";
 import OrderShippingForm from "@/components/OrderShippingForm";
-import { requireAdmin } from "@/lib/admin";
+import { requireOrderManager } from "@/lib/admin";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { formatPrice } from "@/lib/format";
 
@@ -18,7 +18,7 @@ export default async function AdminOrders({
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = dictionary[lang].orders;
-  const { supabase } = await requireAdmin(lang);
+  const { supabase } = await requireOrderManager(lang);
 
   const [{ data }, { data: companyData }] = await Promise.all([
     supabase
