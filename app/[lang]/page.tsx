@@ -128,7 +128,10 @@ export default async function Home({
 
           <nav className="nav" aria-label="main">
             {t.nav.map((item, index) => (
-              <a key={item} href={["#categories", "#new", "#perks", "#footer"][index] ?? "#categories"}>
+              <a
+                key={item}
+                href={["#categories", latest.length > 0 ? "#new" : "#categories", "#perks", "#footer"][index] ?? "#categories"}
+              >
                 {item}
               </a>
             ))}
