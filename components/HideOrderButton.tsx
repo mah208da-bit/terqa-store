@@ -12,7 +12,7 @@ export default function HideOrderButton({ orderId, lang }: { orderId: string; la
   async function hideOrder() {
     const confirmed = window.confirm(ar
       ? "هل تريد إخفاء هذا الطلب من قائمة طلباتك؟ سيبقى محفوظاً لدى إدارة ترقا ولن تُحذف تفاصيله أو نقاطه."
-      : "Hide this order from your list? TERQA admin records and order details will remain محفوظ and your points will not be affected.");
+      : "Hide this order from your list? TERQA admin records and order details will remain saved, and your points will not be affected.");
     if (!confirmed) return;
     setBusy(true);
     const { data: { user } } = await createClient().auth.getUser();
