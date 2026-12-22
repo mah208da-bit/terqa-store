@@ -28,9 +28,17 @@ export async function getCategories(lang: Locale): Promise<CategoryCard[]> {
     if (error || !data || data.length === 0) return fallback;
 
     const descriptions = new Map(fallback.map((c) => [c.slug, c.count]));
+    const curatedNames: Record<string, { ar: string; en: string }> = {
+      fashion: { ar: "الأزياء والحقائب", en: "Fashion & bags" },
+      electronics: { ar: "التقنية والإلكترونيات", en: "Technology & electronics" },
+      "home-kitchen": { ar: "المنزل والتفاصيل", en: "Home & living" },
+      beauty: { ar: "الجمال والعناية", en: "Beauty & care" },
+      kids: { ar: "اختيارات الأطفال", en: "Kids edit" },
+      "gifts-food": { ar: "الهدايا والضيافة", en: "Gifts & hosting" },
+    };
     return data.map((row) => ({
       slug: row.slug,
-      name: lang === "ar" ? row.name_ar : row.name_en,
+      name: curatedNames[row.slug]?.[lang] ?? (lang === "ar" ? row.name_ar : row.name_en),
       count: descriptions.get(row.slug) ?? "",
     }));
   } catch {
