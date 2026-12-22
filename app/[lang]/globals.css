@@ -1199,3 +1199,42 @@ input:focus-visible {
     font-size: 0.82rem;
   }
 }
+
+
+/* ---------- TERQA premium admin dashboard ---------- */
+.admin-dashboard{max-width:1180px}
+.admin-hero{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:clamp(26px,5vw,52px);margin-bottom:22px;overflow:hidden;background:linear-gradient(125deg,#082f25,#0e4a3a 68%,#1b5c48);color:var(--ivory);border:1px solid #b08d4a;box-shadow:0 18px 44px rgb(8 47 37 / 13%)}
+.admin-hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid rgb(217 195 146 / 24%);border-radius:50%;inset-inline-end:-90px;top:-130px;box-shadow:0 0 0 22px rgb(217 195 146 / 5%),0 0 0 48px rgb(217 195 146 / 4%)}
+.admin-hero h1{color:var(--ivory);font-size:clamp(1.8rem,4vw,2.8rem);margin:8px 0}
+.admin-hero p{color:#e4ddcc}
+.admin-eyebrow{display:block;color:#b08d4a;font-size:.72rem;font-weight:700;letter-spacing:.16em}
+.admin-store-link{position:relative;z-index:1;white-space:nowrap;color:#e8d8b2;border-bottom:1px solid #b08d4a;padding-bottom:5px;font-weight:600}
+.admin-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 36px}
+.admin-metric{display:grid;gap:5px;padding:20px;border:1px solid #ded4bd;background:#fffdf7;box-shadow:0 5px 18px rgb(20 20 20 / 4%)}
+.admin-metric span{color:#5d594f;font-size:.88rem}
+.admin-metric strong{font-family:var(--font-display);font-size:2.2rem;line-height:1.2;color:#173f32;font-variant-numeric:tabular-nums}
+.admin-metric small{color:#827b6d;font-size:.78rem}
+.admin-metric-featured{border-top:3px solid var(--gold)}
+.admin-section{margin:34px 0}
+.admin-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
+.admin-section-heading h2{font-family:var(--font-display);font-size:1.45rem;color:#173f32;margin-top:4px}
+.admin-modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.admin-module{display:flex;align-items:center;gap:14px;min-width:0;padding:20px;border:1px solid #ded4bd;background:#fffdf7;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.admin-module:hover{transform:translateY(-2px);border-color:#b08d4a;box-shadow:0 10px 26px rgb(20 20 20 / 7%)}
+.admin-module-primary{background:#f1ead9;border-color:#c8ae78}
+.admin-module-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;background:#0e4a3a;color:#e8d8b2;font-size:1.35rem}
+.admin-module>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.admin-module strong{color:#183d31;font-size:1.02rem}
+.admin-module small{color:#706b60;line-height:1.5}
+.admin-module>b{margin-inline-start:auto;color:#a1844e}
+.admin-text-link{color:#80652f;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.admin-recent-list{border:1px solid #ded4bd;background:#fffdf7}
+.admin-recent-row{display:grid;grid-template-columns:100px minmax(100px,1fr) minmax(90px,.8fr) auto auto;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid #eee7d8}
+.admin-recent-row:last-child{border-bottom:0}
+.admin-order-ref{font-weight:700;color:#174b39;font-variant-numeric:tabular-nums}
+.admin-recent-customer{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-order-status{color:#80652f;font-size:.86rem}
+.admin-recent-row time{color:#827b6d;font-size:.8rem;white-space:nowrap}
+@media(max-width:760px){.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-recent-row{grid-template-columns:1fr auto;gap:5px 12px}.admin-recent-customer{grid-column:1}.admin-order-status{grid-column:2;grid-row:1}.admin-recent-row strong{grid-column:1}.admin-recent-row time{grid-column:2;grid-row:2;text-align:end}}
+@media(max-width:520px){.admin-hero{align-items:flex-start;flex-direction:column}.admin-modules{grid-template-columns:1fr}.admin-metric{padding:14px}.admin-metric strong{font-size:1.8rem}.admin-section-heading{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.admin-module{transition:none}}
