@@ -5,6 +5,15 @@ import { formatPrice, productName, type Product } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 
+type RecentOrder = {
+  id: string;
+  status: string;
+  total: number;
+  currency: string;
+  created_at: string;
+  shipping_name: string;
+};
+
 export default async function AdminHome({
   params,
 }: {
@@ -15,65 +24,160 @@ export default async function AdminHome({
   const t = dictionary[lang].admin;
   const { supabase } = await requireAdmin(lang);
 
-  const { data } = await supabase
-    .from("products")
-    .select("id, slug, name_ar, name_en, price, currency, stock, image_url, is_active")
-    .order("created_at", { ascending: false });
-  const products = (data ?? []) as Product[];
+  const [
+    { data: productData },
+    { count: orderCount },
+    { count: pendingCount },
+    { count: customerCount },
+    { data: recentData },
+  ] = await Promise.all([
+    supabase
+      .from("products")
+      .select("id, slug, name_ar, name_en, price, currency, stock, image_url, is_active")
+      .order("created_at", { ascending: false }),
+    supabase.from("orders").select("id", { count: "exact", head: true }),
+    supabase.from("orders").select("id", { count: "exact", head: true }).in("status", ["pending", "confirmed"]),
+    supabase.from("profiles").select("id", { count: "exact", head: true }),
+    supabase
+      .from("orders")
+      .select("id, status, total, currency, created_at, shipping_name")
+      .order("created_at", { ascending: false })
+      .limit(6),
+  ]);
+
+  const products = (productData ?? []) as Product[];
+  const recentOrders = (recentData ?? []) as RecentOrder[];
+  const statusLabels: Record<string, string> = {
+    pending: lang === "ar" ? "طلب جديد" : "New",
+    confirmed: lang === "ar" ? "قيد التجهيز" : "Preparing",
+    shipped: lang === "ar" ? "تم تسليمه للشحن" : "Handed to carrier",
+    in_transit: lang === "ar" ? "قيد التوصيل" : "In transit",
+    delivered: lang === "ar" ? "تم التوصيل" : "Delivered",
+    cancelled: lang === "ar" ? "ملغي" : "Cancelled",
+  };
+  const dateLocale = lang === "ar" ? "ar-SY" : "en-US";
 
   return (
-    <main className="admin-wrap">
-      <a className="auth-brand" href={`/${lang}`}>
-        {dictionary[lang].brand}
-      </a>
-      <h1>{t.title}</h1>
-      <p>
-        <a className="btn btn-line-dark" href={`/${lang}/admin/orders`}>
-          {dictionary[lang].orders.all}
-        </a>
-        <a className="btn btn-line-dark" href={`/${lang}/admin/settings`}>
-          {dictionary[lang].settings.link}
-        </a>
-        <a className="btn btn-line-dark" href={`/${lang}/admin/shipping`}>
-          {lang === "ar" ? "شركات الشحن" : "Shipping companies"}
-        </a>
-      </p>
-      <div className="admin-bar">
-        <h2>{t.products}</h2>
-        <a className="btn btn-gold" href={`/${lang}/admin/products/new`}>
-          {t.addProduct}
-        </a>
-      </div>
+    <main className="admin-wrap admin-dashboard">
+      <header className="admin-hero">
+        <div>
+          <span className="admin-eyebrow">TERQA · CONTROL CENTER</span>
+          <h1>{lang === "ar" ? "مركز إدارة ترقا" : "TERQA Control Center"}</h1>
+          <p>{lang === "ar" ? "كل تفاصيل متجرك في مكان واحد، بإدارة واضحة وتحكم كامل." : "Your store operations, organized in one place."}</p>
+        </div>
+        <a className="admin-store-link" href={`/${lang}`}>{lang === "ar" ? "عرض المتجر ↗" : "View storefront ↗"}</a>
+      </header>
 
-      {products.length === 0 ? (
-        <p className="admin-empty">{t.empty}</p>
-      ) : (
-        <ul className="admin-list">
-          {products.map((p) => (
-            <li key={p.id}>
-              {p.image_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img className="admin-thumb" src={p.image_url} alt="" />
-              ) : (
-                <span className="admin-thumb admin-thumb-empty" aria-hidden="true" />
-              )}
-              <div className="admin-item">
-                <strong>{productName(p, lang)}</strong>
-                <span>
-                  {formatPrice(Number(p.price), p.currency, lang)} · {t.stock}: {p.stock} ·{" "}
-                  {p.is_active ? t.visible : t.hidden}
-                </span>
-              </div>
-              <a className="btn btn-line-dark" href={`/${lang}/admin/products/${p.id}`}>
-                {t.edit}
+      <section className="admin-metrics" aria-label={lang === "ar" ? "ملخص المتجر" : "Store overview"}>
+        <article className="admin-metric admin-metric-featured">
+          <span>{lang === "ar" ? "إجمالي الطلبات" : "All orders"}</span>
+          <strong>{orderCount ?? 0}</strong>
+          <small>{lang === "ar" ? "كل الطلبات المسجلة" : "Orders recorded"}</small>
+        </article>
+        <article className="admin-metric">
+          <span>{lang === "ar" ? "طلبات تحتاج متابعة" : "Needs attention"}</span>
+          <strong>{pendingCount ?? 0}</strong>
+          <small>{lang === "ar" ? "جديدة أو قيد التجهيز" : "New or preparing"}</small>
+        </article>
+        <article className="admin-metric">
+          <span>{lang === "ar" ? "العملاء المسجلون" : "Registered customers"}</span>
+          <strong>{customerCount ?? 0}</strong>
+          <small>{lang === "ar" ? "حسابات المتجر" : "Store accounts"}</small>
+        </article>
+        <article className="admin-metric">
+          <span>{lang === "ar" ? "المنتجات" : "Products"}</span>
+          <strong>{products.length}</strong>
+          <small>{lang === "ar" ? "منتجات في الكتالوج" : "Catalog items"}</small>
+        </article>
+      </section>
+
+      <section className="admin-section">
+        <div className="admin-section-heading">
+          <div>
+            <span className="admin-eyebrow">{lang === "ar" ? "إدارة العمليات" : "OPERATIONS"}</span>
+            <h2>{lang === "ar" ? "ماذا تريد أن تدير اليوم؟" : "Where would you like to go?"}</h2>
+          </div>
+        </div>
+        <nav className="admin-modules">
+          <a className="admin-module admin-module-primary" href={`/${lang}/admin/orders`}>
+            <span className="admin-module-icon">↗</span>
+            <span><strong>{lang === "ar" ? "الطلبات" : "Orders"}</strong><small>{lang === "ar" ? "متابعة الطلبات والعملاء وحالات الدفع والشحن" : "Orders, customers, payment and shipping status"}</small></span>
+            <b>←</b>
+          </a>
+          <a className="admin-module" href={`/${lang}/admin/products/new`}>
+            <span className="admin-module-icon">＋</span>
+            <span><strong>{lang === "ar" ? "المنتجات" : "Products"}</strong><small>{lang === "ar" ? "إضافة المنتجات وتحديث الكتالوج" : "Add products and update the catalog"}</small></span>
+            <b>←</b>
+          </a>
+          <a className="admin-module" href={`/${lang}/admin/shipping`}>
+            <span className="admin-module-icon">⌁</span>
+            <span><strong>{lang === "ar" ? "شركات الشحن" : "Shipping partners"}</strong><small>{lang === "ar" ? "إدارة شركات الشحن وبيانات التتبع" : "Manage carriers and tracking details"}</small></span>
+            <b>←</b>
+          </a>
+          <a className="admin-module" href={`/${lang}/admin/settings`}>
+            <span className="admin-module-icon">⚙</span>
+            <span><strong>{lang === "ar" ? "إعدادات المتجر" : "Store settings"}</strong><small>{lang === "ar" ? "إعدادات الدفع والتواصل والتحكم" : "Payments, contact and store preferences"}</small></span>
+            <b>←</b>
+          </a>
+        </nav>
+      </section>
+
+      <section className="admin-section admin-recent">
+        <div className="admin-section-heading">
+          <div>
+            <span className="admin-eyebrow">{lang === "ar" ? "آخر النشاطات" : "LATEST ACTIVITY"}</span>
+            <h2>{lang === "ar" ? "أحدث الطلبات" : "Recent orders"}</h2>
+          </div>
+          <a className="admin-text-link" href={`/${lang}/admin/orders`}>{lang === "ar" ? "عرض كل الطلبات ←" : "View all orders →"}</a>
+        </div>
+        {recentOrders.length === 0 ? (
+          <p className="admin-empty">{lang === "ar" ? "لا توجد طلبات حتى الآن." : "No orders yet."}</p>
+        ) : (
+          <div className="admin-recent-list">
+            {recentOrders.map((order) => (
+              <a className="admin-recent-row" href={`/${lang}/admin/orders`} key={order.id}>
+                <span className="admin-order-ref">#{order.id.slice(0, 8)}</span>
+                <span className="admin-recent-customer">{order.shipping_name}</span>
+                <span className="admin-order-status">{statusLabels[order.status] ?? order.status}</span>
+                <strong>{formatPrice(Number(order.total), order.currency, lang)}</strong>
+                <time dateTime={order.created_at}>{new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium" }).format(new Date(order.created_at))}</time>
               </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="auth-switch">
-        <a href={`/${lang}/account`}>{dictionary[lang].auth.accountTitle}</a>
-      </p>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="admin-section">
+        <div className="admin-section-heading">
+          <div>
+            <span className="admin-eyebrow">{lang === "ar" ? "كتالوج المتجر" : "STORE CATALOG"}</span>
+            <h2>{t.products}</h2>
+          </div>
+          <a className="btn btn-gold" href={`/${lang}/admin/products/new`}>{t.addProduct}</a>
+        </div>
+        {products.length === 0 ? (
+          <p className="admin-empty">{t.empty}</p>
+        ) : (
+          <ul className="admin-list">
+            {products.slice(0, 5).map((p) => (
+              <li key={p.id}>
+                {p.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="admin-thumb" src={p.image_url} alt="" />
+                ) : (
+                  <span className="admin-thumb admin-thumb-empty" aria-hidden="true" />
+                )}
+                <div className="admin-item">
+                  <strong>{productName(p, lang)}</strong>
+                  <span>{formatPrice(Number(p.price), p.currency, lang)} · {t.stock}: {p.stock} · {p.is_active ? t.visible : t.hidden}</span>
+                </div>
+                <a className="btn btn-line-dark" href={`/${lang}/admin/products/${p.id}`}>{t.edit}</a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <p className="auth-switch"><a href={`/${lang}/account`}>{dictionary[lang].auth.accountTitle}</a></p>
     </main>
   );
 }
