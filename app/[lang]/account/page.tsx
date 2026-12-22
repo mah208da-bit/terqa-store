@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import AccountProfileForm from "@/components/AccountProfileForm";
 import CopyButton from "@/components/CopyButton";
+import LogoutButton from "@/components/LogoutButton";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { SITE_URL } from "@/lib/site";
 import { formatPrice } from "@/lib/format";
@@ -33,7 +34,7 @@ export default async function Account({
   if (!user) redirect(`/${lang}/login`);
 
   const [{ data: profile }, { data: orders }] = await Promise.all([
-    supabase.from("profiles").select("full_name, phone, city, address, referral_code").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("full_name, phone, city, address, referral_code, is_admin").eq("id", user.id).maybeSingle(),
     supabase.from("orders").select("id, status, total, currency, created_at, order_items(product_name, quantity)").eq("user_id", user.id).is("deleted_at", null).order("created_at", { ascending: false }).limit(20),
   ]);
 
@@ -99,6 +100,18 @@ export default async function Account({
           </div>
         ) : <p className="loyalty-no-history">{ar ? "ما عندك طلبات حالياً." : "You have no orders yet."}</p>}
       </section>
+
+      <div className="account-actions">
+        {profile?.is_admin && (
+          <a className="btn btn-line-dark" href={`/${lang}/admin`}>
+            {dictionary[lang].admin.account}
+          </a>
+        )}
+        <a className="btn btn-gold" href={`/${lang}`}>
+          {a.backHome}
+        </a>
+        <LogoutButton lang={lang} label={a.logout} />
+      </div>
     </main>
   );
 }
