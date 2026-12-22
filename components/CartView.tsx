@@ -52,7 +52,7 @@ export default function CartView({ lang, t }: { lang: Locale; t: Strings }) {
 
   const currentItems = useMemo(() => items.map((item) => {
     const p = fresh[item.id];
-    return p ? { ...item, price: salePrice(p), listPrice: Number(p.price), currency: p.currency, available: p.is_active && p.stock >= item.quantity } : { ...item, available: false };
+    return p ? { ...item, price: salePrice(p), listPrice: Number(p.price), currency: p.currency, available: p.is_active && p.stock >= item.quantity } : { ...item, listPrice: item.price, available: false };
   }), [items, fresh]);
 
   if (!ready) return null;
