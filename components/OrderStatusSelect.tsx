@@ -11,7 +11,7 @@ export default function OrderStatusSelect({
   savedLabel,
   errorLabel,
   field = "status",
-  options = ["pending", "confirmed", "shipped", "delivered", "cancelled"],
+  options = ["pending", "confirmed", "shipped", "in_transit", "delivered", "cancelled"],
 }: {
   orderId: string;
   value: string;
