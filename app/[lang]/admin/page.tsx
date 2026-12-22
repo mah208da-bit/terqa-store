@@ -126,6 +126,11 @@ export default async function AdminHome({
             <span><strong>{lang === "ar" ? "إدارة الفريق" : "Team management"}</strong><small>{lang === "ar" ? "إضافة الموظفين والتحكم بصلاحياتهم" : "Add staff and control their access"}</small></span>
             <b>←</b>
           </a>
+          <a className="admin-module admin-module-primary" href={`/${lang}/admin/settings#reward-campaign-settings`}>
+            <span className="admin-module-icon">✦</span>
+            <span><strong>{lang === "ar" ? "إعلانات الهدايا" : "Gift campaigns"}</strong><small>{lang === "ar" ? "حدد الهدية والنقاط ومدة الإعلان وتحكم بنشره" : "Set the gift, points threshold, dates and visibility"}</small></span>
+            <b>←</b>
+          </a>
           <a className="admin-module" href={`/${lang}/admin/settings`}>
             <span className="admin-module-icon">⚙</span>
             <span><strong>{lang === "ar" ? "إعدادات المتجر" : "Store settings"}</strong><small>{lang === "ar" ? "إعدادات الدفع والتواصل والتحكم" : "Payments, contact and store preferences"}</small></span>
