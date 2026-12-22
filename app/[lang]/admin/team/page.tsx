@@ -1,0 +1,24 @@
+import { notFound } from "next/navigation";
+import StaffManager from "@/components/StaffManager";
+import { requireAdmin } from "@/lib/admin";
+import { dictionary, isLocale } from "@/lib/dictionary";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminTeam({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const { supabase } = await requireAdmin(lang);
+  const { data, error } = await supabase
+    .from("staff_members")
+    .select("id, email, display_name, user_id, can_manage_orders, is_active, created_at")
+    .order("created_at", { ascending: false });
+
+  return (
+    <main className="admin-wrap">
+      <a className="auth-brand" href={`/${lang}/admin`}>{dictionary[lang].admin.back}</a>
+      <StaffManager staff={error ? [] : data ?? []} lang={lang} />
+      {error && <p className="auth-msg auth-error">{lang === "ar" ? "يجب تشغيل ملف إعداد صلاحيات الموظفين في قاعدة البيانات أولاً." : "Run the staff access SQL setup before using this page."}</p>}
+    </main>
+  );
+}
