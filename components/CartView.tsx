@@ -8,7 +8,7 @@ import type { Locale } from "@/lib/dictionary";
 
 type Strings = Record<string, string>;
 type FreshProduct = {
-  id: string; price: number; currency: string; stock: number; is_active: boolean;
+  id: string; price: number; currency: string; stock: number; is_active: boolean; free_shipping: boolean;
   discount_type: "percentage" | "fixed" | null; discount_value: number | null;
   discount_starts_on: string | null; discount_ends_on: string | null;
 };
@@ -34,7 +34,7 @@ export default function CartView({ lang, t }: { lang: Locale; t: Strings }) {
     let cancelled = false;
     setChecking(true);
     createClient().from("products")
-      .select("id,price,currency,stock,is_active,discount_type,discount_value,discount_starts_on,discount_ends_on")
+      .select("id,price,currency,stock,is_active,free_shipping,discount_type,discount_value,discount_starts_on,discount_ends_on")
       .in("id", items.map((item) => item.id))
       .then(({ data, error }) => {
         if (cancelled) return;
@@ -52,7 +52,7 @@ export default function CartView({ lang, t }: { lang: Locale; t: Strings }) {
 
   const currentItems = useMemo(() => items.map((item) => {
     const p = fresh[item.id];
-    return p ? { ...item, price: salePrice(p), listPrice: Number(p.price), currency: p.currency, available: p.is_active && p.stock >= item.quantity } : { ...item, listPrice: item.price, available: false };
+    return p ? { ...item, price: salePrice(p), listPrice: Number(p.price), currency: p.currency, free_shipping: p.free_shipping, available: p.is_active && p.stock >= item.quantity } : { ...item, listPrice: item.price, available: false };
   }), [items, fresh]);
 
   if (!ready) return null;
@@ -77,7 +77,7 @@ export default function CartView({ lang, t }: { lang: Locale; t: Strings }) {
               {i.image_url ? <img className="admin-thumb" src={i.image_url} alt="" /> : <span className="admin-thumb admin-thumb-empty" aria-hidden="true" />}
               <div className="admin-item">
                 <a href={`/${lang}/product/${i.slug}`}><strong>{lang === "ar" ? i.name_ar : i.name_en}</strong></a>
-                <span>{i.price < original && <del className="product-old-price">{formatPrice(original, i.currency, lang)}</del>} {formatPrice(i.price, i.currency, lang)}</span>
+                <span>{i.price < original && <del className="product-old-price">{formatPrice(original, i.currency, lang)}</del>} {formatPrice(i.price, i.currency, lang)}{i.free_shipping && <small className="free-ship">{lang === "ar" ? "توصيل مجاني لهذا المنتج فقط" : "Free shipping for this product only"}</small>}</span>
                 {!i.available && <small className="stock-out">{lang === "ar" ? "غير متوفر بالكمية المطلوبة" : "Unavailable in requested quantity"}</small>}
               </div>
               <div className="qty">
