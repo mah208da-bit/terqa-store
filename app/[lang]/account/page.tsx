@@ -43,8 +43,7 @@ export default async function Account({
     .from("orders")
     .select("id, status, total, currency, created_at")
     .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(10);
+    .order("created_at", { ascending: false });
 
   const { data: hiddenOrders } = await supabase
     .from("hidden_customer_orders")
