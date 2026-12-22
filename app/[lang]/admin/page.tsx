@@ -34,6 +34,9 @@ export default async function AdminHome({
         <a className="btn btn-line-dark" href={`/${lang}/admin/settings`}>
           {dictionary[lang].settings.link}
         </a>
+        <a className="btn btn-line-dark" href={`/${lang}/admin/shipping`}>
+          {lang === "ar" ? "شركات الشحن" : "Shipping companies"}
+        </a>
       </p>
       <div className="admin-bar">
         <h2>{t.products}</h2>
