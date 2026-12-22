@@ -1000,3 +1000,117 @@ input:focus-visible {
 
 .search-page{margin:1rem 0}
 .search-page input{width:100%}
+
+
+/* ---------- لمسات ترقا الراقية ---------- */
+:where(a, button, input) {
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.topbar {
+  box-shadow: 0 5px 22px rgb(20 20 20 / 10%);
+}
+
+.wordmark {
+  letter-spacing: 0.02em;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.18;
+  background: radial-gradient(ellipse at 78% 48%, rgb(217 195 146 / 28%), transparent 48%);
+}
+
+.hero-text > p:first-child {
+  color: var(--gold-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.hero-art {
+  filter: drop-shadow(0 22px 28px rgb(0 0 0 / 18%));
+}
+
+.cat a {
+  position: relative;
+  overflow: hidden;
+  min-height: 190px;
+  box-shadow: 0 8px 20px rgb(20 20 20 / 6%);
+}
+
+.cat a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, transparent 35%, rgb(255 255 255 / 13%));
+}
+
+.cat a:hover,
+.product:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgb(20 20 20 / 12%);
+}
+
+.product {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.product-img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+.product-empty {
+  grid-column: 1 / -1;
+  border: 1px solid #d3c8aa;
+  background: linear-gradient(135deg, #fffdf6, var(--sand));
+  padding: clamp(28px, 6vw, 56px);
+  text-align: center;
+}
+
+.product-empty > * + * {
+  margin-block-start: 12px;
+}
+
+.empty-mark {
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+}
+
+.empty-mark .star-mark {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 480px) {
+  .actions {
+    gap: 10px;
+    font-size: 0.85rem;
+  }
+
+  .wordmark {
+    font-size: 1.7rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 12vw, 3.7rem);
+  }
+}
