@@ -15,10 +15,15 @@ export type Product = {
   is_active: boolean;
   category_id: string | null;
   free_shipping: boolean;
+  discount_type: "percentage" | "fixed" | null;
+  discount_value: number | null;
+  discount_starts_on: string | null;
+  discount_ends_on: string | null;
+  min_stock: number;
 };
 
 const COLUMNS =
-  "id, slug, name_ar, name_en, description_ar, description_en, price, currency, stock, image_url, is_active, category_id, free_shipping";
+  "id, slug, name_ar, name_en, description_ar, description_en, price, currency, stock, image_url, is_active, category_id, free_shipping, discount_type, discount_value, discount_starts_on, discount_ends_on, min_stock";
 
 function publicClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -104,4 +109,19 @@ export async function getCategoryWithProducts(
   } catch {
     return null;
   }
+}
+
+export function getEffectivePrice(p: Product, date = new Date()): number {
+  if (!p.discount_type || !p.discount_value) return p.price;
+  const today = date.toISOString().slice(0, 10);
+  if (p.discount_starts_on && today < p.discount_starts_on) return p.price;
+  if (p.discount_ends_on && today > p.discount_ends_on) return p.price;
+  if (p.discount_type === "percentage") {
+    return Math.round(p.price * (1 - Math.min(p.discount_value, 100) / 100) * 100) / 100;
+  }
+  return Math.max(0, Math.round((p.price - p.discount_value) * 100) / 100);
+}
+
+export function hasActiveDiscount(p: Product, date = new Date()): boolean {
+  return getEffectivePrice(p, date) < p.price;
 }
