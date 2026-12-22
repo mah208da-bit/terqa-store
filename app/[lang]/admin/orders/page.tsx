@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import OrderStatusSelect from "@/components/OrderStatusSelect";
+import OrderShippingForm from "@/components/OrderShippingForm";
 import { requireAdmin } from "@/lib/admin";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { formatPrice } from "@/lib/format";
@@ -7,6 +8,7 @@ import { formatPrice } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 type Item = { product_name: string; quantity: number };
+type Company = { id: string; name: string; phone: string | null; tracking_url: string | null };
 
 export default async function AdminOrders({
   params,
@@ -18,18 +20,27 @@ export default async function AdminOrders({
   const t = dictionary[lang].orders;
   const { supabase } = await requireAdmin(lang);
 
-  const { data } = await supabase
-    .from("orders")
-    .select(
-      "id, status, payment_method, payment_status, payment_reference, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, notes, order_items(product_name, quantity)",
-    )
-    .order("created_at", { ascending: false })
-    .limit(100);
+  const [{ data }, { data: companyData }] = await Promise.all([
+    supabase
+      .from("orders")
+      .select(
+        "id, status, payment_method, payment_status, payment_reference, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, notes, shipping_company_id, shipping_company_name, shipping_company_phone, shipping_tracking_url, shipping_tracking_number, shipping_expected_date, shipping_note, order_items(product_name, quantity)",
+      )
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase
+      .from("shipping_companies")
+      .select("id, name, phone, tracking_url")
+      .eq("is_active", true)
+      .order("name"),
+  ]);
   const orders = data ?? [];
+  const companies = (companyData ?? []) as Company[];
   const labels = {
     pending: t.pending,
     confirmed: t.confirmed,
     shipped: t.shipped,
+    in_transit: t.in_transit,
     delivered: t.delivered,
     cancelled: t.cancelled,
   };
@@ -87,6 +98,20 @@ export default async function AdminOrders({
                 labels={{ unpaid: t.unpaid, submitted: t.submitted, paid: t.paid }}
                 savedLabel={t.saved}
                 errorLabel={t.error}
+              />
+              <OrderShippingForm
+                orderId={o.id}
+                lang={lang}
+                companies={companies}
+                initial={{
+                  shipping_company_id: o.shipping_company_id,
+                  shipping_company_name: o.shipping_company_name,
+                  shipping_company_phone: o.shipping_company_phone,
+                  shipping_tracking_url: o.shipping_tracking_url,
+                  shipping_tracking_number: o.shipping_tracking_number,
+                  shipping_expected_date: o.shipping_expected_date,
+                  shipping_note: o.shipping_note,
+                }}
               />
             </li>
           ))}
