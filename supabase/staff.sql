@@ -109,10 +109,12 @@ create policy "read own orders" on public.orders
   for select using (user_id = auth.uid() or public.can_manage_orders());
 
 drop policy if exists "admins update orders" on public.orders;
+drop policy if exists "order managers update orders" on public.orders;
 create policy "order managers update orders" on public.orders
   for update using (public.can_manage_orders()) with check (public.can_manage_orders());
 
 drop policy if exists "read own order items" on public.order_items;
+drop policy if exists "read order items for customers and order managers" on public.order_items;
 create policy "read order items for customers and order managers" on public.order_items
   for select using (
     exists (
