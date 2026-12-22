@@ -100,6 +100,7 @@ export default function CheckoutForm({
         name_ar: product.name_ar,
         name_en: product.name_en,
         price: effectivePrice(product),
+        listPrice: Number(product.price),
         currency: product.currency,
         free_shipping: product.free_shipping,
         available: product.is_active && product.stock >= item.quantity,
@@ -216,7 +217,7 @@ export default function CheckoutForm({
         <h2>{t.summary}</h2>
         <ul>
           {currentItems.map((i) => {
-            const oldPrice = items.find((original) => original.id === i.id)?.price ?? i.price;
+            const oldPrice = i.listPrice;
             const discounted = i.price < oldPrice;
             return (
               <li key={i.id}>
