@@ -1713,3 +1713,14 @@ input:focus-visible {
   .account-order-bottomline { gap: 12px; }
   .account-track-button, .account-hide-order { min-height: 42px; }
 }
+
+
+/* TERQA product promotions and inventory watch */
+.product-old-price { margin-inline-end: 8px; color: #827b6d; font-size: .88em; font-weight: 500; }
+.product-sale-label { display: inline-block; margin-inline-start: 8px; padding: 3px 8px; border: 1px solid #c9ad73; color: #765b2d; background: #f7f0df; font-size: .68rem; font-weight: 800; letter-spacing: .04em; vertical-align: middle; }
+.admin-product-controls { display: grid; gap: 15px; margin: 10px 0; padding: 20px; border: 1px solid #d8ccb0; background: #fbf8ef; }
+.admin-product-controls h2 { margin: 0; color: var(--emerald-deep); font-family: var(--font-display); font-size: 1.25rem; }
+.admin-product-controls small { color: #746d60; line-height: 1.6; }
+.admin-inventory-alerts { border-inline-start: 4px solid #b38a45; }
+.admin-inventory-alerts .admin-list li { border-color: #e1d5bd; }
+.admin-inventory-alerts .admin-item span { color: #805c2d; }
