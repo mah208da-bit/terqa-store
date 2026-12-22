@@ -79,6 +79,9 @@ export default async function Account({
                 <span>
                   {o[x.status] ?? x.status} · {formatPrice(Number(x.total), x.currency, lang)}
                 </span>
+                <a className="order-track-link" href={`/${lang}/orders/${x.id}`}>
+                  {o.trackOrder}
+                </a>
               </div>
             </li>
           ))}
