@@ -33,7 +33,7 @@ export default async function AdminHome({
   ] = await Promise.all([
     supabase
       .from("products")
-      .select("id, slug, name_ar, name_en, price, currency, stock, image_url, is_active")
+      .select("id, slug, name_ar, name_en, price, currency, stock, image_url, is_active, min_stock, discount_type, discount_value, discount_starts_on, discount_ends_on, free_shipping")
       .order("created_at", { ascending: false }),
     supabase.from("orders").select("id", { count: "exact", head: true }).is("deleted_at", null).not("status", "in", '("delivered","cancelled")'),
     supabase.from("orders").select("id", { count: "exact", head: true }).is("deleted_at", null).in("status", ["pending", "confirmed"]),
@@ -49,6 +49,8 @@ export default async function AdminHome({
 
   const products = (productData ?? []) as Product[];
   const recentOrders = (recentData ?? []) as RecentOrder[];
+  const inventoryAlerts = products.filter((p) => Number(p.stock) <= Number(p.min_stock ?? 3));
+  const outOfStock = inventoryAlerts.filter((p) => Number(p.stock) === 0);
   const statusLabels: Record<string, string> = {
     pending: lang === "ar" ? "طلب جديد" : "New",
     confirmed: lang === "ar" ? "قيد التجهيز" : "Preparing",
@@ -161,6 +163,31 @@ export default async function AdminHome({
               </a>
             ))}
           </div>
+        )}
+      </section>
+
+      <section className="admin-section admin-inventory-alerts">
+        <div className="admin-section-heading">
+          <div>
+            <span className="admin-eyebrow">{lang === "ar" ? "مراقبة المخزون" : "INVENTORY WATCH"}</span>
+            <h2>{lang === "ar" ? "المنتجات التي تحتاج متابعة" : "Products needing attention"}</h2>
+          </div>
+          <span className="admin-order-status">{outOfStock.length} {lang === "ar" ? "نفد مخزونها" : "out of stock"}</span>
+        </div>
+        {inventoryAlerts.length === 0 ? (
+          <p className="admin-empty">{lang === "ar" ? "كل المنتجات فوق حد التنبيه المحدد." : "All products are above their alert thresholds."}</p>
+        ) : (
+          <ul className="admin-list">
+            {inventoryAlerts.map((p) => (
+              <li key={p.id}>
+                <div className="admin-item">
+                  <strong>{productName(p, lang)}</strong>
+                  <span>{Number(p.stock) === 0 ? (lang === "ar" ? "نفد المخزون" : "Out of stock") : (lang === "ar" ? "مخزون منخفض" : "Low stock")} · {lang === "ar" ? "المتوفر" : "Available"}: {p.stock} · {lang === "ar" ? "حد التنبيه" : "Alert at"}: {p.min_stock ?? 3}</span>
+                </div>
+                <a className="btn btn-line-dark" href={"/" + lang + "/admin/products/" + p.id}>{lang === "ar" ? "تعديل الكمية" : "Update stock"}</a>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
