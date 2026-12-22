@@ -299,7 +299,6 @@ export default async function Home({
           </span>
           <p>{t.footerNote}</p>
           <a href={`/${lang}/policies`}>{t.policies.link}</a>
-          <a href={`/${lang}/contact`}>{lang === "ar" ? "تواصل معنا" : "Contact us"}</a>
         </div>
       </footer>
     </>
