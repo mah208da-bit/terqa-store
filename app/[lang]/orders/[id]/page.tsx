@@ -82,7 +82,7 @@ export default async function OrderPage({
           </ol>
         )}
       </section>
-      {(order.shipping_company_name || order.shipping_tracking_number || order.shipping_expected_date || order.shipping_note) && (
+      {(order.shipping_company_name || order.shipping_company_phone || order.shipping_tracking_url || order.shipping_tracking_number || order.shipping_expected_date || order.shipping_note) && (
         <section className="tracking-panel" aria-labelledby="carrier-title">
           <h2 id="carrier-title">{lang === "ar" ? "تفاصيل الشحنة" : "Shipment details"}</h2>
           {order.shipping_company_name && (
