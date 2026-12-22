@@ -28,6 +28,7 @@ export default async function AdminOrders({
         "id, status, payment_method, payment_status, payment_reference, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, notes, shipping_company_id, shipping_company_name, shipping_company_phone, shipping_tracking_url, shipping_tracking_number, shipping_expected_date, shipping_note, order_items(product_name, quantity)",
       )
       .is("deleted_at", null)
+      .not("status", "in", '("delivered","cancelled")')
       .order("created_at", { ascending: false })
       .limit(100),
     supabase
@@ -52,7 +53,7 @@ export default async function AdminOrders({
       <a className="auth-brand" href={`/${lang}/admin`}>
         {dictionary[lang].admin.back}
       </a>
-      <div className="admin-section-heading"><h1>{t.all}</h1><a className="btn btn-line-dark" href={`/${lang}/admin/orders/trash`}>{lang === "ar" ? "سلة المهملات" : "Trash"}</a></div>
+      <div className="admin-section-heading"><h1>{t.all}</h1><div className="admin-order-shortcuts"><a className="btn btn-gold" href={`/${lang}/admin/orders/archive`}>{lang === "ar" ? "أرشيف الطلبات" : "Order archive"}</a><a className="btn btn-line-dark" href={`/${lang}/admin/orders/trash`}>{lang === "ar" ? "سلة المهملات" : "Trash"}</a></div></div>
       {orders.length === 0 ? (
         <p className="admin-empty">{t.emptyAdmin}</p>
       ) : (
@@ -88,6 +89,7 @@ export default async function AdminOrders({
               <OrderStatusSelect
                 orderId={o.id}
                 value={o.status}
+                options={["pending", "confirmed", "shipped", "in_transit", "delivered", "cancelled"]}
                 labels={labels}
                 savedLabel={t.saved}
                 errorLabel={t.error}
