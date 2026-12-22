@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import {
   formatPrice,
+  getEffectivePrice,
+  hasActiveDiscount,
   getCategoryWithProducts,
   productName,
 } from "@/lib/products";
@@ -60,7 +62,7 @@ export default async function CategoryPage({
               </a>
               <div className="product-body">
                 <h3>{productName(p, lang)}</h3>
-                <p className="price">{formatPrice(p.price, p.currency, lang)}</p>
+                <p className="price">{hasActiveDiscount(p) && <del className="product-old-price">{formatPrice(p.price, p.currency, lang)}</del>} <strong>{formatPrice(getEffectivePrice(p), p.currency, lang)}</strong>{hasActiveDiscount(p) && <span className="product-sale-label">{lang === "ar" ? "خصم" : "SALE"}</span>}</p>
                 <a className="btn btn-ink" href={`/${lang}/product/${p.slug}`}>
                   {s.view}
                 </a>
