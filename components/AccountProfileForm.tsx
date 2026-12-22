@@ -5,12 +5,14 @@ import { createClient } from "@/lib/supabase/client";
 
 export default function AccountProfileForm({
   lang,
+  userId,
   initialName,
   initialPhone,
   initialCity,
   initialAddress,
 }: {
   lang: "ar" | "en";
+  userId: string;
   initialName: string;
   initialPhone: string;
   initialCity: string;
@@ -35,7 +37,8 @@ export default function AccountProfileForm({
         phone: phone.trim(),
         city: city.trim(),
         address: address.trim(),
-      });
+      })
+      .eq("id", userId);
     setBusy(false);
     setMessage(error ? (ar ? "تعذر حفظ البيانات. حاول مرة ثانية." : "Could not save. Please try again.") : (ar ? "تم حفظ بياناتك بنجاح." : "Your details have been saved."));
   }
