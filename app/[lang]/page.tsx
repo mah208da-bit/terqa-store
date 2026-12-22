@@ -117,6 +117,16 @@ export default async function Home({
   const categories = await getCategories(lang);
   const latest = await getLatestProducts(8);
   const settings = await getSettings(await createClient());
+  const today = new Date().toISOString().slice(0, 10);
+  const rewardPoints = Number(settings.reward_announcement_points ?? 0);
+  const rewardStart = settings.reward_announcement_start ?? "";
+  const rewardEnd = settings.reward_announcement_end ?? "";
+  const rewardCampaignVisible = settings.reward_announcement_active === "true"
+    && rewardPoints > 0
+    && Boolean(settings.reward_announcement_title?.trim())
+    && Boolean(settings.reward_announcement_gift?.trim())
+    && (!rewardStart || today >= rewardStart)
+    && (!rewardEnd || today <= rewardEnd);
   const contactItems: { key: string; label: string; href: string; icon: string }[] = [];
   const addContact = (key: string, label: string, value: string, href: string, icon: string) => {
     if (value.trim() && href.trim()) contactItems.push({ key, label, href, icon });
@@ -272,6 +282,23 @@ export default async function Home({
               <a className="home-contact-more" href={`/${lang}/contact`}>
                 {lang === "ar" ? "كل وسائل التواصل" : "All contact options"} <span aria-hidden="true">←</span>
               </a>
+            </div>
+          </section>
+        )}
+
+        {rewardCampaignVisible && (
+          <section className="reward-campaign" aria-labelledby="reward-campaign-title">
+            <div className="reward-campaign-inner">
+              <span className="reward-campaign-kicker">TERQA · SPECIAL REWARD</span>
+              <h2 id="reward-campaign-title">{settings.reward_announcement_title}</h2>
+              <p className="reward-campaign-intro">{lang === "ar" ? "مكافأة خاصة من ترقا لأصحاب النقاط" : "A special TERQA reward for our points members"}</p>
+              <div className="reward-campaign-prize">
+                <span>{lang === "ar" ? "هدية الحملة" : "CAMPAIGN GIFT"}</span>
+                <strong>{settings.reward_announcement_gift}</strong>
+              </div>
+              <p className="reward-campaign-threshold">{lang === "ar" ? "اجمع" : "Collect"} <strong>{new Intl.NumberFormat(lang === "ar" ? "ar-SY" : "en-US").format(rewardPoints)}</strong> {lang === "ar" ? "نقطة لتحصل على الهدية" : "points to receive this gift"}</p>
+              {settings.reward_announcement_text?.trim() && <p className="reward-campaign-details">{settings.reward_announcement_text}</p>}
+              {(rewardStart || rewardEnd) && <p className="reward-campaign-dates">{lang === "ar" ? "مدة الحملة" : "Campaign period"}: {rewardStart || (lang === "ar" ? "مفتوحة" : "Open")} — {rewardEnd || (lang === "ar" ? "مفتوحة" : "Open")}</p>}
             </div>
           </section>
         )}
