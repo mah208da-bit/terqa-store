@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { dictionary, isLocale } from "@/lib/dictionary";
-import { formatPrice, productName } from "@/lib/products";
+import { formatPrice, getEffectivePrice, hasActiveDiscount, productName } from "@/lib/products";
 import { searchProducts } from "@/lib/search";
 
 export const dynamic = "force-dynamic";
