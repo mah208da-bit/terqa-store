@@ -8,7 +8,7 @@ import { formatPrice } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-type Item = { product_name: string; quantity: number };
+type Item = { product_name: string; quantity: number; free_shipping?: boolean };
 type Company = { id: string; name: string; phone: string | null; tracking_url: string | null };
 
 export default async function AdminOrders({
@@ -25,7 +25,7 @@ export default async function AdminOrders({
     supabase
       .from("orders")
       .select(
-        "id, status, payment_method, payment_status, payment_reference, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, notes, shipping_company_id, shipping_company_name, shipping_company_phone, shipping_tracking_url, shipping_tracking_number, shipping_expected_date, shipping_note, order_items(product_name, quantity)",
+        "id, status, payment_method, payment_status, payment_reference, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, notes, shipping_company_id, shipping_company_name, shipping_company_phone, shipping_tracking_url, shipping_tracking_number, shipping_expected_date, shipping_note, order_items(product_name, quantity, free_shipping)",
       )
       .is("deleted_at", null)
       .not("status", "in", '("delivered","cancelled")')
@@ -72,7 +72,7 @@ export default async function AdminOrders({
                 </span>
                 <span>
                   {((o.order_items ?? []) as Item[])
-                    .map((i) => `${i.product_name} × ${i.quantity}`)
+                    .map((i) => `${i.product_name} × ${i.quantity}${i.free_shipping ? (lang === "ar" ? " (توصيل مجاني لهذا المنتج)" : " (free shipping for this item)") : ""}`)
                     .join("، ")}
                 </span>
                 <span>
