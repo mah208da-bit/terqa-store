@@ -22,7 +22,7 @@ export default async function AdminSettings({
         {dictionary[lang].admin.back}
       </a>
       <h1>{t.title}</h1>
-      <SettingsForm initial={settings} t={t} />
+      <SettingsForm initial={settings} t={t} lang={lang} />
     </main>
   );
 }
