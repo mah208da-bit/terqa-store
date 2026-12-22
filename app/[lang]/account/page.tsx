@@ -1,10 +1,22 @@
 import { notFound, redirect } from "next/navigation";
+import AccountProfileForm from "@/components/AccountProfileForm";
 import CopyButton from "@/components/CopyButton";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { SITE_URL } from "@/lib/site";
+import { formatPrice } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
+
+type OrderItem = { product_name: string; quantity: number };
+type CustomerOrder = {
+  id: string;
+  status: string;
+  total: number;
+  currency: string;
+  created_at: string;
+  order_items: OrderItem[] | null;
+};
 
 export default async function Account({
   params,
@@ -13,28 +25,23 @@ export default async function Account({
 }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
+  const ar = lang === "ar";
   const a = dictionary[lang].auth;
-
+  const t = dictionary[lang].orders;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect(`/${lang}/login`);
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, points, referral_code")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: profile }, { data: orders }] = await Promise.all([
+    supabase.from("profiles").select("full_name, phone, city, address, referral_code").eq("id", user.id).maybeSingle(),
+    supabase.from("orders").select("id, status, total, currency, created_at, order_items(product_name, quantity)").eq("user_id", user.id).is("deleted_at", null).order("created_at", { ascending: false }).limit(20),
+  ]);
 
-  const { data: pointMoves } = await supabase
-    .from("points_ledger")
-    .select("id, delta, reason, created_at, order_id")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(8);
-
-
+  const orderRows = (orders ?? []) as CustomerOrder[];
+  const statusLabels: Record<string, string> = {
+    pending: t.pending, confirmed: t.confirmed, shipped: t.shipped,
+    in_transit: t.in_transit, delivered: t.delivered, cancelled: t.cancelled,
+  };
 
   return (
     <main className="account-page">
@@ -43,9 +50,17 @@ export default async function Account({
         <span className="account-eyebrow">TERQA · PERSONAL SPACE</span>
         <h1>{a.accountTitle}</h1>
         <p>{a.welcome}، {profile?.full_name || user.email}</p>
+        <p><a className="btn btn-line-dark" href={`/${lang}/points`}>{ar ? "الانتقال إلى نقاطي" : "Go to my points"}</a></p>
       </header>
 
-      <section className="account-overview" aria-label={a.accountTitle}>
+      <section className="account-overview">
+        <AccountProfileForm
+          lang={lang}
+          initialName={profile?.full_name ?? ""}
+          initialPhone={profile?.phone ?? ""}
+          initialCity={profile?.city ?? ""}
+          initialAddress={profile?.address ?? ""}
+        />
         <article className="account-stat-card account-referral-card">
           <span className="account-stat-label">{a.referral}</span>
           <strong dir="ltr">{profile?.referral_code ?? "—"}</strong>
@@ -60,52 +75,29 @@ export default async function Account({
         </article>
       </section>
 
-
-      <section id="points" className="loyalty-center">
+      <section className="loyalty-center">
         <div className="loyalty-heading">
-          <span className="account-eyebrow">TERQA · REWARDS CLUB</span>
-          <h2>{lang === "ar" ? "مركز نقاط ترقا" : "TERQA Rewards Center"}</h2>
-          <p>{lang === "ar" ? "كل تجربة تسوّق تقرّبك أكثر من مزايا ترقا." : "Every shopping experience brings you closer to TERQA rewards."}</p>
+          <span className="account-eyebrow">TERQA · ORDER HISTORY</span>
+          <h2>{ar ? "طلباتي" : "My orders"}</h2>
+          <p>{ar ? "تابع طلباتك وحالة كل طلب من مكان واحد." : "Review your orders and their latest status in one place."}</p>
         </div>
-        <div className="loyalty-balance">
-          <div>
-            <span>{lang === "ar" ? "رصيدك الحالي" : "YOUR CURRENT BALANCE"}</span>
-            <strong>{profile?.points ?? 0}</strong>
-            <small>{lang === "ar" ? "نقطة ترقا" : "TERQA POINTS"}</small>
-          </div>
-          <div className="loyalty-seal" aria-hidden="true">✦</div>
-        </div>
-        <div className="loyalty-details">
-          <div className="loyalty-rule">
-            <span className="loyalty-rule-icon">✧</span>
-            <div><strong>{lang === "ar" ? "اكسب مع كل طلب" : "Earn with every order"}</strong><p>{lang === "ar" ? "تُضاف النقاط وفق نظام ترقا بعد اكتمال الطلب وتسليمه." : "Points are added under TERQA's existing rules after an order is completed and delivered."}</p></div>
-          </div>
-          <div className="loyalty-rule">
-            <span className="loyalty-rule-icon">◇</span>
-            <div><strong>{lang === "ar" ? "تابع رصيدك" : "Track your balance"}</strong><p>{lang === "ar" ? "رصيدك محدث من حسابك، ويمكنك مراجعة آخر حركات النقاط أدناه." : "Your balance is shown from your account, with recent point activity below."}</p></div>
-          </div>
-        </div>
-        <div className="loyalty-history">
-          <div className="loyalty-history-head"><h3>{lang === "ar" ? "آخر حركات النقاط" : "Recent points activity"}</h3><span>{pointMoves?.length ?? 0}</span></div>
-          {pointMoves && pointMoves.length > 0 ? (
+        {orderRows.length ? (
+          <div className="loyalty-history">
             <ul>
-              {pointMoves.map((move) => (
-                <li key={move.id}>
+              {orderRows.map((order) => (
+                <li key={order.id}>
                   <div>
-                    <strong>{move.reason === "order" ? (lang === "ar" ? "مكافأة طلب" : "Order reward") : move.reason === "referral" ? (lang === "ar" ? "مكافأة دعوة" : "Referral reward") : move.reason}</strong>
-                    <small>{new Date(move.created_at).toLocaleDateString(lang === "ar" ? "ar-SY" : "en", { year: "numeric", month: "short", day: "numeric" })}</small>
+                    <strong><a href={`/${lang}/orders/${order.id}`}>{t.order} #{order.id.slice(0, 8)}</a></strong>
+                    <small>{new Date(order.created_at).toLocaleDateString(ar ? "ar-SY-u-nu-latn" : "en-US")} · {statusLabels[order.status] ?? order.status}</small>
+                    <small>{(order.order_items ?? []).map((item) => `${item.product_name} × ${item.quantity}`).join("، ")}</small>
                   </div>
-                  <b className={move.delta >= 0 ? "loyalty-positive" : "loyalty-negative"}>{move.delta > 0 ? "+" : ""}{move.delta} {lang === "ar" ? "نقطة" : "pts"}</b>
+                  <b>{formatPrice(order.total, order.currency, lang)}</b>
                 </li>
               ))}
             </ul>
-          ) : <p className="loyalty-no-history">{lang === "ar" ? "لسه ما في حركات نقاط مسجلة. رح تظهر هون تلقائياً لما تُضاف نقاط لحسابك." : "No points activity yet. New point movements will appear here automatically."}</p>}
-        </div>
+          </div>
+        ) : <p className="loyalty-no-history">{ar ? "ما عندك طلبات حالياً." : "You have no orders yet."}</p>}
       </section>
-
-
-
-
     </main>
   );
 }
