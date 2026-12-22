@@ -24,6 +24,7 @@ export async function generateMetadata({
   const t = dictionary[lang];
   return {
     metadataBase: new URL(SITE_URL),
+    verification: { google: "EZkip86tBgoy8Quoi5A7qxbc4r1m-2LBzMkVQXpWFwc" },
     title: { default: t.metaTitle, template: `%s | ${t.brand}` },
     description: t.metaDescription,
     openGraph: {
