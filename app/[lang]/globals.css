@@ -1619,3 +1619,29 @@ input:focus-visible {
 .staff-toggle { padding: 5px 9px; border: 1px solid #cdbb91; color: #705a2e; background: transparent; font: inherit; font-size: .78rem; cursor: pointer; }
 .staff-toggle:hover { color: #fff; background: var(--emerald); border-color: var(--emerald); }
 @media (max-width: 560px) { .staff-card { align-items: flex-start; flex-wrap: wrap; } .staff-card-actions { margin-inline-start: auto; } .staff-card-main { flex-basis: calc(100% - 60px); } }
+
+
+/* Refined account order status details */
+.account-order-status-wrap { display: grid; justify-items: end; gap: 5px; min-width: 0; }
+.account-order-status-hint { max-width: 290px; color: #777064; font-size: .76rem; line-height: 1.55; text-align: end; }
+.status-hint-cancelled { color: #92514b; }
+.status-hint-delivered { color: #386344; }
+.account-order-status.status-pending { color: #735d31; background: #f5efdf; }
+.account-order-status.status-confirmed { color: #315d50; background: #e8f0e9; }
+@media (max-width: 480px) {
+  .account-order-status-wrap { justify-items: start; }
+  .account-order-status-hint { text-align: start; }
+}
+
+/* Permanent staff removal action */
+.staff-delete {
+  padding: 5px 9px;
+  border: 1px solid #d8b5ad;
+  color: #91463d;
+  background: #fffaf8;
+  font: inherit;
+  font-size: .78rem;
+  cursor: pointer;
+}
+.staff-delete:hover:not(:disabled) { color: #fff; background: #91463d; border-color: #91463d; }
+.staff-delete:disabled { opacity: .55; cursor: wait; }
