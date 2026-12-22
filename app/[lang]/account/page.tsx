@@ -29,6 +29,13 @@ export default async function Account({
     .eq("id", user.id)
     .maybeSingle();
 
+  const { data: pointMoves } = await supabase
+    .from("points_ledger")
+    .select("id, delta, reason, created_at, order_id")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(8);
+
   const { data: orders } = await supabase
     .from("orders")
     .select("id, status, total, currency, created_at")
@@ -48,11 +55,6 @@ export default async function Account({
       </header>
 
       <section className="account-overview" aria-label={a.accountTitle}>
-        <article id="points" className="account-stat-card account-points-card">
-          <span className="account-stat-label">{a.points}</span>
-          <strong>{profile?.points ?? 0}</strong>
-          <span className="account-stat-note">TERQA POINTS</span>
-        </article>
         <article className="account-stat-card account-referral-card">
           <span className="account-stat-label">{a.referral}</span>
           <strong dir="ltr">{profile?.referral_code ?? "—"}</strong>
@@ -65,6 +67,49 @@ export default async function Account({
             />
           )}
         </article>
+      </section>
+
+
+      <section id="points" className="loyalty-center">
+        <div className="loyalty-heading">
+          <span className="account-eyebrow">TERQA · REWARDS CLUB</span>
+          <h2>{lang === "ar" ? "مركز نقاط ترقا" : "TERQA Rewards Center"}</h2>
+          <p>{lang === "ar" ? "كل تجربة تسوّق تقرّبك أكثر من مزايا ترقا." : "Every shopping experience brings you closer to TERQA rewards."}</p>
+        </div>
+        <div className="loyalty-balance">
+          <div>
+            <span>{lang === "ar" ? "رصيدك الحالي" : "YOUR CURRENT BALANCE"}</span>
+            <strong>{profile?.points ?? 0}</strong>
+            <small>{lang === "ar" ? "نقطة ترقا" : "TERQA POINTS"}</small>
+          </div>
+          <div className="loyalty-seal" aria-hidden="true">✦</div>
+        </div>
+        <div className="loyalty-details">
+          <div className="loyalty-rule">
+            <span className="loyalty-rule-icon">✧</span>
+            <div><strong>{lang === "ar" ? "اكسب مع كل طلب" : "Earn with every order"}</strong><p>{lang === "ar" ? "تُضاف النقاط وفق نظام ترقا بعد اكتمال الطلب وتسليمه." : "Points are added under TERQA's existing rules after an order is completed and delivered."}</p></div>
+          </div>
+          <div className="loyalty-rule">
+            <span className="loyalty-rule-icon">◇</span>
+            <div><strong>{lang === "ar" ? "تابع رصيدك" : "Track your balance"}</strong><p>{lang === "ar" ? "رصيدك محدث من حسابك، ويمكنك مراجعة آخر حركات النقاط أدناه." : "Your balance is shown from your account, with recent point activity below."}</p></div>
+          </div>
+        </div>
+        <div className="loyalty-history">
+          <div className="loyalty-history-head"><h3>{lang === "ar" ? "آخر حركات النقاط" : "Recent points activity"}</h3><span>{pointMoves?.length ?? 0}</span></div>
+          {pointMoves && pointMoves.length > 0 ? (
+            <ul>
+              {pointMoves.map((move) => (
+                <li key={move.id}>
+                  <div>
+                    <strong>{move.reason === "order" ? (lang === "ar" ? "مكافأة طلب" : "Order reward") : move.reason === "referral" ? (lang === "ar" ? "مكافأة دعوة" : "Referral reward") : move.reason}</strong>
+                    <small>{new Date(move.created_at).toLocaleDateString(lang === "ar" ? "ar-SY" : "en", { year: "numeric", month: "short", day: "numeric" })}</small>
+                  </div>
+                  <b className={move.delta >= 0 ? "loyalty-positive" : "loyalty-negative"}>{move.delta > 0 ? "+" : ""}{move.delta} {lang === "ar" ? "نقطة" : "pts"}</b>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="loyalty-no-history">{lang === "ar" ? "لسه ما في حركات نقاط مسجلة. رح تظهر هون تلقائياً لما تُضاف نقاط لحسابك." : "No points activity yet. New point movements will appear here automatically."}</p>}
+        </div>
       </section>
 
       <section className="account-orders-section">
