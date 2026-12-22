@@ -1238,3 +1238,185 @@ input:focus-visible {
 @media(max-width:760px){.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-recent-row{grid-template-columns:1fr auto;gap:5px 12px}.admin-recent-customer{grid-column:1}.admin-order-status{grid-column:2;grid-row:1}.admin-recent-row strong{grid-column:1}.admin-recent-row time{grid-column:2;grid-row:2;text-align:end}}
 @media(max-width:520px){.admin-hero{align-items:flex-start;flex-direction:column}.admin-modules{grid-template-columns:1fr}.admin-metric{padding:14px}.admin-metric strong{font-size:1.8rem}.admin-section-heading{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.admin-module{transition:none}}
+
+
+/* ---------- TERQA premium customer account ---------- */
+.account-page {
+  width: min(100% - 32px, 920px);
+  margin: 0 auto;
+  padding: clamp(28px, 6vw, 64px) 0 56px;
+}
+.account-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(24px, 5vw, 42px);
+  color: var(--ivory);
+  background: radial-gradient(ellipse at 90% 10%, rgba(217,195,146,.19), transparent 38%), linear-gradient(130deg, var(--emerald), var(--emerald-deep));
+  border: 1px solid rgba(176,141,74,.65);
+  border-radius: 18px 18px 4px 4px;
+}
+.account-hero::after {
+  content: "✦";
+  position: absolute;
+  inset-inline-end: 7%;
+  bottom: -48px;
+  color: rgba(217,195,146,.12);
+  font-size: 190px;
+  line-height: 1;
+  pointer-events: none;
+}
+.account-hero .auth-brand {
+  color: var(--gold-soft);
+  margin: 0 0 12px;
+  position: relative;
+  z-index: 1;
+}
+.account-eyebrow {
+  display: block;
+  color: var(--gold);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+.account-hero .account-eyebrow { color: var(--gold-soft); }
+.account-hero h1 {
+  position: relative;
+  z-index: 1;
+  margin: 5px 0 2px;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 2.8rem);
+}
+.account-hero p {
+  position: relative;
+  z-index: 1;
+  color: #e9e3d5;
+}
+.account-overview {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin: 18px 0 34px;
+}
+.account-stat-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #d8ccb0;
+  border-radius: 4px 14px 4px 14px;
+  background: linear-gradient(145deg, #fffdf7, #f1ead9);
+}
+.account-stat-label { display: block; color: var(--muted); font-size: .92rem; }
+.account-stat-card > strong {
+  display: block;
+  margin: 3px 0;
+  color: var(--emerald);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.account-stat-note { color: var(--gold); font-size: .68rem; letter-spacing: .18em; font-weight: 700; }
+.account-referral-card p { color: var(--muted); font-size: .88rem; margin: 6px 0 12px; }
+.account-referral-card button { font: inherit; }
+.account-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.account-section-heading h2 {
+  margin-top: 3px;
+  color: var(--emerald-deep);
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 4vw, 2rem);
+}
+.account-order-count {
+  flex: none;
+  padding: 5px 12px;
+  border: 1px solid #d8ccb0;
+  border-radius: 99px;
+  color: var(--muted);
+  background: #fffdf7;
+  font-size: .82rem;
+}
+.account-order-list { display: grid; gap: 12px; }
+.account-order-card {
+  padding: 17px 18px;
+  border: 1px solid #ded4bf;
+  border-inline-start: 4px solid var(--gold);
+  border-radius: 4px 12px 4px 12px;
+  background: #fffdf7;
+  box-shadow: 0 5px 18px rgba(31, 41, 33, .045);
+  transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.account-order-card:hover {
+  border-color: var(--gold);
+  box-shadow: 0 9px 24px rgba(31, 41, 33, .08);
+  transform: translateY(-2px);
+}
+.account-order-topline, .account-order-bottomline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.account-order-number { color: var(--emerald-deep); font-weight: 700; }
+.account-order-number bdi { color: var(--gold); letter-spacing: .04em; }
+.account-order-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  color: var(--emerald);
+  background: #e8f0e9;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.account-order-status i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status-cancelled { color: #8a3535; background: #f7e9e5; }
+.status-delivered { color: #386344; background: #e8f0e9; }
+.status-in_transit, .status-shipped { color: #806126; background: #f5efdf; }
+.account-order-bottomline { flex-wrap: wrap; margin-top: 16px; padding-top: 13px; border-top: 1px solid #eee7d9; }
+.account-order-meta { display: grid; gap: 1px; }
+.account-order-meta span { color: #777064; font-size: .76rem; }
+.account-order-meta strong { color: var(--ink); font-size: .92rem; }
+.account-order-total strong { color: var(--emerald); }
+.account-track-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 7px 13px;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  color: var(--emerald);
+  font-size: .84rem;
+  font-weight: 700;
+}
+.account-track-button:hover { color: var(--ink); background: var(--gold-soft); }
+.account-track-button span { font-size: 1.1rem; }
+.account-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 38px 18px;
+  border: 1px dashed #c9bb9b;
+  border-radius: 12px;
+  text-align: center;
+  background: rgba(255,253,247,.65);
+}
+.account-empty-mark { color: var(--gold); font-size: 2rem; }
+.account-empty h3 { color: var(--muted); font-weight: 500; }
+.account-footer { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.account-footer .btn { border-radius: 3px; }
+@media (min-width: 640px) {
+  .account-overview { grid-template-columns: .8fr 1.2fr; }
+  .account-order-card { padding: 19px 22px; }
+}
+@media (max-width: 480px) {
+  .account-order-topline { align-items: flex-start; flex-direction: column; }
+  .account-order-bottomline { align-items: flex-start; }
+  .account-track-button { margin-inline-start: auto; }
+  .account-footer > * { flex: 1 1 100%; }
+}
