@@ -972,6 +972,38 @@ input:focus-visible {
   color: var(--ink);
 }
 
+.auth-form select {
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid #b9ad8c;
+  border-radius: 2px;
+  background: #fffdf6;
+  font: inherit;
+  color: var(--ink);
+}
+
+.auth-form .check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-form .check-row input {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+}
+
+.shipping-manager {
+  display: grid;
+  gap: 24px;
+}
+
+.order-shipping-form {
+  width: 100%;
+  margin-top: 12px;
+}
+
 .admin-wrap .admin-list a:hover {
   text-decoration: underline;
 }
@@ -1081,7 +1113,7 @@ input:focus-visible {
 
 .order-tracking {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   align-items: start;
 }
