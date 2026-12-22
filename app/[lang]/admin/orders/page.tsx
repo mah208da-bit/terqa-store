@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import OrderStatusSelect from "@/components/OrderStatusSelect";
 import OrderShippingForm from "@/components/OrderShippingForm";
+import MoveOrderToTrashButton from "@/components/MoveOrderToTrashButton";
 import { requireOrderManager } from "@/lib/admin";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { formatPrice } from "@/lib/format";
@@ -26,6 +27,7 @@ export default async function AdminOrders({
       .select(
         "id, status, payment_method, payment_status, payment_reference, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, notes, shipping_company_id, shipping_company_name, shipping_company_phone, shipping_tracking_url, shipping_tracking_number, shipping_expected_date, shipping_note, order_items(product_name, quantity)",
       )
+      .is("deleted_at", null)
       .order("created_at", { ascending: false })
       .limit(100),
     supabase
@@ -50,7 +52,7 @@ export default async function AdminOrders({
       <a className="auth-brand" href={`/${lang}/admin`}>
         {dictionary[lang].admin.back}
       </a>
-      <h1>{t.all}</h1>
+      <div className="admin-section-heading"><h1>{t.all}</h1><a className="btn btn-line-dark" href={`/${lang}/admin/orders/trash`}>{lang === "ar" ? "سلة المهملات" : "Trash"}</a></div>
       {orders.length === 0 ? (
         <p className="admin-empty">{t.emptyAdmin}</p>
       ) : (
@@ -99,6 +101,7 @@ export default async function AdminOrders({
                 savedLabel={t.saved}
                 errorLabel={t.error}
               />
+              <MoveOrderToTrashButton orderId={o.id} lang={lang} />
               <OrderShippingForm
                 orderId={o.id}
                 lang={lang}
