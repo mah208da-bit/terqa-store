@@ -73,7 +73,8 @@ export default function SettingsForm({
       <label><span>{labels.service}</span><input dir="ltr" value={values.contact_customer_service} onChange={(e) => set("contact_customer_service", e.target.value)} /></label>
       <label><span>{labels.phone}</span><input dir="ltr" value={values.contact_main_phone} onChange={(e) => set("contact_main_phone", e.target.value)} /></label>
       <label><span>{labels.extra}</span><textarea dir="ltr" rows={4} value={values.contact_extra_links} onChange={(e) => set("contact_extra_links", e.target.value)} /></label>
-      <h2>{rewardLabels.title}</h2>
+      <section id="reward-campaign-settings" className="admin-campaign-settings">
+      <h2>{ar ? "إدارة إعلانات الهدايا" : "Gift campaign management"}</h2>
       <p className="pay-note">{rewardLabels.note}</p>
       <label><span>{rewardLabels.title}</span><input value={values.reward_announcement_title} onChange={(e) => set("reward_announcement_title", e.target.value)} placeholder={ar ? "مثلاً: هدية ترقا لك" : "e.g. A gift from TERQA"} /></label>
       <label><span>{rewardLabels.points}</span><input type="number" min="1" step="1" value={values.reward_announcement_points} onChange={(e) => set("reward_announcement_points", e.target.value)} /></label>
@@ -82,6 +83,7 @@ export default function SettingsForm({
       <label><span>{rewardLabels.start}</span><input type="date" value={values.reward_announcement_start} onChange={(e) => set("reward_announcement_start", e.target.value)} /></label>
       <label><span>{rewardLabels.end}</span><input type="date" value={values.reward_announcement_end} onChange={(e) => set("reward_announcement_end", e.target.value)} /></label>
       <label className="admin-checkbox-label"><input type="checkbox" checked={values.reward_announcement_active === "true"} onChange={(e) => set("reward_announcement_active", e.target.checked ? "true" : "false")} /><span>{rewardLabels.active}</span></label>
+      </section>
       {msg && <p className={bad ? "auth-msg auth-error" : "auth-msg auth-info"} role="status">{msg}</p>}
       <button type="submit" className="btn btn-gold" disabled={busy}>{busy ? t.saving : t.save}</button>
     </form>
