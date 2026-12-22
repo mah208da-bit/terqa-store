@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-type Item = { product_name: string; unit_price: number; quantity: number };
+type Item = { product_name: string; unit_price: number; quantity: number; free_shipping?: boolean };
 
 export default async function OrderPage({
   params,
@@ -31,7 +31,7 @@ export default async function OrderPage({
   const { data: order } = await supabase
     .from("orders")
     .select(
-      "id, status, payment_method, payment_status, payment_reference, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, shipping_company_name, shipping_company_phone, shipping_tracking_url, shipping_tracking_number, shipping_expected_date, shipping_note, order_items(product_name, unit_price, quantity)",
+      "id, status, payment_method, payment_status, payment_reference, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, shipping_company_name, shipping_company_phone, shipping_tracking_url, shipping_tracking_number, shipping_expected_date, shipping_note, order_items(product_name, unit_price, quantity, free_shipping)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -160,7 +160,7 @@ export default async function OrderPage({
             <div className="admin-item">
               <strong>{i.product_name}</strong>
               <span>
-                {formatPrice(Number(i.unit_price), order.currency, lang)} × {i.quantity}
+                {formatPrice(Number(i.unit_price), order.currency, lang)} × {i.quantity}\n              {i.free_shipping && <small className="free-ship">{lang === "ar" ? "توصيل مجاني لهذا المنتج فقط" : "Free shipping for this product only"}</small>}
               </span>
             </div>
           </li>
