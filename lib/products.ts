@@ -36,10 +36,12 @@ export async function getLatestProducts(limit = 8): Promise<Product[]> {
   try {
     const supabase = publicClient();
     if (!supabase) return [];
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const { data, error } = await supabase
       .from("products")
       .select(COLUMNS)
       .eq("is_active", true)
+      .gte("created_at", since)
       .order("created_at", { ascending: false })
       .limit(limit);
     if (error || !data) return [];
