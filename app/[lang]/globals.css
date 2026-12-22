@@ -1660,3 +1660,47 @@ input:focus-visible {
 }
 .account-hide-order:hover:not(:disabled) { background: #f4eee3; border-color: #b99a68; color: #4f432f; }
 .account-hide-order:disabled { opacity: .55; cursor: wait; }
+
+
+/* TERQA premium green customer order cards */
+.account-orders-section { margin-top: 34px; }
+.account-order-list { display: grid; gap: 14px; }
+.account-order-card {
+  position: relative;
+  overflow: hidden;
+  padding: 18px clamp(15px, 3vw, 24px);
+  border: 1px solid #b6cdbd;
+  border-inline-start: 5px solid #176044;
+  border-radius: 5px 16px 5px 16px;
+  background: linear-gradient(135deg, #f5fbf5 0%, #e8f2e9 100%);
+  box-shadow: 0 8px 22px rgb(14 74 58 / 7%), inset 0 1px 0 rgb(255 255 255 / 85%);
+}
+.account-order-number { color: #174b39; font-weight: 800; }
+.account-order-meta strong { color: #173f32; }
+.account-order-status { border: 1px solid rgb(23 96 68 / 14%); }
+.account-track-button {
+  border-color: #176044;
+  border-radius: 999px;
+  color: #fffdf6;
+  background: #176044;
+}
+.account-track-button:hover { color: #fff; background: #0e4a3a; border-color: #0e4a3a; }
+.account-hide-order {
+  border: 1px solid #176044;
+  border-radius: 999px;
+  color: #176044;
+  background: #f7fcf7;
+  padding: 8px 15px;
+  font-weight: 700;
+}
+.account-hide-order:hover:not(:disabled) {
+  color: #fff;
+  border-color: #0e4a3a;
+  background: #0e4a3a;
+}
+.account-hide-order:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 560px) {
+  .account-order-card { padding: 15px 13px; }
+  .account-order-bottomline { gap: 12px; }
+  .account-track-button, .account-hide-order { min-height: 42px; }
+}
