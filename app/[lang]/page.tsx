@@ -127,8 +127,8 @@ export default async function Home({
           </a>
 
           <nav className="nav" aria-label="main">
-            {t.nav.map((item) => (
-              <a key={item} href="#">
+            {t.nav.map((item, index) => (
+              <a key={item} href={["#categories", "#new", "#perks", "#footer"][index] ?? "#categories"}>
                 {item}
               </a>
             ))}
@@ -151,6 +151,7 @@ export default async function Home({
       <main>
         <section className="hero">
           <div className="hero-text">
+            <p className="hero-eyebrow">{t.heroEyebrow}</p>
             <h1>
               <span>{heroLine1}</span>
               <span>{heroLine2}</span>
@@ -187,8 +188,9 @@ export default async function Home({
           </ul>
         </section>
 
-        <section className="section">
+        <section className="section" id="new">
           <div className="section-head">
+            <p className="section-kicker">{t.newEyebrow}</p>
             <h2>{t.newTitle}</h2>
             <p>{t.newText}</p>
           </div>
@@ -217,24 +219,18 @@ export default async function Home({
                     </div>
                   </li>
                 ))
-              : [1, 2, 3, 4].map((n) => (
-                  <li key={n} className="product">
-                    <div className={`product-img img-${n}`} aria-hidden="true" />
-                    <div className="product-body">
-                      <h3>
-                        {t.sampleName} {n}
-                      </h3>
-                      <p className="price">{t.samplePrice}</p>
-                      <button type="button" className="btn btn-ink">
-                        {t.addToCart}
-                      </button>
-                    </div>
+              : (
+                  <li className="product-empty">
+                    <span className="empty-mark"><StarMark /></span>
+                    <h3>{t.emptyTitle}</h3>
+                    <p>{t.emptyText}</p>
+                    <a className="btn btn-line-dark" href="#categories">{t.heroSecondary}</a>
                   </li>
-                ))}
+                )}
           </ul>
         </section>
 
-        <section className="perks">
+        <section className="perks" id="perks">
           <div className="perks-inner">
             <h2>{t.perksTitle}</h2>
             <ul>
@@ -249,7 +245,7 @@ export default async function Home({
         </section>
       </main>
 
-      <footer className="footer">
+      <footer className="footer" id="footer">
         <div className="footer-inner">
           <span className="wordmark small">
             <StarMark />
