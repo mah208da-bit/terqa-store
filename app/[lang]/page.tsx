@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CardRating from "@/components/CardRating";
+import OffersBanner from "@/components/OffersBanner";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import CartLink from "@/components/CartLink";
 import ProductCardControls from "@/components/ProductCardControls";
@@ -236,6 +237,7 @@ export default async function Home({
 
         {latest.length > 0 && (
           <section className="section" id="new">
+            <OffersBanner lang={lang} />
             <div className="section-head">
               <h2>{t.newTitle}</h2>
               <p>{t.newText}</p>

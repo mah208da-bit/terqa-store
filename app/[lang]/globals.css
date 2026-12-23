@@ -2384,3 +2384,7 @@ input:focus-visible {
 .review-reply { border-inline-start: 3px solid #a8842f; padding-inline-start: 10px; }
 .card-rating { margin: 2px 0; font-size: .85rem; }
 .card-rating span { color: #a8842f; }
+
+/* Offers */
+.countdown { margin: 6px 0; color: #a3261b; font-size: .9rem; }
+.offers-banner { display: block; text-align: center; padding: 14px; background: #0E4A3A; color: #fffaf0; font-weight: 700; }

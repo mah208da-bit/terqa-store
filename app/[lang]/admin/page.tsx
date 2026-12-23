@@ -118,6 +118,11 @@ export default async function AdminHome({
             <span><strong>{lang === "ar" ? "المنتجات" : "Products"}</strong><small>{lang === "ar" ? "إضافة المنتجات وتحديث الكتالوج" : "Add products and update the catalog"}</small></span>
             <b>←</b>
           </a>
+          <a className="admin-module" href={`/${lang}/admin/offers`}>
+            <span className="admin-module-icon">%</span>
+            <span><strong>{lang === "ar" ? "العروض والخصومات" : "Offers"}</strong><small>{lang === "ar" ? "عروض اليوم وخصومات لفترة محدودة" : "Daily deals and limited-time discounts"}</small></span>
+            <b>←</b>
+          </a>
           <a className="admin-module" href={`/${lang}/admin/shipping`}>
             <span className="admin-module-icon">⌁</span>
             <span><strong>{lang === "ar" ? "شركات الشحن" : "Shipping partners"}</strong><small>{lang === "ar" ? "إدارة شركات الشحن وبيانات التتبع" : "Manage carriers and tracking details"}</small></span>

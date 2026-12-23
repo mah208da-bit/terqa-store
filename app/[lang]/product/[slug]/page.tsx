@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AddToCartButton from "@/components/AddToCartButton";
+import Countdown from "@/components/Countdown";
 import ProductReviews from "@/components/ProductReviews";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { SITE_URL } from "@/lib/site";
@@ -90,6 +91,7 @@ export default async function ProductPage({
           <span className="product-detail-kicker">TERQA · SELECTED FOR YOU</span>
           <h1>{productName(p, lang)}</h1>
           <p className="product-price">{discounted && <del className="product-old-price">{formatPrice(p.price, p.currency, lang)}</del>} <strong>{formatPrice(salePrice, p.currency, lang)}</strong>{discounted && p.price > 0 && <span className="product-sale-label">{lang === "ar" ? "وفر " + Math.round(((p.price - salePrice) / p.price) * 100) + "%" : "SAVE " + Math.round(((p.price - salePrice) / p.price) * 100) + "%"}</span>}</p>
+          {discounted && <Countdown endsOn={p.discount_ends_on} lang={lang} />}
           <p className={p.stock <= 0 ? "stock-out" : p.stock <= (p.min_stock ?? 3) ? "stock-low" : "stock-in"}>
             {p.stock <= 0
               ? s.outOfStock
