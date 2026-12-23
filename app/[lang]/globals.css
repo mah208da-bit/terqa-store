@@ -2359,3 +2359,14 @@ input:focus-visible {
     width: 100%;
   }
 }
+
+/* Product reviews */
+.reviews { margin-top: 48px; display: grid; gap: 14px; }
+.reviews ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.reviews li { border: 1px solid #b9ad8c; padding: 14px; background: #fffdf6; }
+.reviews li small { display: block; color: var(--muted); }
+.reviews li img { display: block; max-width: min(100%, 320px); margin: 8px 0; }
+.review-rating, .review-stars button { color: #a8842f; }
+.review-stars { display: flex; gap: 4px; }
+.review-stars button { background: none; border: 0; font-size: 2rem; min-width: 44px; min-height: 44px; cursor: pointer; }
+.review-hidden { opacity: .5; }

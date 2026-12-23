@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AddToCartButton from "@/components/AddToCartButton";
+import ProductReviews from "@/components/ProductReviews";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { SITE_URL } from "@/lib/site";
 import {
@@ -123,6 +124,7 @@ export default async function ProductPage({
           )}
         </div>
       </div>
+      <ProductReviews productId={p.id} lang={lang} />
     </main>
   );
 }
