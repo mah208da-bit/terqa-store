@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import CartLink from "@/components/CartLink";
+import ProductCardControls from "@/components/ProductCardControls";
 import { createClient } from "@/lib/supabase/server";
 import { getSettings } from "@/lib/settings";
 import { getCategories } from "@/lib/categories";
@@ -172,6 +173,7 @@ export default async function Home({
           </nav>
 
           <form className="search" role="search" action={`/${lang}/search`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
             <input type="search" name="q" placeholder={t.search} aria-label={t.search} />
           </form>
 
@@ -179,7 +181,10 @@ export default async function Home({
             <a href={t.switchHref} className="lang-switch" lang={lang === "ar" ? "en" : "ar"}>
               {t.switchLabel}
             </a>
-            <a href={`/${lang}/account`}>{t.account}</a>
+            <a href={`/${lang}/account`} className="account-link" aria-label={t.account}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" /><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" /></svg>
+              <span>{t.account}</span>
+            </a>
             <a href={`/${lang}/points`}>{t.auth.points}</a>
             <CartLink lang={lang} label={t.cart} />
           </div>
@@ -237,23 +242,48 @@ export default async function Home({
             <ul className="product-grid">
               {latest.map((p, i) => (
                 <li key={p.id} className="product">
-                  <a href={`/${lang}/product/${p.slug}`}>
-                    {p.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        className="product-img"
-                        src={p.image_url}
-                        alt={productName(p, lang)}
-                      />
-                    ) : (
-                      <div className={`product-img img-${(i % 4) + 1}`} aria-hidden="true" />
+                  <div className="product-media">
+                    <a className="product-image-link" href={`/${lang}/product/${p.slug}`}>
+                      {p.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img className="product-img" src={p.image_url} alt={productName(p, lang)} />
+                      ) : (
+                        <div className={`product-img img-${(i % 4) + 1}`} aria-hidden="true" />
+                      )}
+                    </a>
+                    {hasActiveDiscount(p) && p.price > 0 && (
+                      <span className="product-discount-badge">
+                        {lang === "ar" ? "وفر" : "SAVE"} {Math.round(((p.price - getEffectivePrice(p)) / p.price) * 100)}%
+                      </span>
                     )}
-                  </a>
+                    <ProductCardControls
+                      item={{
+                        id: p.id,
+                        slug: p.slug,
+                        name_ar: p.name_ar,
+                        name_en: p.name_en,
+                        price: getEffectivePrice(p),
+                        currency: p.currency,
+                        image_url: p.image_url,
+                        free_shipping: p.free_shipping,
+                      }}
+                      disabled={p.stock <= 0}
+                      addLabel={t.cartPage.add}
+                      addedLabel={t.cartPage.added}
+                      favoriteLabel={lang === "ar" ? "إضافة إلى المفضلة" : "Add to favorites"}
+                    />
+                  </div>
                   <div className="product-body">
-                    <h3>{productName(p, lang)}</h3>
-                    <p className="price">{hasActiveDiscount(p) && <del className="product-old-price">{formatPrice(p.price, p.currency, lang)}</del>} <strong>{formatPrice(getEffectivePrice(p), p.currency, lang)}</strong>{hasActiveDiscount(p) && <span className="product-sale-label">{lang === "ar" ? "خصم" : "SALE"}</span>}</p>
-                    <a className="btn btn-ink" href={`/${lang}/product/${p.slug}`}>
-                      {t.shop.view}
+                    <a className="product-title-link" href={`/${lang}/product/${p.slug}`}>
+                      <h3>{productName(p, lang)}</h3>
+                    </a>
+                    <p className="price">
+                      {hasActiveDiscount(p) && <del className="product-old-price">{formatPrice(p.price, p.currency, lang)}</del>}
+                      <strong>{formatPrice(getEffectivePrice(p), p.currency, lang)}</strong>
+                    </p>
+                    {p.free_shipping && <span className="product-free-shipping">{lang === "ar" ? "توصيل مجاني" : "Free delivery"}</span>}
+                    <a className="product-details-link" href={`/${lang}/product/${p.slug}`}>
+                      {t.shop.view} <span aria-hidden="true">←</span>
                     </a>
                   </div>
                 </li>
