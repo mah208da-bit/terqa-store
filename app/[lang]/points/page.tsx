@@ -1,5 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import CopyButton from "@/components/CopyButton";
+import ReferralFriends, { type ReferralFriend } from "@/components/ReferralFriends";
+import WhatsAppShare from "@/components/WhatsAppShare";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { SITE_URL } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
@@ -34,6 +36,9 @@ export default async function PointsPage({
     .order("created_at", { ascending: false })
     .limit(8);
 
+  // If the SQL function is missing, hide the list and keep the rest of the page.
+  const { data: friends, error: friendsError } = await supabase.rpc("my_referrals");
+
 
 
   return (
@@ -58,9 +63,13 @@ export default async function PointsPage({
               doneLabel={a.copied}
             />
           )}
+          {profile?.referral_code && (
+            <WhatsAppShare lang={lang} link={`${SITE_URL}/${lang}/signup?ref=${profile.referral_code}`} />
+          )}
         </article>
       </section>
 
+      {!friendsError && <ReferralFriends lang={lang} friends={(friends ?? []) as ReferralFriend[]} />}
 
       <section id="points" className="loyalty-center">
         <div className="loyalty-heading">
@@ -93,7 +102,7 @@ export default async function PointsPage({
               {pointMoves.map((move) => (
                 <li key={move.id}>
                   <div>
-                    <strong>{move.reason === "order" ? (lang === "ar" ? "مكافأة طلب" : "Order reward") : move.reason === "referral" ? (lang === "ar" ? "مكافأة دعوة" : "Referral reward") : move.reason}</strong>
+                    <strong>{move.reason === "order_delivered" ? (lang === "ar" ? "مكافأة طلب" : "Order reward") : move.reason === "referral_inviter" ? (lang === "ar" ? "مكافأة دعوة صديق" : "Referral reward") : move.reason === "referral_welcome" ? (lang === "ar" ? "هدية الانضمام" : "Welcome bonus") : move.reason}</strong>
                     <small>{new Date(move.created_at).toLocaleDateString(lang === "ar" ? "ar-SY" : "en", { year: "numeric", month: "short", day: "numeric" })}</small>
                   </div>
                   <b className={move.delta >= 0 ? "loyalty-positive" : "loyalty-negative"}>{move.delta > 0 ? "+" : ""}{move.delta} {lang === "ar" ? "نقطة" : "pts"}</b>

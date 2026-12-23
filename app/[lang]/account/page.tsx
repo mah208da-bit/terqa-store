@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import AccountProfileForm from "@/components/AccountProfileForm";
 import CopyButton from "@/components/CopyButton";
 import LogoutButton from "@/components/LogoutButton";
+import WhatsAppShare from "@/components/WhatsAppShare";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { SITE_URL } from "@/lib/site";
 import { formatPrice } from "@/lib/format";
@@ -75,6 +76,9 @@ export default async function Account({
               label={a.copyLink}
               doneLabel={a.copied}
             />
+          )}
+          {profile?.referral_code && (
+            <WhatsAppShare lang={lang} link={`${SITE_URL}/${lang}/signup?ref=${profile.referral_code}`} />
           )}
         </article>
       </section>
