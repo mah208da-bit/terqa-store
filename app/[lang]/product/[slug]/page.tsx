@@ -76,18 +76,19 @@ export default async function ProductPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <a className="auth-brand" href={`/${lang}`}>
-        {s.back}
+        <span aria-hidden="true">←</span> {s.back}
       </a>
-      <div className="product-detail">
+      <div className="product-detail product-detail-premium">
         {p.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img className="product-photo" src={p.image_url} alt={productName(p, lang)} />
         ) : (
           <div className="product-photo img-1" aria-hidden="true" />
         )}
-        <div>
+        <div className="product-info-panel">
+          <span className="product-detail-kicker">TERQA · SELECTED FOR YOU</span>
           <h1>{productName(p, lang)}</h1>
-          <p className="product-price">{discounted && <del className="product-old-price">{formatPrice(p.price, p.currency, lang)}</del>} <strong>{formatPrice(salePrice, p.currency, lang)}</strong>{discounted && <span className="product-sale-label">{lang === "ar" ? "عرض خاص" : "SALE"}</span>}</p>
+          <p className="product-price">{discounted && <del className="product-old-price">{formatPrice(p.price, p.currency, lang)}</del>} <strong>{formatPrice(salePrice, p.currency, lang)}</strong>{discounted && p.price > 0 && <span className="product-sale-label">{lang === "ar" ? "وفر " + Math.round(((p.price - salePrice) / p.price) * 100) + "%" : "SAVE " + Math.round(((p.price - salePrice) / p.price) * 100) + "%"}</span>}</p>
           <p className={p.stock <= 0 ? "stock-out" : p.stock <= (p.min_stock ?? 3) ? "stock-low" : "stock-in"}>
             {p.stock <= 0
               ? s.outOfStock
@@ -96,9 +97,10 @@ export default async function ProductPage({
                 : s.inStock}
           </p>
           {p.free_shipping && <p className="free-ship">{dictionary[lang].policies.freeShip}</p>}
-          <div className="account-actions">
+          <div className="account-actions product-detail-actions">
             <AddToCartButton
               disabled={p.stock <= 0}
+              maxQuantity={p.stock}
               label={dictionary[lang].cartPage.add}
               addedLabel={dictionary[lang].cartPage.added}
               item={{
