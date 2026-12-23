@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import CardRating from "@/components/CardRating";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import CartLink from "@/components/CartLink";
 import ProductCardControls from "@/components/ProductCardControls";
@@ -276,6 +277,7 @@ export default async function Home({
                   <div className="product-body">
                     <a className="product-title-link" href={`/${lang}/product/${p.slug}`}>
                       <h3>{productName(p, lang)}</h3>
+                      <CardRating productId={p.id} />
                     </a>
                     <p className="price">
                       {hasActiveDiscount(p) && <del className="product-old-price">{formatPrice(p.price, p.currency, lang)}</del>}

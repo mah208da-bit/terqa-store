@@ -5,9 +5,11 @@ import { createClient } from "@/lib/supabase/client";
 
 type Review = {
   id: string; name: string | null; rating: number; comment: string | null;
-  image_path: string | null; hidden: boolean; mine: boolean; created_at: string;
+  images: string[]; reply: string | null; helpful: number; voted: boolean;
+  hidden: boolean; mine: boolean; created_at: string;
 };
-type Data = { can_review: boolean; is_admin: boolean; reviews: Review[] };
+type Data = { can_review: boolean; is_admin: boolean; signed_in: boolean; reviews: Review[] };
+type Sort = "new" | "helpful" | "high" | "low";
 
 const stars = (n: number) => "★".repeat(n) + "☆".repeat(5 - n);
 
@@ -29,7 +31,9 @@ export default function ProductReviews({ productId, lang }: { productId: string;
   const [data, setData] = useState<Data | null>(null);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [filter, setFilter] = useState(0); // 0 = all, 1-5 = stars, 6 = with photos
+  const [sort, setSort] = useState<Sort>("new");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -51,24 +55,29 @@ export default function ProductReviews({ productId, lang }: { productId: string;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const form = e.target as HTMLFormElement;
     setBusy(true);
     setMessage("");
     try {
       const supabase = createClient();
-      let path: string | null = null;
-      if (file) {
+      const paths: string[] = [];
+      if (files.length) {
         const { data: auth } = await supabase.auth.getUser();
-        path = `${auth.user!.id}/${crypto.randomUUID()}.jpg`;
-        const { error } = await supabase.storage
-          .from("reviews")
-          .upload(path, await toJpeg(file), { contentType: "image/jpeg" });
-        if (error) throw error;
+        for (const file of files.slice(0, 3)) {
+          const path = `${auth.user!.id}/${crypto.randomUUID()}.jpg`;
+          const { error } = await supabase.storage
+            .from("reviews")
+            .upload(path, await toJpeg(file), { contentType: "image/jpeg" });
+          if (error) throw error;
+          paths.push(path);
+        }
       }
       const { error } = await supabase.rpc("submit_review", {
-        p_product: productId, p_rating: rating, p_comment: comment, p_image_path: path,
+        p_product: productId, p_rating: rating, p_comment: comment, p_image_paths: paths,
       });
       if (error) throw error;
-      setFile(null);
+      setFiles([]);
+      form.reset();
       setMessage(ar ? "تم نشر تقييمك، شكراً إلك." : "Your review is published. Thank you.");
       await load();
     } catch {
@@ -82,18 +91,69 @@ export default function ProductReviews({ productId, lang }: { productId: string;
     if (!error) await load();
   }
 
+  async function vote(id: string) {
+    const { error } = await createClient().rpc("toggle_review_helpful", { p_review: id });
+    if (!error) await load();
+  }
+
+  async function reply(r: Review) {
+    const text = window.prompt(ar ? "رد المتجر (اتركه فاضي للحذف)" : "Store reply (leave empty to remove)", r.reply ?? "");
+    if (text === null) return;
+    const { error } = await createClient().rpc("reply_review", { p_review: r.id, p_reply: text });
+    if (!error) await load();
+  }
+
   if (!data) return null;
   const visible = data.reviews.filter((r) => !r.hidden);
   const average = visible.length ? visible.reduce((sum, r) => sum + r.rating, 0) / visible.length : 0;
 
+  const photoUrl = (path: string) => createClient().storage.from("reviews").getPublicUrl(path).data.publicUrl;
+  const gallery = visible.flatMap((r) => r.images);
+  const shown = data.reviews
+    .filter((r) => filter === 0 || (filter === 6 ? r.images.length > 0 : r.rating === filter))
+    .sort((a, b) =>
+      sort === "helpful" ? b.helpful - a.helpful
+      : sort === "high" ? b.rating - a.rating
+      : sort === "low" ? a.rating - b.rating
+      : b.created_at.localeCompare(a.created_at));
+
   return (
     <section className="reviews">
       <h2>{ar ? "تقييمات الزباين" : "Customer reviews"}</h2>
-      <p>
-        {visible.length
-          ? `${stars(Math.round(average))} ${average.toFixed(1)} (${visible.length})`
-          : ar ? "لسا ما في تقييمات لهالمنتج." : "No reviews yet."}
-      </p>
+      {visible.length ? (
+        <div className="review-summary">
+          <div>
+            <strong>{average.toFixed(1)}</strong>
+            <span className="review-rating">{stars(Math.round(average))}</span>
+            <small>{ar ? `عدد التقييمات: ${visible.length}` : `${visible.length} reviews`}</small>
+          </div>
+          <div>
+            {[5, 4, 3, 2, 1].map((n) => {
+              const count = visible.filter((r) => r.rating === n).length;
+              return (
+                <button key={n} type="button" className="review-bar" aria-pressed={filter === n} onClick={() => setFilter(filter === n ? 0 : n)}>
+                  <span>{n} ★</span>
+                  <progress max={visible.length} value={count} />
+                  <span>{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <p>{ar ? "لسا ما في تقييمات لهالمنتج." : "No reviews yet."}</p>
+      )}
+
+      {gallery.length > 0 && (
+        <div className="review-gallery">
+          {gallery.slice(0, 12).map((path) => (
+            <a key={path} href={photoUrl(path)} target="_blank" rel="noopener noreferrer">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photoUrl(path)} alt={ar ? "صورة من زبون" : "Customer photo"} loading="lazy" />
+            </a>
+          ))}
+        </div>
+      )}
 
       {data.can_review ? (
         <form className="auth-form" onSubmit={submit}>
@@ -109,8 +169,8 @@ export default function ProductReviews({ productId, lang }: { productId: string;
             <textarea rows={3} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} />
           </label>
           <label>
-            <span>{ar ? "صورة للمنتج (اختياري)" : "Photo (optional)"}</span>
-            <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            <span>{ar ? "صور للمنتج (اختياري، حتى 3)" : "Photos (optional, up to 3)"}</span>
+            <input type="file" accept="image/*" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 3))} />
           </label>
           {message && <p className="auth-msg" role="status">{message}</p>}
           <button type="submit" className="btn btn-gold" disabled={busy}>
@@ -121,22 +181,55 @@ export default function ProductReviews({ productId, lang }: { productId: string;
         <p><small>{ar ? "التقييم متاح بعد ما تستلم طلبك لهالمنتج." : "You can review this product after your order is delivered."}</small></p>
       )}
 
+      {visible.length > 0 && (
+        <div className="review-tools">
+          <select aria-label={ar ? "الترتيب" : "Sort"} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+            <option value="new">{ar ? "الأحدث" : "Newest"}</option>
+            <option value="helpful">{ar ? "الأكثر فائدة" : "Most helpful"}</option>
+            <option value="high">{ar ? "الأعلى تقييماً" : "Highest rated"}</option>
+            <option value="low">{ar ? "الأقل تقييماً" : "Lowest rated"}</option>
+          </select>
+          <button type="button" aria-pressed={filter === 6} onClick={() => setFilter(filter === 6 ? 0 : 6)}>{ar ? "مع صور" : "With photos"}</button>
+          {filter !== 0 && <button type="button" onClick={() => setFilter(0)}>{ar ? "عرض الكل" : "Show all"}</button>}
+        </div>
+      )}
+
       <ul>
-        {data.reviews.map((r) => (
+        {shown.map((r) => (
           <li key={r.id} className={r.hidden ? "review-hidden" : undefined}>
             <strong>{r.name ?? (ar ? "زبون" : "Customer")}</strong>{" "}
             <span className="review-rating">{stars(r.rating)}</span>
-            <small>{new Date(r.created_at).toLocaleDateString(ar ? "ar-SY-u-nu-latn" : "en-US")}</small>
+            <small>
+              <b className="review-verified">✓ {ar ? "شراء موثّق" : "Verified purchase"}</b>{" · "}
+              {new Date(r.created_at).toLocaleDateString(ar ? "ar-SY-u-nu-latn" : "en-US")}
+            </small>
             {r.comment && <p>{r.comment}</p>}
-            {r.image_path && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={createClient().storage.from("reviews").getPublicUrl(r.image_path).data.publicUrl} alt="" loading="lazy" />
-            )}
-            {data.is_admin && (
-              <button type="button" className="btn btn-line-dark" onClick={() => setHidden(r.id, !r.hidden)}>
-                {r.hidden ? (ar ? "إظهار" : "Show") : ar ? "إخفاء" : "Hide"}
-              </button>
-            )}
+            <div className="review-gallery">
+              {r.images.map((path) => (
+                <a key={path} href={photoUrl(path)} target="_blank" rel="noopener noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photoUrl(path)} alt="" loading="lazy" />
+                </a>
+              ))}
+            </div>
+            {r.reply && <p className="review-reply"><b>{ar ? "رد المتجر: " : "Store reply: "}</b>{r.reply}</p>}
+            <div className="review-tools">
+              {data.signed_in && !r.mine && !r.hidden ? (
+                <button type="button" aria-pressed={r.voted} onClick={() => vote(r.id)}>
+                  {ar ? "مفيد" : "Helpful"} ({r.helpful})
+                </button>
+              ) : (
+                r.helpful > 0 && <span>{ar ? `مفيد: ${r.helpful}` : `Helpful: ${r.helpful}`}</span>
+              )}
+              {data.is_admin && (
+                <>
+                  <button type="button" onClick={() => reply(r)}>{ar ? "رد" : "Reply"}</button>
+                  <button type="button" onClick={() => setHidden(r.id, !r.hidden)}>
+                    {r.hidden ? (ar ? "إظهار" : "Show") : ar ? "إخفاء" : "Hide"}
+                  </button>
+                </>
+              )}
+            </div>
           </li>
         ))}
       </ul>

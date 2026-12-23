@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import CardRating from "@/components/CardRating";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { formatPrice, getEffectivePrice, hasActiveDiscount, productName } from "@/lib/products";
 import { searchProducts } from "@/lib/search";
@@ -49,6 +50,7 @@ export default async function SearchPage({
               </a>
               <div className="product-body">
                 <h3>{productName(p, lang)}</h3>
+                <CardRating productId={p.id} />
                 <p className="price">{hasActiveDiscount(p) && <del className="product-old-price">{formatPrice(p.price, p.currency, lang)}</del>} <strong>{formatPrice(getEffectivePrice(p), p.currency, lang)}</strong>{hasActiveDiscount(p) && <span className="product-sale-label">{lang === "ar" ? "خصم" : "SALE"}</span>}</p>
                 <a className="btn btn-ink" href={`/${lang}/product/${p.slug}`}>
                   {s.view}
