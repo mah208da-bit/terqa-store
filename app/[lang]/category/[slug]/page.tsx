@@ -63,6 +63,7 @@ export default async function CategoryPage({
               </a>
               <div className="product-body">
                 <h3>{productName(p, lang)}</h3>
+                {p.stock <= 0 && <p className="stock-out">{lang === "ar" ? "نفد المخزون" : "Out of stock"}</p>}
                 <CardRating productId={p.id} />
                 <p className="price">{hasActiveDiscount(p) && <del className="product-old-price">{formatPrice(p.price, p.currency, lang)}</del>} <strong>{formatPrice(getEffectivePrice(p), p.currency, lang)}</strong>{hasActiveDiscount(p) && <span className="product-sale-label">{lang === "ar" ? "خصم" : "SALE"}</span>}</p>
                 <a className="btn btn-ink" href={`/${lang}/product/${p.slug}`}>
