@@ -56,6 +56,7 @@ export default async function AdminOrderArchive({ params }: { params: Promise<{ 
                 savedLabel={t.saved}
                 errorLabel={t.error}
               />
+              <a className="tq-label-link" href={`/${lang}/admin/orders/${o.id}/label`}>{lang === "ar" ? "🖨 ملصق" : "🖨 Label"}</a>
               <MoveOrderToTrashButton orderId={o.id} lang={lang} />
             </li>
           ))}

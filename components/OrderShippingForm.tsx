@@ -85,6 +85,7 @@ export default function OrderShippingForm({
       <label><span>{labels.date}</span><input type="date" value={expectedDate} onChange={(e) => setExpectedDate(e.target.value)} /></label>
       <label><span>{labels.note}</span><textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} /></label>
       {message && <p className="auth-msg auth-info" role="status">{message}</p>}
+      {message === labels.saved && <a className="tq-label-link" href={`/${lang}/admin/orders/${orderId}/label`}>{ar ? "🖨 اطبع ملصق الطرد" : "🖨 Print parcel label"}</a>}
       <button type="submit" className="btn btn-gold" disabled={busy}>{busy ? labels.saving : labels.save}</button>
     </form>
   );

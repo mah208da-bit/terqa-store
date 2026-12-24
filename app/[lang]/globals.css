@@ -2677,3 +2677,39 @@ input:focus-visible {
 @media (min-width: 900px) { .account-overview { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); } }
 .admin-wrap:not(.admin-dashboard) .admin-section-heading:has(h1) { grid-template-columns: minmax(0, 1fr); }
 .admin-wrap input[type="file"] { max-width: 100%; min-width: 0; width: 100%; }
+
+/* ---------- ملصق الطرد ---------- */
+.tq-field { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); }
+.tq-label-link { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 14px; border: 1px solid var(--gold); border-radius: 99px; background: #fff; color: var(--emerald); font-size: .85rem; font-weight: 700; }
+.tq-print { width: 100%; border: 0; font: inherit; font-weight: 700; cursor: pointer; margin-bottom: 14px; }
+.label { width: 100%; max-width: 100mm; margin: 0 auto; padding: 4mm; background: #fff; color: #000; border: 2px solid #000; font-size: 11pt; line-height: 1.45; }
+.label header { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 2px solid #000; padding-bottom: 2mm; }
+.label header div, .label section { display: grid; }
+.label header b { font-size: 16pt; }
+.label section { padding: 2mm 0; border-bottom: 1px solid #000; overflow-wrap: anywhere; }
+.label section > strong { font-size: 15pt; }
+.label-money { text-align: center; }
+.label-qr svg { display: block; width: 26mm; height: 26mm; }
+.label footer { display: grid; justify-items: center; padding-top: 2mm; }
+.label-bars svg { display: block; width: 70mm; max-width: 100%; height: 16mm; }
+.label footer b { font-size: 16pt; letter-spacing: .25em; }
+@media print {
+  @page { margin: 3mm; }
+  body * { visibility: hidden; }
+  .label, .label * { visibility: visible; }
+  .label { position: absolute; top: 0; left: 0; right: 0; }
+  .admin-wrap { padding: 0 !important; }
+}
+@media print {
+  .admin-wrap > :not(.label) { display: none !important; }
+  .admin-wrap { min-height: 0 !important; margin: 0; }
+  html, body { height: auto; min-height: 0; background: #fff; }
+  body > :not(:has(.label)) { display: none !important; }
+  .label { position: static; }
+}
+@media print {
+  .label { padding: 3mm; font-size: 10pt; line-height: 1.35; break-inside: avoid; }
+  .label section { padding: 1.5mm 0; }
+  .label-qr svg { width: 22mm; height: 22mm; }
+  .label-bars svg { height: 13mm; }
+}

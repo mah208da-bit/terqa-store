@@ -54,6 +54,10 @@ export default async function AdminOrders({
         {dictionary[lang].admin.back}
       </a>
       <div className="admin-section-heading"><h1>{t.all}</h1><div className="admin-order-shortcuts"><a className="btn btn-gold" href={`/${lang}/admin/orders/archive`}>{lang === "ar" ? "أرشيف الطلبات" : "Order archive"}</a><a className="btn btn-line-dark" href={`/${lang}/admin/orders/trash`}>{lang === "ar" ? "سلة المهملات" : "Trash"}</a></div></div>
+      <form className="tq-find" action={`/${lang}/admin/orders/find`}>
+        <input name="code" required dir="ltr" autoComplete="off" placeholder={lang === "ar" ? "امسح الباركود أو اكتب رمز الطلب" : "Scan or type the order code"} />
+        <button className="tq-gold" type="submit">{lang === "ar" ? "افتح" : "Open"}</button>
+      </form>
       {orders.length === 0 ? (
         <p className="admin-empty">{t.emptyAdmin}</p>
       ) : (
@@ -103,6 +107,7 @@ export default async function AdminOrders({
                 savedLabel={t.saved}
                 errorLabel={t.error}
               />
+              <a className="tq-label-link" href={`/${lang}/admin/orders/${o.id}/label`}>{lang === "ar" ? "🖨 ملصق" : "🖨 Label"}</a>
               <MoveOrderToTrashButton orderId={o.id} lang={lang} />
               <OrderShippingForm
                 orderId={o.id}
