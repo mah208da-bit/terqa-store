@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/components/CartProvider";
 import { createClient } from "@/lib/supabase/client";
 import { formatPrice } from "@/lib/format";
+import { couponError } from "@/lib/coupons";
 import type { Locale } from "@/lib/dictionary";
 
 type Strings = Record<string, string>;
@@ -55,6 +56,9 @@ export default function CheckoutForm({
   const [notes, setNotes] = useState("");
   const [method, setMethod] = useState<"cod" | "sham_cash">("cod");
   const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState("");
+  const [coupon, setCoupon] = useState<{ code: string; off: number; base: number } | null>(null);
+  const [couponMsg, setCouponMsg] = useState("");
   const [error, setError] = useState("");
   const [liveProducts, setLiveProducts] = useState<Record<string, LiveProduct>>({});
   const [catalogLoading, setCatalogLoading] = useState(true);
@@ -128,13 +132,28 @@ export default function CheckoutForm({
   const total = currentItems.reduce((n, i) => n + i.price * i.quantity, 0);
   const productsReady = !catalogLoading && !catalogError && currentItems.every((i) => liveProducts[i.id] && i.available);
 
+  // The preview is dropped if the cart total changes; the database recalculates at checkout anyway.
+  const applied = coupon && coupon.base === total ? coupon : null;
+
+  async function applyCoupon() {
+    setCouponMsg("");
+    setCoupon(null);
+    if (!code.trim()) return;
+    const { data, error: e } = await createClient().rpc("coupon_discount", {
+      p_code: code, p_total: Math.round(total * 100) / 100, p_currency: currencies[0],
+    });
+    if (e) setCouponMsg(couponError(e.message, lang === "ar") ?? t.errGeneric);
+    else setCoupon({ code: code.trim().toUpperCase(), off: Number(data), base: total });
+  }
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!productsReady) return;
     setBusy(true);
     setError("");
     try {
-      const { data, error: rpcErr } = await createClient().rpc("place_order", {
+      const { data, error: rpcErr } = await createClient().rpc(applied ? "place_order_with_coupon" : "place_order", {
+        ...(applied ? { p_coupon: applied.code } : {}),
         p_items: items.map((i) => ({ product_id: i.id, quantity: i.quantity })),
         p_name: name,
         p_phone: phone,
@@ -146,13 +165,14 @@ export default function CheckoutForm({
       if (rpcErr) {
         const m = rpcErr.message || "";
         setError(
-          m.includes("out_of_stock")
+          couponError(m, lang === "ar") ??
+          (m.includes("out_of_stock")
             ? t.errOutOfStock
             : m.includes("product_unavailable")
               ? t.errUnavailable
               : m.includes("mixed_currency")
                 ? t.errMixed
-                : t.errGeneric,
+                : t.errGeneric),
         );
         setBusy(false);
         return;
@@ -189,6 +209,15 @@ export default function CheckoutForm({
           <span>{t.notes}</span>
           <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </label>
+        <label>
+          <span>{lang === "ar" ? "كود خصم (اختياري)" : "Discount code (optional)"}</span>
+          <input dir="ltr" value={code} onChange={(e) => { setCode(e.target.value); setCoupon(null); setCouponMsg(""); }} />
+          <small>{lang === "ar" ? "أول طلب إلك؟ جرّب WELCOME10" : "First order? Try WELCOME10"}</small>
+        </label>
+        <button type="button" className="btn btn-line-dark" disabled={!productsReady || mixed} onClick={applyCoupon}>
+          {lang === "ar" ? "طبّق الكود" : "Apply code"}
+        </button>
+        {couponMsg && <p className="auth-msg auth-error" role="alert">{couponMsg}</p>}
         <fieldset className="pay-methods">
           <legend>{t.payMethod}</legend>
           <label className={method === "sham_cash" ? "pay-opt on" : "pay-opt"}>
@@ -236,9 +265,14 @@ export default function CheckoutForm({
         {mixed ? (
           <p className="auth-msg auth-error">{cartT.mixed}</p>
         ) : (
-          <p className="cart-total">
-            {cartT.total}: <strong>{formatPrice(total, currencies[0], lang)}</strong>
-          </p>
+          <>
+            {applied && (
+              <p className="review-verified">{lang === "ar" ? "خصم الكود" : "Code discount"} {applied.code}: − {formatPrice(applied.off, currencies[0], lang)}</p>
+            )}
+            <p className="cart-total">
+              {cartT.total}: <strong>{formatPrice(total - (applied?.off ?? 0), currencies[0], lang)}</strong>
+            </p>
+          </>
         )}
       </aside>
     </div>

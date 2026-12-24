@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import RewardCoupons from "@/components/RewardCoupons";
 import CopyButton from "@/components/CopyButton";
 import ReferralFriends, { type ReferralFriend } from "@/components/ReferralFriends";
 import WhatsAppShare from "@/components/WhatsAppShare";
@@ -71,6 +72,8 @@ export default async function PointsPage({
 
       {!friendsError && <ReferralFriends lang={lang} friends={(friends ?? []) as ReferralFriend[]} />}
 
+      <RewardCoupons lang={lang} points={profile?.points ?? 0} />
+
       <section id="points" className="loyalty-center">
         <div className="loyalty-heading">
           <span className="account-eyebrow">TERQA · REWARDS CLUB</span>
@@ -102,7 +105,7 @@ export default async function PointsPage({
               {pointMoves.map((move) => (
                 <li key={move.id}>
                   <div>
-                    <strong>{move.reason === "order_delivered" ? (lang === "ar" ? "مكافأة طلب" : "Order reward") : move.reason === "referral_inviter" ? (lang === "ar" ? "مكافأة دعوة صديق" : "Referral reward") : move.reason === "referral_welcome" ? (lang === "ar" ? "هدية الانضمام" : "Welcome bonus") : move.reason}</strong>
+                    <strong>{move.reason === "order_delivered" ? (lang === "ar" ? "مكافأة طلب" : "Order reward") : move.reason === "referral_inviter" ? (lang === "ar" ? "مكافأة دعوة صديق" : "Referral reward") : move.reason === "referral_welcome" ? (lang === "ar" ? "هدية الانضمام" : "Welcome bonus") : move.reason === "redeem" ? (lang === "ar" ? "تبديل نقاط" : "Points redeemed") : move.reason}</strong>
                     <small>{new Date(move.created_at).toLocaleDateString(lang === "ar" ? "ar-SY" : "en", { year: "numeric", month: "short", day: "numeric" })}</small>
                   </div>
                   <b className={move.delta >= 0 ? "loyalty-positive" : "loyalty-negative"}>{move.delta > 0 ? "+" : ""}{move.delta} {lang === "ar" ? "نقطة" : "pts"}</b>

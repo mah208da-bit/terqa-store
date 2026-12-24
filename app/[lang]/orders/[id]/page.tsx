@@ -31,7 +31,7 @@ export default async function OrderPage({
   const { data: order } = await supabase
     .from("orders")
     .select(
-      "id, status, payment_method, payment_status, payment_reference, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, shipping_company_name, shipping_company_phone, shipping_tracking_url, shipping_tracking_number, shipping_expected_date, shipping_note, order_items(product_name, unit_price, quantity, free_shipping)",
+      "id, coupon_code, discount_amount, status, payment_method, payment_status, payment_reference, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, shipping_company_name, shipping_company_phone, shipping_tracking_url, shipping_tracking_number, shipping_expected_date, shipping_note, order_items(product_name, unit_price, quantity, free_shipping)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -167,6 +167,9 @@ export default async function OrderPage({
           </li>
         ))}
       </ul>
+      {Number(order.discount_amount) > 0 && (
+        <p>{lang === "ar" ? "خصم الكود" : "Code discount"} <span dir="ltr">{order.coupon_code}</span>: − {formatPrice(Number(order.discount_amount), order.currency, lang)}</p>
+      )}
       <p className="cart-total">
         {t.total}: <strong>{formatPrice(Number(order.total), order.currency, lang)}</strong>
       </p>
