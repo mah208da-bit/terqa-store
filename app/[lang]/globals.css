@@ -2410,3 +2410,17 @@ input:focus-visible {
 /* Inventory */
 .stock-adjust { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .stock-adjust input { width: 90px; min-height: 44px; padding: 6px 10px; border: 1px solid #b9ad8c; background: #fffdf6; font: inherit; }
+
+/* Statistics */
+.stat-periods { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 24px; }
+.stat-cards > div { border: 1px solid #b9ad8c; background: #fffdf6; padding: 14px; display: grid; gap: 4px; }
+.stat-cards span { color: var(--muted); font-size: .85rem; }
+.stat-cards strong { font-size: 1.5rem; overflow-wrap: anywhere; }
+.stat-chart { display: flex; align-items: flex-end; gap: 1px; height: 160px; border-bottom: 1px solid #b9ad8c; }
+.stat-chart i { flex: 1; min-width: 0; background: #0E4A3A; }
+.stat-axis { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); }
+.stat-bars { list-style: none; padding: 0; display: grid; gap: 8px; }
+.stat-bars li { display: grid; grid-template-columns: minmax(0, 1fr) 1fr auto; gap: 10px; align-items: center; }
+.stat-bars span { overflow-wrap: anywhere; }
+.stat-bars progress { width: 100%; accent-color: #a8842f; }
