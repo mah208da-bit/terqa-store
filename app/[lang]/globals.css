@@ -2614,3 +2614,66 @@ input:focus-visible {
 }
 .tq-danger { white-space: nowrap; }
 .account-hero .btn-line-dark { color: var(--ivory); border-color: var(--gold-soft); }
+
+/* ---------- تصميم موحّد لصفحات الإدارة ---------- */
+.admin-wrap:not(.admin-dashboard) { max-width: 960px; padding: 14px 12px 56px; }
+.admin-wrap:not(.admin-dashboard) > a.auth-brand, .admin-wrap:not(.admin-dashboard) > p:first-child > a { display: inline-flex; align-items: center; min-height: 40px; padding: 2px 16px; margin-bottom: 10px; border: 1px solid var(--gold); border-radius: 99px; background: #fff; color: var(--emerald); font: 600 .85rem var(--font-body); }
+.admin-wrap:not(.admin-dashboard) h1 { margin: 0 0 16px; padding: 24px 18px; border: 1px solid var(--gold); border-radius: 20px; background: radial-gradient(circle at 75% 30%, #1a6b55, var(--emerald) 45%, var(--emerald-deep)); color: var(--gold-soft); text-align: center; }
+.admin-wrap:not(.admin-dashboard) .admin-section-heading:has(h1) { display: grid; gap: 8px; justify-items: center; }
+.admin-wrap:not(.admin-dashboard) .admin-section-heading:has(h1) h1 { justify-self: stretch; margin: 0; }
+.admin-wrap h2 { color: var(--emerald); }
+.admin-wrap .admin-list { list-style: none; margin: 12px 0; padding: 0; gap: 12px; }
+.admin-wrap .admin-list li { flex-wrap: wrap; padding: 16px; border: 1px solid var(--sand); border-inline-start: 4px solid var(--gold); border-radius: 18px; background: #fff; box-shadow: 0 8px 24px rgba(8,47,37,.08); }
+.admin-wrap .admin-item { flex-basis: 220px; gap: 3px; }
+.admin-wrap .admin-item strong { color: var(--emerald-deep); }
+.admin-wrap input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .admin-wrap select, .admin-wrap textarea { max-width: 100%; border: 1px solid var(--sand); border-radius: 12px; background: #fff; }
+.admin-wrap input:focus, .admin-wrap select:focus, .admin-wrap textarea:focus { border-color: var(--gold); outline: 2px solid var(--gold-soft); }
+.admin-wrap .btn { border-radius: 99px; }
+.admin-wrap .btn-gold { background: linear-gradient(135deg, var(--gold-soft), var(--gold)); color: var(--emerald-deep); }
+.admin-wrap form:not(.tq-find):not(li form), .admin-wrap .admin-form { padding: 18px; border: 1px solid var(--sand); border-radius: 18px; background: #fff; box-shadow: 0 8px 24px rgba(8,47,37,.06); }
+.admin-wrap .admin-empty { border: 1px dashed var(--gold); border-radius: 18px; background: #fff; text-align: center; }
+.admin-wrap .admin-thumb { border-radius: 14px; border-color: var(--sand); }
+.admin-dashboard .admin-metric { border-radius: 18px; }
+.admin-dashboard .admin-module { border-radius: 18px; }
+.admin-dashboard a.admin-metric { text-decoration: none; color: inherit; border-color: var(--gold); }
+.tq-find { display: flex; gap: 8px; margin-bottom: 12px; }
+.tq-find input { flex: 1; min-width: 0; min-height: 48px; padding-inline: 16px; font: inherit; }
+.tq-find button { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.tq-avatar { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--emerald-deep); color: var(--gold-soft); font-weight: 700; font-size: 1.2rem; }
+
+/* ---------- حسابي: البيانات الشخصية وطلباتي ---------- */
+.account-overview .auth-form { max-width: none; width: 100%; margin: 0; padding: 22px 18px; border: 1px solid var(--gold); border-radius: 22px; background: #fff; box-shadow: 0 12px 32px rgba(8,47,37,.1); }
+.account-overview .auth-form h2 { margin: 0 0 6px; padding-bottom: 10px; color: var(--emerald); font-family: var(--font-display); border-bottom: 2px solid var(--gold-soft); }
+.account-overview .auth-form input, .account-overview .auth-form textarea { border: 1px solid var(--sand); border-radius: 14px; background: var(--ivory); }
+.account-overview .auth-form .btn { border-radius: 99px; }
+.account-overview .account-referral-card { border: 1px solid var(--gold); border-radius: 22px; box-shadow: 0 12px 32px rgba(8,47,37,.1); }
+.tq-orders { max-width: 900px; margin: 22px auto; padding: 0 4px; }
+.tq-orders-head { margin-bottom: 14px; padding: 22px 16px; text-align: center; border: 1px solid var(--gold); border-radius: 22px; background: radial-gradient(circle at 75% 30%, #1a6b55, var(--emerald) 45%, var(--emerald-deep)); color: var(--ivory); }
+.tq-orders-head span { color: var(--gold-soft); font-size: .75rem; letter-spacing: .2em; }
+.tq-orders-head h2 { margin: 4px 0; font-family: var(--font-display); font-size: 2rem; color: var(--gold-soft); }
+.tq-orders-head p { margin: 0; font-size: .9rem; }
+.tq-orders > ul { display: grid; gap: 14px; list-style: none; margin: 0; padding: 0; }
+.tq-orders > ul > li { display: grid; gap: 10px; padding: 18px; border-color: var(--gold-soft); }
+.tq-orders p { margin: 0; }
+.tq-order-top, .tq-order-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tq-order-top strong { color: var(--emerald-deep); }
+.tq-order-top bdi { color: var(--gold); letter-spacing: .05em; }
+.tq-order-meta { padding-top: 10px; border-top: 1px solid var(--sand); }
+.tq-order-meta b { font-size: 1.3rem; color: var(--emerald); }
+.tq-status { padding: 2px 14px; border-radius: 99px; background: #fbf0d4; color: #7a5200; font-size: .8rem; font-weight: 700; }
+.tq-status.delivered { background: #e2f3ea; color: #14613f; }
+.tq-status.cancelled { background: #f9e4e1; color: #99281d; }
+.tq-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; list-style: none; margin: 0; padding: 0; }
+.tq-steps li { height: 6px; border-radius: 99px; background: var(--sand); }
+.tq-steps li.on { background: linear-gradient(90deg, var(--emerald), #1a6b55); }
+.tq-order-actions { display: flex; gap: 10px; }
+.tq-order-actions .tq-gold { flex: 1; }
+.admin-wrap form:not(.tq-find), .account-overview .auth-form { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.admin-wrap form > *, .admin-wrap form label, .account-overview, .account-overview > *, .account-overview .auth-form > *, .account-overview label, .admin-wrap .admin-list li > * { min-width: 0; max-width: 100%; }
+.admin-wrap form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .admin-wrap form select, .admin-wrap form textarea, .account-overview input, .account-overview textarea { width: 100%; min-width: 0; }
+.admin-wrap label, .account-overview label { min-width: 0; }
+.account-overview { grid-template-columns: minmax(0, 1fr); }
+.account-page, .admin-wrap { min-width: 0; }
+@media (min-width: 900px) { .account-overview { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); } }
+.admin-wrap:not(.admin-dashboard) .admin-section-heading:has(h1) { grid-template-columns: minmax(0, 1fr); }
+.admin-wrap input[type="file"] { max-width: 100%; min-width: 0; width: 100%; }

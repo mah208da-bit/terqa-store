@@ -84,11 +84,11 @@ export default async function AdminHome({
           <strong>{pendingCount ?? 0}</strong>
           <small>{lang === "ar" ? "جديدة أو قيد التجهيز" : "New or preparing"}</small>
         </article>
-        <article className="admin-metric">
+        <a className="admin-metric" href={`/${lang}/admin/customers`}>
           <span>{lang === "ar" ? "العملاء المسجلون" : "Registered customers"}</span>
           <strong>{customerCount ?? 0}</strong>
-          <small>{lang === "ar" ? "حسابات المتجر" : "Store accounts"}</small>
-        </article>
+          <small>{lang === "ar" ? "اضغط لعرضهم ←" : "View all →"}</small>
+        </a>
         <article className="admin-metric">
           <span>{lang === "ar" ? "المنتجات" : "Products"}</span>
           <strong>{products.length}</strong>
@@ -117,6 +117,11 @@ export default async function AdminHome({
           <a className="admin-module" href={`/${lang}/admin/products/new`}>
             <span className="admin-module-icon">＋</span>
             <span><strong>{lang === "ar" ? "المنتجات" : "Products"}</strong><small>{lang === "ar" ? "إضافة المنتجات وتحديث الكتالوج" : "Add products and update the catalog"}</small></span>
+            <b>←</b>
+          </a>
+          <a className="admin-module" href={`/${lang}/admin/customers`}>
+            <span className="admin-module-icon">☺</span>
+            <span><strong>{lang === "ar" ? "العملاء" : "Customers"}</strong><small>{lang === "ar" ? "الحسابات المسجلة وأرقامها" : "Registered accounts"}</small></span>
             <b>←</b>
           </a>
           <a className="admin-module" href={`/${lang}/admin/subscribers`}>

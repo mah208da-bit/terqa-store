@@ -48,6 +48,8 @@ export default async function Account({
     in_transit: t.in_transit, delivered: t.delivered, cancelled: t.cancelled,
   };
 
+  const steps = ["pending", "confirmed", "shipped", "in_transit", "delivered"];
+
   return (
     <main className="account-page">
       <header className="account-hero">
@@ -84,29 +86,47 @@ export default async function Account({
         </article>
       </section>
 
-      <section className="loyalty-center">
-        <div className="loyalty-heading">
-          <span className="account-eyebrow">TERQA · ORDER HISTORY</span>
+      <section className="tq-orders">
+        <div className="tq-orders-head">
+          <span>TERQA · ORDER HISTORY</span>
           <h2>{ar ? "طلباتي" : "My orders"}</h2>
           <p>{ar ? "تابع طلباتك وحالة كل طلب من مكان واحد." : "Review your orders and their latest status in one place."}</p>
         </div>
         {orderRows.length ? (
-          <div className="loyalty-history">
-            <ul>
-              {orderRows.map((order) => (
-                <li key={order.id}>
-                  <div>
-                    <strong><a href={`/${lang}/orders/${order.id}`}>{t.order} #{order.id.slice(0, 8)}</a></strong>
-                    <small>{new Date(order.created_at).toLocaleDateString(ar ? "ar-SY-u-nu-latn" : "en-US")} · {statusLabels[order.status] ?? order.status}</small>
-                    <small>{(order.order_items ?? []).map((item) => `${item.product_name} × ${item.quantity}`).join("، ")}</small>
+          <ul>
+            {orderRows.map((order) => {
+              const step = steps.indexOf(order.status);
+              return (
+                <li key={order.id} className="tq-card">
+                  <div className="tq-order-top">
+                    <strong>{t.order} <bdi>#{order.id.slice(0, 8).toUpperCase()}</bdi></strong>
+                    <span className={`tq-status ${order.status}`}>{statusLabels[order.status] ?? order.status}</span>
                   </div>
-                  <b>{formatPrice(order.total, order.currency, lang)}</b>
-                  <HideOrderButton orderId={order.id} lang={lang} />
+                  <p>{(order.order_items ?? []).map((item) => `${item.product_name} × ${item.quantity}`).join("، ")}</p>
+                  {step >= 0 && (
+                    <ol className="tq-steps" aria-hidden="true">
+                      {steps.map((name, i) => <li key={name} className={i <= step ? "on" : undefined} />)}
+                    </ol>
+                  )}
+                  <div className="tq-order-meta">
+                    <small>{new Date(order.created_at).toLocaleDateString(ar ? "ar-SY-u-nu-latn" : "en-US")}</small>
+                    <b>{formatPrice(order.total, order.currency, lang)}</b>
+                  </div>
+                  <div className="tq-order-actions">
+                    <a className="tq-gold" href={`/${lang}/orders/${order.id}`}>{t.trackOrder}</a>
+                    <HideOrderButton orderId={order.id} lang={lang} />
+                  </div>
                 </li>
-              ))}
-            </ul>
+              );
+            })}
+          </ul>
+        ) : (
+          <div className="tq-empty">
+            <span aria-hidden="true">✦</span>
+            <p>{ar ? "ما عندك طلبات حالياً." : "You have no orders yet."}</p>
+            <a className="tq-gold" href={`/${lang}`}>{ar ? "تسوّق الآن" : "Shop now"}</a>
           </div>
-        ) : <p className="loyalty-no-history">{ar ? "ما عندك طلبات حالياً." : "You have no orders yet."}</p>}
+        )}
       </section>
 
       <div className="account-actions">
