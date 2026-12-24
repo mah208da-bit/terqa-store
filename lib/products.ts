@@ -57,6 +57,24 @@ export async function getLatestProducts(limit = 8): Promise<Product[]> {
   }
 }
 
+// كل المنتجات المعروضة، للصفحة الرئيسية
+export async function getActiveProducts(limit = 200): Promise<Product[]> {
+  try {
+    const supabase = publicClient();
+    if (!supabase) return [];
+    const { data, error } = await supabase
+      .from("products")
+      .select(COLUMNS)
+      .eq("is_active", true)
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    if (error || !data) return [];
+    return data.map((p) => ({ ...p, price: Number(p.price) })) as Product[];
+  } catch {
+    return [];
+  }
+}
+
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   try {
     const supabase = publicClient();
