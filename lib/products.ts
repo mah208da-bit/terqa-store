@@ -15,6 +15,7 @@ export type Product = {
   is_active: boolean;
   category_id: string | null;
   free_shipping: boolean;
+  created_at?: string;
   discount_type: "percentage" | "fixed" | null;
   discount_value: number | null;
   discount_starts_on: string | null;
@@ -23,7 +24,7 @@ export type Product = {
 };
 
 const COLUMNS =
-  "id, slug, name_ar, name_en, description_ar, description_en, price, currency, stock, image_url, is_active, category_id, free_shipping, discount_type, discount_value, discount_starts_on, discount_ends_on, min_stock";
+  "id, created_at, slug, name_ar, name_en, description_ar, description_en, price, currency, stock, image_url, is_active, category_id, free_shipping, discount_type, discount_value, discount_starts_on, discount_ends_on, min_stock";
 
 function publicClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

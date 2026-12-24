@@ -1,90 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Recommendations from "@/components/Recommendations";
 import CardRating from "@/components/CardRating";
-import OffersBanner from "@/components/OffersBanner";
+import FavoriteButton from "@/components/FavoriteButton";
+import Recommendations from "@/components/Recommendations";
+import AddButton from "@/components/home/AddButton";
+import HeaderCounts from "@/components/home/HeaderCounts";
+import HeroSlider from "@/components/home/HeroSlider";
+import Icon from "@/components/home/Icon";
+import Newsletter from "@/components/home/Newsletter";
 import { dictionary, isLocale } from "@/lib/dictionary";
-import CartLink from "@/components/CartLink";
-import ProductCardControls from "@/components/ProductCardControls";
+import { getHomeData } from "@/lib/home";
+import { getActiveOffers } from "@/lib/offers";
 import { createClient } from "@/lib/supabase/server";
 import { getSettings } from "@/lib/settings";
-import { getCategories } from "@/lib/categories";
-import {
-  formatPrice,
-  getEffectivePrice,
-  hasActiveDiscount,
-  getLatestProducts,
-  productName,
-} from "@/lib/products";
+import { formatPrice, getEffectivePrice, hasActiveDiscount, getLatestProducts, productName } from "@/lib/products";
 
 export const revalidate = 60;
-
-/* قوس دمشقي بحجارة أبلق: أشرطة متناوبة من الزمرد والعاجي داخل قوس مدبّب */
-function AblaqArch() {
-  const bands = Array.from({ length: 16 }, (_, i) => i);
-  return (
-    <svg
-      className="arch"
-      viewBox="0 0 400 520"
-      role="img"
-      aria-label=""
-      aria-hidden="true"
-    >
-      <defs>
-        <clipPath id="archClip">
-          <path d="M20 520 V220 C20 120 110 60 200 8 C290 60 380 120 380 220 V520 Z" />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#archClip)">
-        {bands.map((i) => (
-          <rect
-            key={i}
-            x="0"
-            y={i * 34}
-            width="400"
-            height="34"
-            fill={i % 2 === 0 ? "#0E4A3A" : "#F7F3E8"}
-          />
-        ))}
-        <rect x="0" y="0" width="400" height="520" fill="none" />
-      </g>
-      <path
-        d="M20 520 V220 C20 120 110 60 200 8 C290 60 380 120 380 220 V520"
-        fill="none"
-        stroke="#B08D4A"
-        strokeWidth="6"
-      />
-      <path
-        d="M52 520 V228 C52 142 128 90 200 46 C272 90 348 142 348 228 V520"
-        fill="none"
-        stroke="#B08D4A"
-        strokeWidth="2"
-      />
-      {/* نجمة ثمانية */}
-      <g transform="translate(200 250)">
-        <rect x="-62" y="-62" width="124" height="124" fill="#141414" />
-        <rect
-          x="-62"
-          y="-62"
-          width="124"
-          height="124"
-          fill="#B08D4A"
-          transform="rotate(45)"
-        />
-        <rect x="-44" y="-44" width="88" height="88" fill="#141414" />
-        <rect
-          x="-44"
-          y="-44"
-          width="88"
-          height="88"
-          fill="#F7F3E8"
-          transform="rotate(45)"
-        />
-        <circle r="22" fill="#0E4A3A" />
-      </g>
-    </svg>
-  );
-}
 
 function StarMark() {
   return (
@@ -120,8 +51,14 @@ export default async function Home({
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = dictionary[lang];
-  const categories = await getCategories(lang);
-  const latest = await getLatestProducts(8);
+  const ar = lang === "ar";
+  const [{ categories, bestIds, soldAny }, latest, offers] = await Promise.all([getHomeData(), getLatestProducts(20), getActiveOffers()]);
+  const byId = new Map(latest.map((p) => [p.id, p]));
+  const ranked = bestIds.map((id) => byId.get(id)).filter((p) => p !== undefined);
+  // الأكثر مبيعاً أولاً، ومنكمل الصف بالأحدث إذا المبيعات لسا قليلة
+  const best = [...ranked, ...latest.filter((p) => !ranked.includes(p))].slice(0, Math.max(5, Math.min(ranked.length, 10)));
+  const maxOff = Math.max(0, ...offers.map((p) => (p.price > 0 ? Math.round(((p.price - getEffectivePrice(p)) / p.price) * 100) : 0)));
+  const newSince = Date.now() - 14 * 86400000;
   const settings = await getSettings(await createClient());
   const today = new Date().toISOString().slice(0, 10);
   const rewardPoints = Number(settings.reward_announcement_points ?? 0);
@@ -139,7 +76,8 @@ export default async function Home({
   };
   const isUrl = (value: string) => value.startsWith("http://") || value.startsWith("https://");
   const whatsapp = settings.contact_whatsapp ?? "";
-  addContact("whatsapp", "WhatsApp", whatsapp, isUrl(whatsapp) ? whatsapp : `https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`, "whatsapp");
+  // wa.me needs the international form: 09xxxxxxxx becomes 9639xxxxxxxx.
+  addContact("whatsapp", "WhatsApp", whatsapp, isUrl(whatsapp) ? whatsapp : `https://wa.me/${whatsapp.replace(/[^0-9]/g, "").replace(/^00/, "").replace(/^09/, "9639")}`, "whatsapp");
   addContact("instagram", "Instagram", settings.contact_instagram ?? "", settings.contact_instagram ?? "", "instagram");
   addContact("facebook", "Facebook", settings.contact_facebook ?? "", settings.contact_facebook ?? "", "facebook");
   addContact("email", lang === "ar" ? "البريد الإلكتروني" : "Email", settings.contact_email ?? "", `mailto:${settings.contact_email ?? ""}`, "email");
@@ -151,183 +89,125 @@ export default async function Home({
     const [label, url] = line.split("|").map((part) => part.trim());
     if (label && url && isUrl(url)) addContact(`extra-${index}`, label, url, url, "link");
   });
-  const [heroLine1, heroLine2] = t.heroTitle.split("\n");
-  const tones = ["emerald", "ink", "gold", "sand", "emerald", "ink"] as const;
+  const slides = [
+    { kicker: "TERQA · ترقا", title: ar ? "تسوّق بذكاء.. وعِش تجربة فريدة" : "Shop smart, enjoy more", text: ar ? "مع ترقا، من حمص لباب بيتك بكل المحافظات." : "From Homs to your door, anywhere in Syria.", cta: ar ? "تسوّق الآن" : "Shop now", href: `/${lang}/search` },
+    { kicker: ar ? "لفترة محدودة" : "Limited time", title: ar ? "عروض ترقا" : "TERQA offers", text: maxOff > 0 ? (ar ? `خصم حتى ${maxOff}% على منتجات مختارة.` : `Up to ${maxOff}% off selected items.`) : ar ? "تابع صفحة العروض لتشوف الجديد." : "Watch the offers page.", cta: ar ? "شوف العروض" : "See offers", href: `/${lang}/offers` },
+    { kicker: ar ? "نادي ترقا" : "TERQA rewards", title: ar ? "نقاط على كل طلب" : "Points on every order", text: ar ? "وادعُ صديقك لتربحوا سوا." : "Invite a friend and you both earn.", cta: ar ? "نقاطي" : "My points", href: `/${lang}/points` },
+  ];
+  const nav = [
+    ["home", ar ? "الرئيسية" : "Home", `/${lang}`],
+    ["grid", ar ? "التصنيفات" : "Categories", "#categories"],
+    ["tag", ar ? "العروض" : "Offers", `/${lang}/offers`],
+    ["star", ar ? "الأكثر مبيعاً" : "Best sellers", "#best"],
+    ["spark", ar ? "وصل حديثاً" : "New in", `/${lang}/search?sort=new`],
+    ["users", ar ? "من نحن" : "About", `/${lang}/about`],
+    ["headset", ar ? "اتصل بنا" : "Contact", `/${lang}/contact`],
+  ];
+  const trust = [
+    ["gift", ar ? "استبدال سهل" : "Easy exchange", ar ? "للقطعة غير المستعملة بتغليفها" : "Unused items in original packaging"],
+    ["truck", ar ? "توصيل لكل سوريا" : "All of Syria", ar ? "عن طريق شركات الشحن" : "Through shipping companies"],
+    ["shield", ar ? "دفع مريح" : "Easy payment", ar ? "عند الاستلام أو شام كاش" : "Cash on delivery or Sham Cash"],
+    ["headset", ar ? "منساعدك" : "We help", ar ? "تواصل معنا بأي سؤال" : "Contact us any time"],
+  ];
 
   return (
-    <>
-      <header className="topbar">
-        <div className="topbar-inner">
-          <a className="wordmark" href={`/${lang}`} aria-label={t.brand}>
-            <StarMark />
-            <span>{t.brand}</span>
-          </a>
+    <div className="lx">
+      <div className="lx-strip">
+        <a href={`/${lang}/offers`} className="lx-strip-offer"><Icon name="gift" />{maxOff > 0 ? (ar ? `خصم حتى ${maxOff}%` : `Up to ${maxOff}% off`) : ar ? "عروض ترقا" : "TERQA offers"}</a>
+        <span><Icon name="truck" />{ar ? "توصيل لكل المحافظات" : "Delivery across Syria"}</span>
+        <span><Icon name="shield" />{ar ? "الدفع عند الاستلام" : "Cash on delivery"}</span>
+        <a href={t.switchHref} lang={ar ? "en" : "ar"}>{t.switchLabel}</a>
+      </div>
 
-          <nav className="nav" aria-label="main">
-            {t.nav.map((item, index) => (
-              <a
-                key={item}
-                className={undefined}
-                href={["#categories", latest.length > 0 ? "#new" : "#categories", "#perks", `/${lang}/contact`][index] ?? "#categories"}
-              >
-                <span>{item}</span>
-              </a>
-            ))}
-          </nav>
-
-          <form className="search" role="search" action={`/${lang}/search`}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
-            <input type="search" name="q" placeholder={t.search} aria-label={t.search} />
-          </form>
-
-          <div className="actions">
-            <a href={t.switchHref} className="lang-switch" lang={lang === "ar" ? "en" : "ar"}>
-              {t.switchLabel}
-            </a>
-            <a href={`/${lang}/account`} className="account-link" aria-label={t.account}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" /><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" /></svg>
-              <span>{t.account}</span>
-            </a>
-            <a href={`/${lang}/points`}>{t.auth.points}</a>
-            <CartLink lang={lang} label={t.cart} />
-          </div>
-        </div>
+      <header className="lx-header">
+        <a className="lx-logo" href={`/${lang}`} aria-label={t.brand}>
+          <StarMark />
+          <span><b>TERQA</b><i>ترقا</i></span>
+        </a>
+        <form className="lx-search" role="search" action={`/${lang}/search`}>
+          <input type="search" name="q" placeholder={ar ? "ابحث عن المنتج اللي بدك ياه..." : "Search products..."} aria-label={t.search} />
+          <button type="submit" className="lx-gold" aria-label={t.search}><Icon name="search" /></button>
+        </form>
+        <HeaderCounts lang={lang} />
       </header>
 
+      <nav className="lx-nav" aria-label="main">
+        {nav.map(([icon, label, href], i) => (
+          <a key={label} href={href} className={i === 0 ? "on" : undefined}><Icon name={icon} />{label}</a>
+        ))}
+      </nav>
+
       <main>
-        <section className="hero">
-          <div className="hero-text">
-            <h1>
-              <span>{heroLine1}</span>
-              <span>{heroLine2}</span>
-            </h1>
-            <p>{t.heroText}</p>
-            <div className="hero-buttons">
-              <a className="btn btn-gold" href="#categories">
-                {t.heroCta}
-              </a>
-              <a className="btn btn-line" href="#categories">
-                {t.heroSecondary}
-              </a>
-            </div>
-          </div>
-          <div className="hero-art">
-            <AblaqArch />
-          </div>
-        </section>
+        <HeroSlider ar={ar} slides={slides} images={best.map((p) => p.image_url).filter((x): x is string => !!x).slice(0, 3)} />
 
-        {categories.length > 0 && (
-          <section className="section" id="categories">
-            <div className="section-head">
-              <h2>{t.categoriesTitle}</h2>
-              <p>{t.categoriesText}</p>
-            </div>
-            <ul className="cat-grid">
-              {categories.map((c, i) => (
-                <li key={c.slug} className={`cat cat-${tones[i % tones.length]}`}>
-                  <a href={`/${lang}/category/${c.slug}`}>
-                    <span className="cat-name">{c.name}</span>
-                    {c.count && <span className="cat-sub">{c.count}</span>}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-  
-          )}
+        <ul className="lx-cats" id="categories">
+          {categories.map((c) => (
+            <li key={c.slug}>
+              <a href={`/${lang}/category/${c.slug}`}><Icon name={c.slug} /><span>{ar ? c.name_ar : c.name_en}</span></a>
+            </li>
+          ))}
+        </ul>
 
-        {latest.length > 0 && (
-          <section className="section" id="new">
-            <OffersBanner lang={lang} />
-            <p className="browse-links">
-              <a className="btn btn-line-dark" href={`/${lang}/search`}>{lang === "ar" ? "كل المنتجات والفلترة" : "All products and filters"}</a>
-              <a className="btn btn-line-dark" href={`/${lang}/favorites`}>{lang === "ar" ? "المفضلة ♥" : "Favorites ♥"}</a>
-            </p>
-            <div className="section-head">
-              <h2>{t.newTitle}</h2>
-              <p>{t.newText}</p>
+        <div className="lx-banners">
+          <a className="lx-banner dark" href={`/${lang}/offers`}>
+            <strong>{ar ? "عروض حصرية" : "Exclusive offers"}</strong>
+            <span>{ar ? "لفترة محدودة" : "For a limited time"}</span>
+            {maxOff > 0 && <em>{ar ? `حتى ${maxOff}%` : `${maxOff}%`}</em>}
+            <span className="lx-gold">{ar ? "استفد الآن" : "Shop offers"}</span>
+          </a>
+          <a className="lx-banner light" href={`/${lang}/about`}>
+            <strong>{ar ? "من حمص لكل سوريا" : "From Homs to all Syria"}</strong>
+            <span>{ar ? "هوية سورية بمستوى عالمي" : "Syrian identity, global standard"}</span>
+            <span className="lx-pill">{ar ? "تعرّف علينا" : "Learn more"}</span>
+          </a>
+        </div>
+
+        {best.length > 0 && (
+          <section className="lx-best" id="best">
+            <div className="lx-best-head">
+              <h2>{!soldAny ? (ar ? "وصل حديثاً" : "New in") : ranked.length >= 5 ? (ar ? "🔥 الأكثر مبيعاً" : "🔥 Best sellers") : ar ? "🔥 الأكثر مبيعاً والأحدث" : "🔥 Best sellers & new"}</h2>
+              <a className="lx-pill" href={`/${lang}/search`}>{ar ? "مشاهدة الكل ←" : "View all →"}</a>
             </div>
-            <ul className="product-grid">
-              {latest.map((p, i) => (
-                <li key={p.id} className="product">
-                  <div className="product-media">
-                    <a className="product-image-link" href={`/${lang}/product/${p.slug}`}>
-                      {p.image_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img className="product-img" src={p.image_url} alt={productName(p, lang)} />
-                      ) : (
-                        <div className={`product-img img-${(i % 4) + 1}`} aria-hidden="true" />
-                      )}
-                    </a>
-                    {hasActiveDiscount(p) && p.price > 0 && (
-                      <span className="product-discount-badge">
-                        {lang === "ar" ? "وفر" : "SAVE"} {Math.round(((p.price - getEffectivePrice(p)) / p.price) * 100)}%
-                      </span>
-                    )}
-                    <ProductCardControls
-                      item={{
-                        id: p.id,
-                        slug: p.slug,
-                        name_ar: p.name_ar,
-                        name_en: p.name_en,
-                        price: getEffectivePrice(p),
-                        currency: p.currency,
-                        image_url: p.image_url,
-                        free_shipping: p.free_shipping,
-                      }}
-                      disabled={p.stock <= 0}
-                      addLabel={t.cartPage.add}
-                      addedLabel={t.cartPage.added}
-                      favoriteLabel={lang === "ar" ? "إضافة إلى المفضلة" : "Add to favorites"}
-                    />
-                  </div>
-                  <div className="product-body">
-                    <a className="product-title-link" href={`/${lang}/product/${p.slug}`}>
-                      <h3>{productName(p, lang)}</h3>
-                      <CardRating productId={p.id} />
-                    </a>
-                    <p className="price">
-                      {hasActiveDiscount(p) && <del className="product-old-price">{formatPrice(p.price, p.currency, lang)}</del>}
-                      <strong>{formatPrice(getEffectivePrice(p), p.currency, lang)}</strong>
+            <ul>
+              {best.map((p) => {
+                const price = getEffectivePrice(p);
+                const off = hasActiveDiscount(p) && p.price > 0 ? Math.round(((p.price - price) / p.price) * 100) : 0;
+                const fresh = Date.parse(p.created_at ?? "") > newSince;
+                return (
+                  <li key={p.id}>
+                    <div className="lx-media">
+                      <a href={`/${lang}/product/${p.slug}`} aria-label={productName(p, lang)}>
+                        {p.image_url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={p.image_url} alt={productName(p, lang)} loading="lazy" />
+                        ) : (
+                          <span className="lx-noimg">✦</span>
+                        )}
+                      </a>
+                      {off > 0 ? <b className="lx-badge sale">{ar ? "خصم" : "-"} {off}%</b> : fresh ? <b className="lx-badge new">{ar ? "جديد" : "New"}</b> : null}
+                      <FavoriteButton productId={p.id} label={ar ? "المفضلة" : "Favorite"} />
+                    </div>
+                    <a href={`/${lang}/product/${p.slug}`}><h3>{productName(p, lang)}</h3></a>
+                    <CardRating productId={p.id} />
+                    <p className="lx-price">
+                      <strong>{formatPrice(price, p.currency, lang)}</strong>
+                      {off > 0 && <del>{formatPrice(p.price, p.currency, lang)}</del>}
                     </p>
-                    {p.free_shipping && <span className="product-free-shipping">{lang === "ar" ? "توصيل مجاني" : "Free delivery"}</span>}
-                    <a className="product-details-link" href={`/${lang}/product/${p.slug}`}>
-                      {t.shop.view} <span aria-hidden="true">←</span>
-                    </a>
-                  </div>
-                </li>
-              ))}
+                    <AddButton ar={ar} disabled={p.stock <= 0} item={{ id: p.id, slug: p.slug, name_ar: p.name_ar, name_en: p.name_en, price, currency: p.currency, image_url: p.image_url, free_shipping: p.free_shipping }} />
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}
+
+        <ul className="lx-trust">
+          {trust.map(([icon, title, text]) => (
+            <li key={title}><Icon name={icon} /><span><strong>{title}</strong><small>{text}</small></span></li>
+          ))}
+        </ul>
 
         <Recommendations lang={lang} />
-
-        {contactItems.length > 0 && (
-          <section className="home-contact" id="contact">
-            <div className="home-contact-inner">
-              <div className="home-contact-heading">
-                <span className="home-contact-kicker">TERQA · CONNECT</span>
-                <h2>{lang === "ar" ? "تواصل معنا" : "Get in touch"}</h2>
-                <p>{lang === "ar" ? "نحن هنا لمساعدتك. اختر الطريقة التي تناسبك." : "We are here to help. Choose the way that works best for you."}</p>
-              </div>
-              <div className="home-contact-links">
-                {contactItems.map((item) => (
-                  <a key={item.key} className={`home-contact-link contact-${item.icon}`} href={item.href} target={item.href.startsWith("http") ? "_blank" : undefined} rel={item.href.startsWith("http") ? "noreferrer" : undefined}>
-                    <span className="home-contact-icon" aria-hidden="true">
-                      {item.icon === "whatsapp" ? "◉" : item.icon === "instagram" ? "◎" : item.icon === "facebook" ? "f" : item.icon === "email" ? "✉" : item.icon === "phone" ? "⌕" : "↗"}
-                    </span>
-                    <span>{item.label}</span>
-                    <span className="home-contact-arrow" aria-hidden="true">↗</span>
-                  </a>
-                ))}
-              </div>
-              <a className="home-contact-more" href={`/${lang}/contact`}>
-                {lang === "ar" ? "كل وسائل التواصل" : "All contact options"} <span aria-hidden="true">←</span>
-              </a>
-            </div>
-          </section>
-        )}
 
         {rewardCampaignVisible && (
           <section className="reward-campaign" aria-labelledby="reward-campaign-title">
@@ -346,31 +226,38 @@ export default async function Home({
           </section>
         )}
 
-        <section className="perks" id="perks">
-          <div className="perks-inner">
-            <h2>{t.perksTitle}</h2>
-            <ul>
-              {t.perks.map((p) => (
-                <li key={p.title}>
-                  <h3>{p.title}</h3>
-                  <p>{p.text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
       </main>
 
-      <footer className="footer" id="footer">
-        <div className="footer-inner">
-          <span className="wordmark small">
-            <StarMark />
-            <span>{t.brand}</span>
-          </span>
-          <p>{t.footerNote}</p>
-          <a href={`/${lang}/policies`}>{t.policies.link}</a>
+      <footer className="lx-footer" id="footer">
+        <div className="lx-foot-brand">
+          <b>TERQA</b><i>ترقا</i>
+          <small>{t.footerNote}</small>
         </div>
+        <div>
+          <strong>{ar ? "روابط سريعة" : "Quick links"}</strong>
+          <a href={`/${lang}`}>{ar ? "الرئيسية" : "Home"}</a>
+          <a href="#categories">{ar ? "التصنيفات" : "Categories"}</a>
+          <a href={`/${lang}/offers`}>{ar ? "العروض" : "Offers"}</a>
+          <a href={`/${lang}/about`}>{ar ? "من نحن" : "About"}</a>
+        </div>
+        <div>
+          <strong>{ar ? "خدمة العملاء" : "Customer care"}</strong>
+          <a href={`/${lang}/contact`}>{ar ? "اتصل بنا" : "Contact"}</a>
+          <a href={`/${lang}/policies`}>{t.policies.link}</a>
+          <a href={`/${lang}/account`}>{ar ? "تتبع طلبي" : "Track my order"}</a>
+          <a href={`/${lang}/points`}>{ar ? "نقاطي ودعوة الأصدقاء" : "Points and invites"}</a>
+        </div>
+        {contactItems.length > 0 && (
+          <div>
+            <strong>{ar ? "تابعنا" : "Follow us"}</strong>
+            {contactItems.map((item) => (
+              <a key={item.key} href={item.href} target={item.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{item.label}</a>
+            ))}
+          </div>
+        )}
+        <Newsletter ar={ar} />
+        <p className="lx-copy">© 2026 {t.brand}</p>
       </footer>
-    </>
+    </div>
   );
 }

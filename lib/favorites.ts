@@ -58,6 +58,7 @@ export async function setFavorite(productId: string, on: boolean): Promise<boole
   const next = on ? [productId, ...current.filter((id) => id !== productId)] : current.filter((id) => id !== productId);
   if (!user) {
     writeLocal(next);
+    window.dispatchEvent(new Event("terqa-favorites"));
     return true;
   }
   const table = createClient().from("favorites");
@@ -66,5 +67,6 @@ export async function setFavorite(productId: string, on: boolean): Promise<boole
     : await table.delete().eq("product_id", productId);
   if (error) return false;
   cache = { user, ids: Promise.resolve(next) };
+  window.dispatchEvent(new Event("terqa-favorites"));
   return true;
 }
