@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import type { Product } from "@/lib/products";
+import { getEffectivePrice, type Product } from "@/lib/products";
 
 /** Lower-cases and removes Arabic marks/variants so "أحذية" matches "احذيه". */
 export function normalize(input: string): string {
@@ -21,13 +21,19 @@ function stem(token: string): string {
   return token.length > 3 && token.startsWith("ال") ? token.slice(2) : token;
 }
 
-type Row = Product & { categories: { name_ar: string; name_en: string } | null };
+type Row = Product & { categories: { slug: string; name_ar: string; name_en: string } | null };
 
-export async function searchProducts(q: string): Promise<Product[]> {
+export type SearchFilters = {
+  category?: string; min?: number; max?: number; currency?: string;
+  inStock?: boolean; sale?: boolean; freeShip?: boolean; sort?: string;
+};
+
+/** An empty query lists every active product, so the filters also work for browsing. */
+export async function searchProducts(q: string, f: SearchFilters = {}): Promise<Product[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const tokens = normalize(q).split(" ").filter(Boolean).map(stem);
-  if (!url || !key || tokens.length === 0) return [];
+  if (!url || !key) return [];
   try {
     const supabase = createClient(url, key, {
       global: {
@@ -38,7 +44,7 @@ export async function searchProducts(q: string): Promise<Product[]> {
     const { data, error } = await supabase
       .from("products")
       .select(
-        "id, slug, name_ar, name_en, description_ar, description_en, price, currency, stock, image_url, is_active, category_id, free_shipping, discount_type, discount_value, discount_starts_on, discount_ends_on, min_stock, categories(name_ar, name_en)",
+        "id, slug, name_ar, name_en, description_ar, description_en, price, currency, stock, image_url, is_active, category_id, free_shipping, discount_type, discount_value, discount_starts_on, discount_ends_on, min_stock, categories(slug, name_ar, name_en)",
       )
       .eq("is_active", true)
       .order("created_at", { ascending: false })
@@ -58,13 +64,41 @@ export async function searchProducts(q: string): Promise<Product[]> {
         else if (rest.includes(t)) score += 1;
         else all = false;
       }
+      const price = getEffectivePrice({ ...r, price: Number(r.price) });
+      const priced = f.min !== undefined || f.max !== undefined || f.sort === "cheap" || f.sort === "expensive";
+      if (
+        (f.category && r.categories?.slug !== f.category) ||
+        (priced && r.currency !== (f.currency ?? "USD")) ||
+        (f.min !== undefined && price < f.min) ||
+        (f.max !== undefined && price > f.max) ||
+        (f.inStock && r.stock <= 0) ||
+        (f.sale && price >= Number(r.price)) ||
+        (f.freeShip && !r.free_shipping)
+      )
+        continue;
       if (all) {
         const { categories: _c, ...p } = r;
         void _c;
         scored.push({ p: { ...p, price: Number(p.price) }, score });
       }
     }
-    return scored.sort((a, b) => b.score - a.score).slice(0, 48).map((s) => s.p);
+    const ratings = new Map<string, number>();
+    if (f.sort === "rating") {
+      const { data: rows } = await supabase.rpc("review_summaries");
+      for (const row of (rows ?? []) as { product_id: string; average: number }[]) ratings.set(row.product_id, Number(row.average));
+    }
+    // Ties keep the newest-first order from the database.
+    const compare: Record<string, (a: Product, b: Product) => number> = {
+      cheap: (a, b) => getEffectivePrice(a) - getEffectivePrice(b),
+      expensive: (a, b) => getEffectivePrice(b) - getEffectivePrice(a),
+      rating: (a, b) => (ratings.get(b.id) ?? 0) - (ratings.get(a.id) ?? 0),
+      new: () => 0,
+    };
+    const by = f.sort ? compare[f.sort] : undefined;
+    return scored
+      .sort((a, b) => (by ? by(a.p, b.p) : b.score - a.score))
+      .slice(0, 48)
+      .map((s) => s.p);
   } catch {
     return [];
   }

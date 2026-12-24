@@ -108,6 +108,7 @@ export default async function Account({
       </section>
 
       <div className="account-actions">
+        <a className="btn btn-line-dark" href={`/${lang}/favorites`}>{ar ? "المفضلة ♥" : "Favorites ♥"}</a>
         {profile?.is_admin && (
           <a className="btn btn-line-dark" href={`/${lang}/admin`}>
             {dictionary[lang].admin.account}

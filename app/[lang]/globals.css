@@ -2388,3 +2388,12 @@ input:focus-visible {
 /* Offers */
 .countdown { margin: 6px 0; color: #a3261b; font-size: .9rem; }
 .offers-banner { display: block; text-align: center; padding: 14px; background: #0E4A3A; color: #fffaf0; font-weight: 700; }
+
+/* Search filters and favorites */
+.search-filters { margin: 20px 0; }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.filter-grid > label { min-width: 0; }
+.filter-grid input, .filter-grid select { width: 100%; min-width: 0; }
+.filter-checks, .browse-links { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.detail-favorite { position: relative; display: inline-block; width: 48px; height: 48px; }
+.detail-favorite .favorite-toggle { position: absolute; inset: 0; margin: auto; }

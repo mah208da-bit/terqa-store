@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AddToCartButton from "@/components/AddToCartButton";
+import FavoriteButton from "@/components/FavoriteButton";
 import Countdown from "@/components/Countdown";
 import ProductReviews from "@/components/ProductReviews";
 import { dictionary, isLocale } from "@/lib/dictionary";
@@ -117,6 +118,7 @@ export default async function ProductPage({
                 free_shipping: p.free_shipping,
               }}
             />
+            <span className="detail-favorite"><FavoriteButton productId={p.id} label={lang === "ar" ? "إضافة إلى المفضلة" : "Add to favorites"} /></span>
             <a className="btn btn-line-dark" href={`/${lang}/cart`}>
               {dictionary[lang].cartPage.title}
             </a>

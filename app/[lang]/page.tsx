@@ -238,6 +238,10 @@ export default async function Home({
         {latest.length > 0 && (
           <section className="section" id="new">
             <OffersBanner lang={lang} />
+            <p className="browse-links">
+              <a className="btn btn-line-dark" href={`/${lang}/search`}>{lang === "ar" ? "كل المنتجات والفلترة" : "All products and filters"}</a>
+              <a className="btn btn-line-dark" href={`/${lang}/favorites`}>{lang === "ar" ? "المفضلة ♥" : "Favorites ♥"}</a>
+            </p>
             <div className="section-head">
               <h2>{t.newTitle}</h2>
               <p>{t.newText}</p>
