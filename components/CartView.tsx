@@ -23,7 +23,7 @@ function salePrice(p: FreshProduct) {
 }
 
 export default function CartView({ lang, t }: { lang: Locale; t: Strings }) {
-  const { items, ready, setQuantity, remove } = useCart();
+  const { items, ready, setQuantity, remove, clear } = useCart();
   const [fresh, setFresh] = useState<Record<string, FreshProduct>>({});
   const [checking, setChecking] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -56,45 +56,80 @@ export default function CartView({ lang, t }: { lang: Locale; t: Strings }) {
   }), [items, fresh]);
 
   if (!ready) return null;
+  const ar = lang === "ar";
   if (items.length === 0) {
-    return <div><p className="admin-empty">{t.empty}</p><p className="auth-switch"><a href={`/${lang}`}>{t.continue}</a></p></div>;
+    return (
+      <div className="tq-empty">
+        <span aria-hidden="true">✦</span>
+        <p>{t.empty}</p>
+        <a className="tq-gold" href={`/${lang}`}>{t.continue}</a>
+      </div>
+    );
   }
 
   const currencies = Array.from(new Set(currentItems.map((i) => i.currency)));
   const mixed = currencies.length > 1;
   const total = currentItems.reduce((n, i) => n + i.price * i.quantity, 0);
+  const saved = currentItems.reduce((n, i) => n + Math.max(0, i.listPrice - i.price) * i.quantity, 0);
+  const pieces = currentItems.reduce((n, i) => n + i.quantity, 0);
   const canCheckout = !checking && !failed && currentItems.every((i) => fresh[i.id] && i.available);
+  const empty = () => {
+    if (window.confirm(ar ? "حذف كل المنتجات من السلة؟" : "Remove everything from the cart?")) clear();
+  };
 
   return (
-    <div>
-      {checking && <p className="pay-note">{lang === "ar" ? "عم نحدّث الأسعار والتوفر..." : "Refreshing prices and availability..."}</p>}
-      {failed && <p className="auth-msg auth-error" role="alert">{lang === "ar" ? "تعذر تحديث الأسعار. حدّث الصفحة وحاول مرة ثانية." : "Could not refresh prices. Refresh and try again."}</p>}
-      <ul className="admin-list">
-        {currentItems.map((i) => {
-          const original = i.listPrice;
-          return (
-            <li key={i.id}>
-              {i.image_url ? <img className="admin-thumb" src={i.image_url} alt="" /> : <span className="admin-thumb admin-thumb-empty" aria-hidden="true" />}
-              <div className="admin-item">
-                <a href={`/${lang}/product/${i.slug}`}><strong>{lang === "ar" ? i.name_ar : i.name_en}</strong></a>
-                <span>{i.price < original && <del className="product-old-price">{formatPrice(original, i.currency, lang)}</del>} {formatPrice(i.price, i.currency, lang)}{i.free_shipping && <small className="free-ship">{lang === "ar" ? "توصيل مجاني لهذا المنتج فقط" : "Free shipping for this product only"}</small>}</span>
-                {!i.available && <small className="stock-out">{lang === "ar" ? "غير متوفر بالكمية المطلوبة" : "Unavailable in requested quantity"}</small>}
+    <div className="tq-cart">
+      <div>
+        <div className="tq-bar">
+          <strong>{ar ? `${pieces} قطعة بالسلة` : `${pieces} item(s)`}</strong>
+          <button type="button" className="tq-danger" onClick={empty}>{ar ? "🗑 حذف الكل" : "🗑 Clear all"}</button>
+        </div>
+        {checking && <p className="pay-note">{ar ? "عم نحدّث الأسعار والتوفر..." : "Refreshing prices and availability..."}</p>}
+        {failed && <p className="auth-msg auth-error" role="alert">{ar ? "تعذر تحديث الأسعار. حدّث الصفحة وحاول مرة ثانية." : "Could not refresh prices. Refresh and try again."}</p>}
+        <ul className="tq-lines">
+          {currentItems.map((i) => (
+            <li key={i.id} className="tq-card">
+              {i.image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="tq-thumb" src={i.image_url} alt="" />
+              ) : (
+                <span className="tq-thumb" aria-hidden="true">✦</span>
+              )}
+              <div className="tq-info">
+                <a href={`/${lang}/product/${i.slug}`}><strong>{ar ? i.name_ar : i.name_en}</strong></a>
+                <span className="tq-price">
+                  <b>{formatPrice(i.price, i.currency, lang)}</b>
+                  {i.price < i.listPrice && <del>{formatPrice(i.listPrice, i.currency, lang)}</del>}
+                </span>
+                {i.free_shipping && <small className="free-ship">{ar ? "توصيل مجاني لهذا المنتج فقط" : "Free shipping for this product only"}</small>}
+                {!i.available && !checking && <small className="stock-out">{ar ? "غير متوفر بالكمية المطلوبة" : "Unavailable in requested quantity"}</small>}
               </div>
-              <div className="qty">
-                <button type="button" aria-label="-" onClick={() => setQuantity(i.id, i.quantity - 1)}>−</button>
-                <span aria-label={t.quantity}>{i.quantity}</span>
-                <button type="button" aria-label="+" onClick={() => setQuantity(i.id, i.quantity + 1)}>+</button>
+              <div className="tq-controls">
+                <div className="tq-qty">
+                  <button type="button" aria-label="-" onClick={() => setQuantity(i.id, i.quantity - 1)}>−</button>
+                  <span aria-label={t.quantity}>{i.quantity}</span>
+                  <button type="button" aria-label="+" onClick={() => setQuantity(i.id, i.quantity + 1)}>+</button>
+                </div>
+                <button type="button" className="tq-danger" onClick={() => remove(i.id)}>🗑 {ar ? "حذف" : "Remove"}</button>
               </div>
-              <button type="button" className="link-btn" onClick={() => remove(i.id)}>{t.remove}</button>
             </li>
-          );
-        })}
-      </ul>
-      {mixed ? <p className="auth-msg auth-error" role="alert">{t.mixed}</p> : <p className="cart-total">{t.total}: <strong>{formatPrice(total, currencies[0], lang)}</strong></p>}
-      <div className="account-actions">
-        {!mixed && <a className={canCheckout ? "btn btn-gold" : "btn btn-gold disabled"} aria-disabled={!canCheckout} href={canCheckout ? `/${lang}/checkout` : undefined}>{t.checkout}</a>}
-        <a className="btn btn-line-dark" href={`/${lang}`}>{t.continue}</a>
+          ))}
+        </ul>
       </div>
+      <aside className="tq-summary">
+        <h2>{ar ? "ملخص الطلب" : "Order summary"}</h2>
+        {mixed ? (
+          <p className="auth-msg auth-error" role="alert">{t.mixed}</p>
+        ) : (
+          <>
+            {saved > 0 && <p><span>{ar ? "وفّرت" : "You save"}</span><b>{formatPrice(saved, currencies[0], lang)}</b></p>}
+            <p className="tq-total"><span>{t.total}</span><strong>{formatPrice(total, currencies[0], lang)}</strong></p>
+            <small>{ar ? "أجور الشحن بتندفع لشركة الشحن، إلا للمنتجات اللي توصيلها مجاني." : "Carrier fees are paid to the shipping company, except free-shipping items."}</small>
+            <a className={canCheckout ? "tq-gold" : "tq-gold disabled"} aria-disabled={!canCheckout} href={canCheckout ? `/${lang}/checkout` : undefined}>{t.checkout}</a>
+          </>
+        )}
+        <a className="tq-ghost" href={`/${lang}`}>{t.continue}</a>
+      </aside>
     </div>
   );
 }

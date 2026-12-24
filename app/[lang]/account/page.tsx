@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import AccountProfileForm from "@/components/AccountProfileForm";
+import HideOrderButton from "@/components/HideOrderButton";
 import CopyButton from "@/components/CopyButton";
 import LogoutButton from "@/components/LogoutButton";
 import WhatsAppShare from "@/components/WhatsAppShare";
@@ -100,6 +101,7 @@ export default async function Account({
                     <small>{(order.order_items ?? []).map((item) => `${item.product_name} × ${item.quantity}`).join("، ")}</small>
                   </div>
                   <b>{formatPrice(order.total, order.currency, lang)}</b>
+                  <HideOrderButton orderId={order.id} lang={lang} />
                 </li>
               ))}
             </ul>

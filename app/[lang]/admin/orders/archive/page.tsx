@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import MoveOrderToTrashButton from "@/components/MoveOrderToTrashButton";
 import OrderStatusSelect from "@/components/OrderStatusSelect";
 import { requireOrderManager } from "@/lib/admin";
 import { dictionary, isLocale } from "@/lib/dictionary";
@@ -55,6 +56,7 @@ export default async function AdminOrderArchive({ params }: { params: Promise<{ 
                 savedLabel={t.saved}
                 errorLabel={t.error}
               />
+              <MoveOrderToTrashButton orderId={o.id} lang={lang} />
             </li>
           ))}
         </ul>

@@ -10,7 +10,7 @@ export default function MoveOrderToTrashButton({ orderId, lang }: { orderId: str
   const ar = lang === "ar";
 
   async function move() {
-    if (!window.confirm(ar ? "نقل هذا الطلب إلى سلة المهملات؟ يمكنك استعادته لاحقاً." : "Move this order to the trash? You can restore it later.")) return;
+    if (!window.confirm(ar ? "حذف هذا الطلب؟ بينتقل لسلة المهملات وفيك ترجّعه. إذا الطلب ما رح يتنفذ، غيّر حالته لملغي أولاً حتى ترجع الكمية للمخزون." : "Delete this order? It moves to the trash and can be restored. If it will not be fulfilled, mark it cancelled first so stock is returned.")) return;
     setBusy(true);
     const { error } = await createClient().rpc("move_order_to_trash", { p_order_id: orderId });
     setBusy(false);
@@ -21,5 +21,5 @@ export default function MoveOrderToTrashButton({ orderId, lang }: { orderId: str
     router.refresh();
   }
 
-  return <button type="button" className="btn btn-line-dark" onClick={move} disabled={busy}>{busy ? (ar ? "جارٍ النقل..." : "Moving...") : (ar ? "نقل إلى سلة المهملات" : "Move to trash")}</button>;
+  return <button type="button" className="tq-danger" onClick={move} disabled={busy}>{busy ? (ar ? "عم نحذف..." : "Deleting...") : (ar ? "🗑 حذف" : "🗑 Delete")}</button>;
 }

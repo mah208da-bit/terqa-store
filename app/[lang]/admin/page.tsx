@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import MoveOrderToTrashButton from "@/components/MoveOrderToTrashButton";
 import { requireAdmin } from "@/lib/admin";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { formatPrice, productName, type Product } from "@/lib/products";
@@ -178,19 +179,23 @@ export default async function AdminHome({
             <h2>{lang === "ar" ? "أحدث الطلبات" : "Recent orders"}</h2>
           </div>
           <a className="admin-text-link" href={`/${lang}/admin/orders`}>{lang === "ar" ? "عرض كل الطلبات ←" : "View all orders →"}</a>
+          <a className="admin-text-link" href={`/${lang}/admin/orders/trash`}>{lang === "ar" ? "🗑 المحذوفات" : "🗑 Deleted"}</a>
         </div>
         {recentOrders.length === 0 ? (
           <p className="admin-empty">{lang === "ar" ? "لا توجد طلبات حتى الآن." : "No orders yet."}</p>
         ) : (
           <div className="admin-recent-list">
             {recentOrders.map((order) => (
-              <a className="admin-recent-row" href={`/${lang}/admin/orders`} key={order.id}>
-                <span className="admin-order-ref">#{order.id.slice(0, 8)}</span>
-                <span className="admin-recent-customer">{order.shipping_name}</span>
-                <span className="admin-order-status">{statusLabels[order.status] ?? order.status}</span>
-                <strong>{formatPrice(Number(order.total), order.currency, lang)}</strong>
-                <time dateTime={order.created_at}>{new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium" }).format(new Date(order.created_at))}</time>
-              </a>
+              <div className="tq-recent" key={order.id}>
+                <a className="admin-recent-row" href={`/${lang}/admin/orders`}>
+                  <span className="admin-order-ref">#{order.id.slice(0, 8)}</span>
+                  <span className="admin-recent-customer">{order.shipping_name}</span>
+                  <span className="admin-order-status">{statusLabels[order.status] ?? order.status}</span>
+                  <strong>{formatPrice(Number(order.total), order.currency, lang)}</strong>
+                  <time dateTime={order.created_at}>{new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium" }).format(new Date(order.created_at))}</time>
+                </a>
+                <MoveOrderToTrashButton orderId={order.id} lang={lang} />
+              </div>
             ))}
           </div>
         )}

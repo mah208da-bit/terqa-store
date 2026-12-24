@@ -52,11 +52,12 @@ export default async function CartPage({
   };
 
   return (
-    <main className="admin-wrap">
-      <a className="auth-brand" href={`/${lang}`}>
-        {dictionary[lang].brand}
-      </a>
-      <h1>{t.title}</h1>
+    <main className="tq-page">
+      <header className="tq-hero">
+        <a href={`/${lang}`}>{lang === "ar" ? "→ المتجر" : "← Store"}</a>
+        <span>TERQA · ترقا</span>
+        <h1>{t.title}</h1>
+      </header>
       <CartView lang={lang} t={t} />
       <Recommendations lang={lang} />
       {user && (

@@ -6,9 +6,13 @@ export default async function FavoritesPage({ params }: { params: Promise<{ lang
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <main className="product-page">
-      <a className="auth-brand" href={`/${lang}`}>{dictionary[lang].shop.back}</a>
-      <h1>{lang === "ar" ? "المفضلة" : "Favorites"}</h1>
+    <main className="tq-page">
+      <header className="tq-hero">
+        <a href={`/${lang}`}>{lang === "ar" ? "→ المتجر" : "← Store"}</a>
+        <a href={`/${lang}/account`}>{lang === "ar" ? "حسابي" : "My account"}</a>
+        <span>TERQA · ترقا</span>
+        <h1>{lang === "ar" ? "المفضلة" : "Favorites"}</h1>
+      </header>
       <FavoritesList lang={lang} />
     </main>
   );
