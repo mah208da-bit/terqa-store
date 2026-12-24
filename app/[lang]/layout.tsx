@@ -7,6 +7,7 @@ import "@fontsource/ibm-plex-sans-arabic/500.css";
 import "@fontsource/ibm-plex-sans-arabic/600.css";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
+import CartSync from "@/components/CartSync";
 import { dictionary, isLocale, locales } from "@/lib/dictionary";
 import { SITE_URL } from "@/lib/site";
 
@@ -51,7 +52,10 @@ export default async function LangLayout({
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
       <body>
-        <CartProvider>{children}</CartProvider>
+        <CartProvider>
+          {children}
+          <CartSync />
+        </CartProvider>
       </body>
     </html>
   );
