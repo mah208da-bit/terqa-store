@@ -12,10 +12,18 @@ export const dynamic = "force-dynamic";
 
 type Item = { product_name: string; quantity: number; free_shipping?: boolean };
 
-export default async function OrderLabel({ params }: { params: Promise<{ lang: string; id: string }> }) {
+export default async function OrderLabel({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ lang: string; id: string }>;
+  searchParams: Promise<{ full?: string }>;
+}) {
   const { lang, id } = await params;
   if (!isLocale(lang)) notFound();
   const ar = lang === "ar";
+  // الافتراضي: باركود بس، بدون أي معلومة عن الزبون
+  const full = (await searchParams).full === "1";
   const { supabase } = await requireOrderManager(lang);
   const { data: o } = await supabase.from("orders").select("*, order_items(product_name, quantity, free_shipping)").eq("id", id).is("deleted_at", null).maybeSingle();
   if (!o) notFound();
@@ -37,7 +45,12 @@ export default async function OrderLabel({ params }: { params: Promise<{ lang: s
     <main className="admin-wrap">
       <p><a href={`/${lang}/admin/orders/${o.id}`}>{ar ? "→ رجوع للطلب" : "← Back to order"}</a></p>
       <PrintButton label={ar ? "🖨 اطبع الملصق" : "🖨 Print label"} />
-      <article className="label">
+      <a className="tq-label-link tq-label-mode" href={full ? "label" : "label?full=1"}>
+        {full ? (ar ? "بدي باركود بس" : "Barcode only") : ar ? "لشركة الشحن: ضيف العنوان" : "For the carrier: add address"}
+      </a>
+      <article className={full ? "label" : "label label-only"}>
+        {full && (
+        <>
         <header>
           <div><b>TERQA · ترقا</b><small>{new Date(o.created_at).toLocaleDateString("en-GB", { timeZone: "Asia/Damascus" })}</small></div>
           <span className="label-qr" dangerouslySetInnerHTML={{ __html: qr }} />
@@ -69,6 +82,9 @@ export default async function OrderLabel({ params }: { params: Promise<{ lang: s
             {o.shipping_tracking_number && <span>{ar ? "رقم البوليصة" : "Waybill"}: <bdi dir="ltr">{o.shipping_tracking_number}</bdi></span>}
           </section>
         )}
+        </>
+        )}
+        {!full && <span className="label-qr" dangerouslySetInnerHTML={{ __html: qr }} />}
         <footer>
           <span className="label-bars" dangerouslySetInnerHTML={{ __html: bars }} />
           <b dir="ltr">{code}</b>

@@ -2713,3 +2713,7 @@ input:focus-visible {
   .label-qr svg { width: 22mm; height: 22mm; }
   .label-bars svg { height: 13mm; }
 }
+.tq-label-mode { display: flex; margin-bottom: 14px; }
+.label.label-only { display: grid; justify-items: center; gap: 4mm; max-width: 80mm; }
+.label.label-only .label-qr svg { width: 40mm; height: 40mm; }
+.label.label-only footer b { font-size: 10pt; font-weight: 400; }
