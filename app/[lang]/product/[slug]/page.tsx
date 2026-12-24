@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import AddToCartButton from "@/components/AddToCartButton";
 import FavoriteButton from "@/components/FavoriteButton";
 import Countdown from "@/components/Countdown";
+import Recommendations from "@/components/Recommendations";
 import ProductReviews from "@/components/ProductReviews";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { SITE_URL } from "@/lib/site";
@@ -128,6 +129,7 @@ export default async function ProductPage({
           )}
         </div>
       </div>
+      <Recommendations key={p.id} lang={lang} productId={p.id} />
       <ProductReviews productId={p.id} lang={lang} />
     </main>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Recommendations from "@/components/Recommendations";
 import CardRating from "@/components/CardRating";
 import OffersBanner from "@/components/OffersBanner";
 import { dictionary, isLocale } from "@/lib/dictionary";
@@ -299,6 +300,8 @@ export default async function Home({
             </ul>
           </section>
         )}
+
+        <Recommendations lang={lang} />
 
         {contactItems.length > 0 && (
           <section className="home-contact" id="contact">

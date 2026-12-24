@@ -2397,3 +2397,7 @@ input:focus-visible {
 .filter-checks, .browse-links { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .detail-favorite { position: relative; display: inline-block; width: 48px; height: 48px; }
 .detail-favorite .favorite-toggle { position: absolute; inset: 0; margin: auto; }
+
+/* Recommendations */
+.recommendations { margin: 40px auto; max-width: var(--maxw); padding-inline: var(--gutter); }
+.product-page .recommendations, .admin-wrap .recommendations { padding-inline: 0; }

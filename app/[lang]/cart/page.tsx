@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import HideOrderButton from "@/components/HideOrderButton";
 import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/format";
+import Recommendations from "@/components/Recommendations";
 import CartView from "@/components/CartView";
 import { dictionary, isLocale } from "@/lib/dictionary";
 
@@ -57,6 +58,7 @@ export default async function CartPage({
       </a>
       <h1>{t.title}</h1>
       <CartView lang={lang} t={t} />
+      <Recommendations lang={lang} />
       {user && (
         <section className="account-orders-section">
           <div className="account-section-heading">
