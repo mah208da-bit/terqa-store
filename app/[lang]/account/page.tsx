@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import AccountProfileForm from "@/components/AccountProfileForm";
 import HideOrderButton from "@/components/HideOrderButton";
+import Icon from "@/components/home/Icon";
 import CopyButton from "@/components/CopyButton";
 import LogoutButton from "@/components/LogoutButton";
 import WhatsAppShare from "@/components/WhatsAppShare";
@@ -73,6 +74,7 @@ export default async function Account({
           <span className="account-stat-label">{a.referral}</span>
           <strong dir="ltr">{profile?.referral_code ?? "—"}</strong>
           <p>{a.referralHelp}</p>
+          <div className="tq-share">
           {profile?.referral_code && (
             <CopyButton
               text={`${SITE_URL}/${lang}/signup?ref=${profile.referral_code}`}
@@ -83,6 +85,7 @@ export default async function Account({
           {profile?.referral_code && (
             <WhatsAppShare lang={lang} link={`${SITE_URL}/${lang}/signup?ref=${profile.referral_code}`} />
           )}
+          </div>
         </article>
       </section>
 
@@ -122,25 +125,26 @@ export default async function Account({
           </ul>
         ) : (
           <div className="tq-empty">
-            <span aria-hidden="true">✦</span>
-            <p>{ar ? "ما عندك طلبات حالياً." : "You have no orders yet."}</p>
+            <span className="tq-medal" aria-hidden="true"><Icon name="cart" /></span>
+            <h3>{ar ? "ما عندك طلبات حالياً." : "You have no orders yet."}</h3>
+            <p>{ar ? "أول طلب إلك رح يظهر هون، وبتتابعه خطوة بخطوة." : "Your first order will appear here."}</p>
             <a className="tq-gold" href={`/${lang}`}>{ar ? "تسوّق الآن" : "Shop now"}</a>
           </div>
         )}
       </section>
 
-      <div className="account-actions">
-        <a className="btn btn-line-dark" href={`/${lang}/favorites`}>{ar ? "المفضلة ♥" : "Favorites ♥"}</a>
+      <nav className="account-actions tq-tiles" aria-label={ar ? "روابط الحساب" : "Account links"}>
+        <a href={`/${lang}/favorites`}><Icon name="heart" /><span>{ar ? "المفضلة" : "Favorites"}</span></a>
         {profile?.is_admin && (
-          <a className="btn btn-line-dark" href={`/${lang}/admin`}>
-            {dictionary[lang].admin.account}
+          <a href={`/${lang}/admin`}>
+            <Icon name="grid" /><span>{dictionary[lang].admin.account}</span>
           </a>
         )}
-        <a className="btn btn-gold" href={`/${lang}`}>
-          {a.backHome}
+        <a href={`/${lang}`}>
+          <Icon name="home" /><span>{ar ? "الرئيسية" : "Home"}</span>
         </a>
         <LogoutButton lang={lang} label={a.logout} />
-      </div>
+      </nav>
     </main>
   );
 }

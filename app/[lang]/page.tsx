@@ -211,7 +211,7 @@ export default async function Home({
 
         <ul className="lx-trust">
           {trust.map(([icon, title, text]) => (
-            <li key={title}><Icon name={icon} /><span><strong>{title}</strong><small>{text}</small></span></li>
+            <li key={title}><span className="tq-medal"><Icon name={icon} /></span><span><strong>{title}</strong><small>{text}</small></span></li>
           ))}
         </ul>
 
@@ -239,6 +239,7 @@ export default async function Home({
       <footer className="lx-footer" id="footer">
         <div className="lx-foot-brand">
           <b>TERQA</b><i>ترقا</i>
+          <span className="tq-divider" aria-hidden="true">✦</span>
           <small>{t.footerNote}</small>
         </div>
         <div>
