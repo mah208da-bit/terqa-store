@@ -32,8 +32,8 @@ export default async function OrderLabel({
   const host = h.get("x-forwarded-host") ?? h.get("host");
   const origin = host ? `${h.get("x-forwarded-proto") ?? "https"}://${host}` : SITE_URL;
   const code = orderCode(o.id);
-  // The QR holds only the admin link: opening it still needs a staff login.
-  const qr = toSVG({ bcid: "qrcode", text: `${origin}/${lang}/admin/orders/${o.id}`, scale: 3 });
+  // The QR opens the parcel page: name and contents for anyone, the full order for staff.
+  const qr = toSVG({ bcid: "qrcode", text: `${origin}/${lang}/t/${o.id}`, scale: 3 });
   const bars = toSVG({ bcid: "code128", text: code, height: 12, includetext: false });
   const items = o.order_items as Item[];
   const paid = o.payment_status === "paid";
@@ -90,7 +90,7 @@ export default async function OrderLabel({
             <b dir="ltr">{code}</b>
           </footer>
         ) : (
-          <span className="label-qr" dangerouslySetInnerHTML={{ __html: qr }} />
+          <a className="label-qr" href={`/${lang}/t/${o.id}`} dangerouslySetInnerHTML={{ __html: qr }} />
         )}
       </article>
     </main>
