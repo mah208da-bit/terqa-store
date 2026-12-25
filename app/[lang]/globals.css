@@ -2740,3 +2740,8 @@ input:focus-visible {
 .tq-scan summary { cursor: pointer; font-weight: 700; color: var(--gold-soft); }
 .tq-scan .order-shipping-form { grid-template-columns: minmax(0, 1fr); max-width: 100%; margin: 10px 0 0; padding: 14px; border-radius: 14px; background: var(--ivory); color: var(--ink); }
 .tq-scan .order-shipping-form label, .tq-scan .order-shipping-form input, .tq-scan .order-shipping-form textarea { min-width: 0; max-width: 100%; }
+
+.tq-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 16px; padding: 14px 18px; border: 1px solid var(--gold); border-radius: 18px; background: var(--emerald-deep); color: var(--ivory); text-decoration: none; }
+.tq-alert strong { color: var(--gold-soft); }
+.tq-alert small { margin-inline-start: auto; }
+.tq-badge { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 99px; background: #d6261c; color: #fff; font-style: normal; font-size: .75rem; font-weight: 700; }

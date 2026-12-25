@@ -31,6 +31,7 @@ export default async function AdminHome({
     { count: pendingCount },
     { count: customerCount },
     { data: recentData },
+    { count: abandonedCount },
   ] = await Promise.all([
     supabase
       .from("products")
@@ -46,6 +47,8 @@ export default async function AdminHome({
       .not("status", "in", '("delivered","cancelled")')
       .order("created_at", { ascending: false })
       .limit(6),
+    // نفس شرط صفحة السلات: أقدم من 3 ساعات
+    supabase.from("carts").select("user_id", { count: "exact", head: true }).lt("updated_at", new Date(Date.now() - 3 * 3600000).toISOString()),
   ]);
 
   const products = (productData ?? []) as Product[];
@@ -72,6 +75,14 @@ export default async function AdminHome({
         </div>
         <a className="admin-store-link" href={`/${lang}`}>{lang === "ar" ? "عرض المتجر ↗" : "View storefront ↗"}</a>
       </header>
+
+      {(abandonedCount ?? 0) > 0 && (
+        <a className="tq-alert" role="status" href={`/${lang}/admin/carts`}>
+          <span aria-hidden="true">🔔</span>
+          <strong>{lang === "ar" ? `في ${abandonedCount} سلة متروكة` : `${abandonedCount} abandoned cart(s)`}</strong>
+          <small>{lang === "ar" ? "اضغط لتذكّر أصحابها ←" : "Tap to follow up →"}</small>
+        </a>
+      )}
 
       <section className="admin-metrics" aria-label={lang === "ar" ? "ملخص المتجر" : "Store overview"}>
         <article className="admin-metric admin-metric-featured">
@@ -141,6 +152,7 @@ export default async function AdminHome({
           </a>
           <a className="admin-module" href={`/${lang}/admin/carts`}>
             <span className="admin-module-icon">🛒</span>
+            {(abandonedCount ?? 0) > 0 && <em className="tq-badge">{abandonedCount}</em>}
             <span><strong>{lang === "ar" ? "السلات المتروكة" : "Abandoned carts"}</strong><small>{lang === "ar" ? "ذكّر الزبون على واتساب" : "Follow up on WhatsApp"}</small></span>
             <b>←</b>
           </a>
