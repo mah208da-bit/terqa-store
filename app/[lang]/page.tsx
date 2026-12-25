@@ -100,7 +100,7 @@ export default async function Home({
     ["home", ar ? "الرئيسية" : "Home", `/${lang}`],
     ["grid", ar ? "التصنيفات" : "Categories", filled.length ? "#categories" : `/${lang}/search`],
     ["tag", ar ? "العروض" : "Offers", `/${lang}/offers`],
-    ["star", ar ? "الأكثر مبيعاً" : "Best sellers", "#best"],
+    ["star", ar ? "الأكثر مبيعاً" : "Best sellers", best.length ? "#best" : `/${lang}/search`],
     ["spark", ar ? "وصل حديثاً" : "New in", `/${lang}/search?sort=new`],
     ["users", ar ? "من نحن" : "About", `/${lang}/about`],
     ["headset", ar ? "اتصل بنا" : "Contact", `/${lang}/contact`],

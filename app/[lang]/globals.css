@@ -2854,3 +2854,7 @@ input:focus-visible {
 .tq-tiles > button.btn { flex: 0 0 100%; min-height: 46px; border: 1px solid rgba(140,47,47,.35); border-radius: 99px; background: transparent; color: #8c2f2f; font: inherit; font-weight: 600; cursor: pointer; }
 
 .tq-incart { padding: 6px 12px; border-radius: 12px; background: var(--sand); color: var(--emerald-deep); }
+
+.tq-lost { display: grid; justify-items: center; align-content: center; gap: 14px; min-height: 80vh; padding: 24px; text-align: center; }
+.tq-lost > span { font-size: 4rem; color: var(--gold); line-height: 1; }
+.tq-lost h1, .tq-lost p { margin: 0; }

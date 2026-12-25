@@ -19,6 +19,9 @@ export default async function Page({
       <h1>{a.loginTitle}</h1>
       <AuthForm mode="login" lang={lang} t={a} />
       <p className="auth-switch">
+        <a href={`/${lang}/reset`}>{lang === "ar" ? "نسيت كلمة السر؟" : "Forgot your password?"}</a>
+      </p>
+      <p className="auth-switch">
         {a.noAccount} <a href={`/${lang}/signup`}>{a.signupTitle}</a>
       </p>
     </main>
