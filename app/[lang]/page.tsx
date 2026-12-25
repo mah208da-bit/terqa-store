@@ -103,7 +103,7 @@ export default async function Home({
     ["star", ar ? "الأكثر مبيعاً" : "Best sellers", best.length ? "#best" : `/${lang}/search`],
     ["spark", ar ? "وصل حديثاً" : "New in", `/${lang}/search?sort=new`],
     ["users", ar ? "من نحن" : "About", `/${lang}/about`],
-    ["headset", ar ? "اتصل بنا" : "Contact", `/${lang}/contact`],
+    ["headset", ar ? "خدمة العملاء" : "Customer service", `/${lang}/contact`],
   ];
   const trust = [
     ["gift", ar ? "استبدال سهل" : "Easy exchange", ar ? "للقطعة غير المستعملة بتغليفها" : "Unused items in original packaging"],
@@ -250,8 +250,8 @@ export default async function Home({
           <a href={`/${lang}/about`}>{ar ? "من نحن" : "About"}</a>
         </div>
         <div>
-          <strong>{ar ? "خدمة العملاء" : "Customer care"}</strong>
-          <a href={`/${lang}/contact`}>{ar ? "اتصل بنا" : "Contact"}</a>
+          <strong>{ar ? "المساعدة" : "Help"}</strong>
+          <a href={`/${lang}/contact`}>{ar ? "خدمة العملاء" : "Customer service"}</a>
           <a href={`/${lang}/policies`}>{t.policies.link}</a>
           <a href={`/${lang}/account`}>{ar ? "تتبع طلبي" : "Track my order"}</a>
           <a href={`/${lang}/points`}>{ar ? "نقاطي ودعوة الأصدقاء" : "Points and invites"}</a>

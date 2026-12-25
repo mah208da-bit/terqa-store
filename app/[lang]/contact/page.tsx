@@ -32,8 +32,8 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
     <main className="account-page tq-shop">
       <SiteHeader lang={lang} />
       <header className="account-hero">
-        <span className="account-eyebrow">TERQA · CONTACT</span>
-        <h1>{ar ? "تواصل معنا" : "Contact us"}</h1>
+        <span className="account-eyebrow">TERQA · CUSTOMER SERVICE</span>
+        <h1>{ar ? "خدمة العملاء" : "Customer service"}</h1>
         <p>{ar ? "يسعدنا تواصلك معنا. اختر وسيلة التواصل المناسبة." : "We would be happy to hear from you. Choose your preferred contact method."}</p>
       </header>
       <section className="account-overview" style={{ gridTemplateColumns: "1fr" }}>
