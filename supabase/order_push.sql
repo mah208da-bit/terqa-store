@@ -16,7 +16,6 @@ create table if not exists public.push_subscriptions (
   created_at timestamptz not null default now()
 );
 alter table public.push_subscriptions enable row level security;
-drop policy if exists "staff manage own push" on public.push_subscriptions;
 create policy "staff manage own push" on public.push_subscriptions for all to authenticated
   using (user_id = auth.uid() and public.can_manage_orders())
   with check (user_id = auth.uid() and public.can_manage_orders());
@@ -44,7 +43,14 @@ exception when others then
   return new; -- a notification must never stop an order
 end;
 $$;
-drop trigger if exists orders_push on public.orders;
-create trigger orders_push after insert on public.orders
+revoke all on function public.notify_new_order() from public, anon, authenticated;
+create or replace trigger orders_push after insert on public.orders
   for each row execute function public.notify_new_order();
 notify pgrst, 'reload schema';
+
+-- The service role has no default table grants in this project: give the function only what it reads.
+grant select, insert on public.app_secrets to service_role;
+grant select, delete on public.push_subscriptions to service_role;
+grant select (id, shipping_name, shipping_city, total, currency) on public.orders to service_role;
+grant select (id, is_admin) on public.profiles to service_role;
+grant select on public.staff_members to service_role;

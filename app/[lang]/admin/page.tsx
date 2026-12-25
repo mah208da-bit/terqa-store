@@ -1,10 +1,19 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import PushToggle from "@/components/PushToggle";
 import MoveOrderToTrashButton from "@/components/MoveOrderToTrashButton";
 import { requireAdmin } from "@/lib/admin";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { formatPrice, productName, type Product } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
+
+// Lets the owner add the control center to the phone home screen (required for notifications on iPhone).
+export const metadata: Metadata = {
+  manifest: "/terqa-admin.webmanifest",
+  appleWebApp: { capable: true, title: "ترقا" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
+};
 
 type RecentOrder = {
   id: string;
@@ -75,6 +84,8 @@ export default async function AdminHome({
         </div>
         <a className="admin-store-link" href={`/${lang}`}>{lang === "ar" ? "عرض المتجر ↗" : "View storefront ↗"}</a>
       </header>
+
+      <PushToggle lang={lang} />
 
       {(abandonedCount ?? 0) > 0 && (
         <a className="tq-alert" role="status" href={`/${lang}/admin/carts`}>
