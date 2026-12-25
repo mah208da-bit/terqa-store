@@ -2717,3 +2717,26 @@ input:focus-visible {
 .label.label-only { display: grid; justify-items: center; gap: 4mm; max-width: 80mm; }
 .label.label-only .label-qr svg { width: 40mm; height: 40mm; }
 .label.label-only footer b { font-size: 10pt; font-weight: 400; }
+
+/* ---------- صفحة الطلب بعد مسح الباركود ---------- */
+.tq-scan { min-height: 100vh; padding: 14px 12px 48px; background: radial-gradient(circle at 75% 0, #1a6b55, var(--emerald) 40%, var(--emerald-deep)); color: var(--ivory); }
+.tq-scan-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 560px; margin: 0 auto; }
+.tq-scan-back { justify-self: start; padding: 6px 16px; border: 1px solid var(--gold); border-radius: 99px; font-size: .85rem; }
+.tq-scan header { display: grid; justify-items: center; gap: 4px; padding: 12px 0; text-align: center; }
+.tq-scan header span { color: var(--gold-soft); letter-spacing: .15em; font-size: .8rem; }
+.tq-scan h1 { margin: 0; font-family: var(--font-display); font-size: 2rem; color: var(--gold-soft); }
+.tq-scan header b { padding: 4px 18px; border-radius: 99px; background: var(--gold-soft); color: var(--emerald-deep); }
+.tq-scan section, .tq-scan details { display: grid; gap: 6px; min-width: 0; padding: 18px; border: 1px solid var(--gold); border-radius: 20px; background: rgba(8,47,37,.75); overflow-wrap: anywhere; }
+.tq-scan h2 { margin: 0; font-size: .95rem; color: var(--gold-soft); }
+.tq-scan section > strong { font-size: 1.35rem; }
+.tq-scan p, .tq-scan ul { margin: 0; padding: 0; list-style: none; }
+.tq-scan li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #1a6b55; }
+.tq-scan-total { display: flex; justify-content: space-between; align-items: center; }
+.tq-scan-total strong { font-size: 1.8rem; color: var(--gold-soft); }
+.tq-scan-actions { display: flex; gap: 10px; }
+.tq-scan-actions a { flex: 1; display: grid; place-items: center; min-height: 46px; border: 1px solid var(--gold); border-radius: 99px; font-weight: 700; }
+.tq-scan .tq-field { color: var(--ivory); }
+.tq-scan select { width: 100%; min-height: 46px; padding-inline: 12px; border: 1px solid var(--gold); border-radius: 12px; background: var(--ivory); color: var(--ink); font: inherit; }
+.tq-scan summary { cursor: pointer; font-weight: 700; color: var(--gold-soft); }
+.tq-scan .order-shipping-form { grid-template-columns: minmax(0, 1fr); max-width: 100%; margin: 10px 0 0; padding: 14px; border-radius: 14px; background: var(--ivory); color: var(--ink); }
+.tq-scan .order-shipping-form label, .tq-scan .order-shipping-form input, .tq-scan .order-shipping-form textarea { min-width: 0; max-width: 100%; }

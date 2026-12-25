@@ -84,11 +84,14 @@ export default async function OrderLabel({
         )}
         </>
         )}
-        {!full && <span className="label-qr" dangerouslySetInnerHTML={{ __html: qr }} />}
-        <footer>
-          <span className="label-bars" dangerouslySetInnerHTML={{ __html: bars }} />
-          <b dir="ltr">{code}</b>
-        </footer>
+        {full ? (
+          <footer>
+            <span className="label-bars" dangerouslySetInnerHTML={{ __html: bars }} />
+            <b dir="ltr">{code}</b>
+          </footer>
+        ) : (
+          <span className="label-qr" dangerouslySetInnerHTML={{ __html: qr }} />
+        )}
       </article>
     </main>
   );
