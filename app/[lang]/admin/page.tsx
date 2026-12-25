@@ -41,6 +41,7 @@ export default async function AdminHome({
     { count: customerCount },
     { data: recentData },
     { count: abandonedCount },
+    { count: hiddenCount },
   ] = await Promise.all([
     supabase
       .from("products")
@@ -58,6 +59,7 @@ export default async function AdminHome({
       .limit(6),
     // نفس شرط صفحة السلات: أقدم من 3 ساعات
     supabase.from("carts").select("user_id", { count: "exact", head: true }).lt("updated_at", new Date(Date.now() - 3 * 3600000).toISOString()),
+    supabase.from("hidden_customers").select("user_id", { count: "exact", head: true }),
   ]);
 
   const products = (productData ?? []) as Product[];
@@ -108,7 +110,7 @@ export default async function AdminHome({
         </article>
         <a className="admin-metric" href={`/${lang}/admin/customers`}>
           <span>{lang === "ar" ? "العملاء المسجلون" : "Registered customers"}</span>
-          <strong>{customerCount ?? 0}</strong>
+          <strong>{(customerCount ?? 0) - (hiddenCount ?? 0)}</strong>
           <small>{lang === "ar" ? "اضغط لعرضهم ←" : "View all →"}</small>
         </a>
         <article className="admin-metric">

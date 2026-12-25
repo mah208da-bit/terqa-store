@@ -2852,3 +2852,5 @@ input:focus-visible {
 .tq-tiles > a { flex: 1 1 0; min-width: 96px; display: grid; justify-items: center; align-content: center; gap: 10px; padding: 18px 8px; border: 1px solid var(--gold-soft); border-radius: 20px; background: #fff; color: var(--emerald-deep); font-weight: 600; text-decoration: none; text-align: center; box-shadow: 0 8px 22px rgba(8,47,37,.07); }
 .tq-tiles .lx-icon { box-sizing: content-box; width: 24px; height: 24px; padding: 11px; border-radius: 50%; background: var(--emerald-deep); color: var(--gold-soft); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .tq-tiles > button.btn { flex: 0 0 100%; min-height: 46px; border: 1px solid rgba(140,47,47,.35); border-radius: 99px; background: transparent; color: #8c2f2f; font: inherit; font-weight: 600; cursor: pointer; }
+
+.tq-incart { padding: 6px 12px; border-radius: 12px; background: var(--sand); color: var(--emerald-deep); }
