@@ -1,3 +1,4 @@
+import SiteHeader from "@/components/SiteHeader";
 import { notFound } from "next/navigation";
 import CardRating from "@/components/CardRating";
 import Countdown from "@/components/Countdown";
@@ -44,8 +45,8 @@ export default async function OffersPage({ params }: { params: Promise<{ lang: s
   );
 
   return (
-    <main className="product-page">
-      <a className="auth-brand" href={`/${lang}`}>{dictionary[lang].shop.back}</a>
+    <main className="product-page tq-shop">
+      <SiteHeader lang={lang} />
       <h1>{ar ? "العروض" : "Offers"}</h1>
       {offers.length === 0 && <p className="admin-empty">{ar ? "ما في عروض حالياً." : "No offers right now."}</p>}
       {daily.length > 0 && (<section><h2>{ar ? "عروض اليوم" : "Today's deals"}</h2>{grid(daily)}</section>)}

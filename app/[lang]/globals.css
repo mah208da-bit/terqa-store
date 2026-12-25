@@ -2745,3 +2745,61 @@ input:focus-visible {
 .tq-alert strong { color: var(--gold-soft); }
 .tq-alert small { margin-inline-start: auto; }
 .tq-badge { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 99px; background: #d6261c; color: #fff; font-style: normal; font-size: .75rem; font-weight: 700; }
+
+/* ---------- توحيد تصميم صفحات المتجر ---------- */
+.tq-shop { max-width: 1100px; margin: 0 auto; padding: 12px 12px 56px; }
+.tq-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0 0 18px; padding: 14px; border: 1px solid var(--gold); border-radius: 22px; background: radial-gradient(circle at 80% 0, #1a6b55, var(--emerald) 45%, var(--emerald-deep)); color: var(--ivory); }
+.tq-top-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.tq-top-logo { display: grid; justify-items: center; line-height: 1.1; color: var(--gold-soft); }
+.tq-top-logo b { font-size: 1.4rem; letter-spacing: .08em; }
+.tq-top-logo i { font-style: normal; font-family: var(--font-display); }
+.tq-top .lx-actions { display: flex; gap: 10px; }
+.tq-top .lx-circle { background: rgba(247,243,232,.12); color: var(--gold-soft); }
+.tq-top .lx-action small { font-size: .7rem; }
+.tq-top-search { display: flex; gap: 6px; padding: 4px; border: 1px solid var(--gold); border-radius: 99px; background: #fff; }
+.tq-top-search input { flex: 1; min-width: 0; border: 0; background: none; padding-inline: 14px; font: inherit; }
+.tq-top-search button { display: grid; place-items: center; width: 46px; height: 40px; border: 0; border-radius: 99px; background: linear-gradient(135deg, var(--gold-soft), var(--gold)); color: var(--emerald-deep); cursor: pointer; }
+.tq-top nav { display: flex; justify-content: space-between; gap: 4px; overflow-x: auto; }
+.tq-top nav a { display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 10px; border-radius: 99px; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.tq-top nav .lx-icon { width: 17px; height: 17px; color: var(--gold-soft); }
+
+.tq-shop h1, .tq-shop h2 { color: var(--emerald); }
+.tq-shop .account-hero h1, .tq-shop .account-hero h2 { color: var(--ivory); }
+.tq-shop .btn { border-radius: 99px; }
+.tq-shop .btn-gold, .tq-shop .btn-ink { background: linear-gradient(135deg, var(--gold-soft), var(--gold)); border-color: transparent; color: var(--emerald-deep); }
+.tq-shop input:not([type="checkbox"]):not([type="radio"]), .tq-shop select, .tq-shop textarea { max-width: 100%; min-width: 0; border: 1px solid var(--sand); border-radius: 14px; background: #fff; }
+.tq-shop .tq-top-search input { border: 0; }
+.tq-shop input:focus, .tq-shop select:focus, .tq-shop textarea:focus { outline: 2px solid var(--gold-soft); }
+.tq-shop .auth-form, .tq-shop .order-summary { grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%; padding: 20px; border: 1px solid var(--gold-soft); border-radius: 22px; background: #fff; box-shadow: 0 10px 28px rgba(8,47,37,.08); }
+.tq-shop .auth-form > *, .tq-shop .auth-form label, .tq-shop .checkout-grid > * { min-width: 0; max-width: 100%; }
+.tq-shop .checkout-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 860px) { .tq-shop .checkout-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; } }
+.tq-shop .order-summary { background: var(--emerald-deep); color: var(--ivory); border-color: var(--gold); }
+.tq-shop .order-summary h2, .tq-shop .order-summary strong { color: var(--gold-soft); }
+.tq-shop .order-summary small, .tq-shop .order-summary del { color: var(--sand); }
+.tq-shop .pay-opt { border-radius: 16px; }
+.tq-shop .pay-opt.on { border-color: var(--emerald); background: var(--ivory); }
+.tq-shop .admin-empty { border: 1px dashed var(--gold); border-radius: 18px; background: #fff; text-align: center; }
+
+.tq-shop.auth-wrap { max-width: 520px; }
+.tq-shop.auth-wrap h1 { text-align: center; font-family: var(--font-display); }
+.tq-shop .auth-switch { text-align: center; }
+
+.tq-shop .product-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.tq-shop .product { border: 1px solid var(--sand); border-radius: 18px; background: #fff; box-shadow: 0 8px 24px rgba(8,47,37,.08); overflow: hidden; text-align: center; }
+.tq-shop .product-body .price { justify-content: center; }
+@media (max-width: 600px) { .tq-shop .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .tq-shop .product-body { padding: 10px; } }
+
+.tq-shop .product-detail { padding: 14px; border: 1px solid var(--gold-soft); border-radius: 24px; background: #fff; box-shadow: 0 14px 36px rgba(8,47,37,.1); }
+.tq-shop .product-photo { width: 100%; max-width: 100%; border-radius: 18px; }
+.tq-shop .product-info-panel { min-width: 0; background: none; border: 0; box-shadow: none; }
+.tq-shop .product-price strong { font-size: 1.9rem; color: var(--emerald); }
+.tq-shop .detail-quantity { border-radius: 99px; overflow: hidden; border-color: var(--gold); }
+.tq-shop.account-page .account-hero { border: 1px solid var(--gold); border-radius: 22px; }
+.tq-shop.policies section, .tq-shop.policies article { padding: 16px; border: 1px solid var(--sand); border-radius: 18px; background: #fff; }
+.tq-shop .tq-top .tq-top-search { display: flex; padding: 4px; margin: 0; border: 1px solid var(--gold); border-radius: 99px; background: #fff; box-shadow: none; }
+.tq-shop .tq-top .tq-top-search input[type="search"] { width: 100%; border: 0; outline: 0; background: none; min-height: 40px; }
+.tq-shop input[type="radio"], .tq-shop input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; flex: none; accent-color: var(--emerald); }
+.tq-shop > h1 { margin: 0 0 16px; padding: 18px; border: 1px solid var(--gold); border-radius: 20px; background: radial-gradient(circle at 75% 30%, #1a6b55, var(--emerald) 45%, var(--emerald-deep)); color: var(--gold-soft); font-family: var(--font-display); text-align: center; }
+.tq-shop .loyalty-center h2, .tq-shop .loyalty-center h3:not(.loyalty-history h3), .tq-shop .reward-campaign h2 { color: #fffaf0; }
+@media (max-width: 600px) { .tq-top nav a { padding: 0 4px; font-size: .78rem; gap: 4px; } .tq-top { padding: 12px 10px; } }

@@ -1,3 +1,4 @@
+import SiteHeader from "@/components/SiteHeader";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AddToCartButton from "@/components/AddToCartButton";
@@ -74,14 +75,12 @@ export default async function ProductPage({
   };
 
   return (
-    <main className="product-page">
+    <main className="product-page tq-shop">
+      <SiteHeader lang={lang} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <a className="auth-brand" href={`/${lang}`}>
-        <span aria-hidden="true">←</span> {s.back}
-      </a>
       <div className="product-detail product-detail-premium">
         {p.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element

@@ -1,3 +1,4 @@
+import SiteHeader from "@/components/SiteHeader";
 import { notFound, redirect } from "next/navigation";
 import CheckoutForm from "@/components/CheckoutForm";
 import { dictionary, isLocale } from "@/lib/dictionary";
@@ -26,10 +27,8 @@ export default async function CheckoutPage({
     .maybeSingle();
 
   return (
-    <main className="admin-wrap">
-      <a className="auth-brand" href={`/${lang}`}>
-        {dictionary[lang].brand}
-      </a>
+    <main className="admin-wrap tq-shop">
+      <SiteHeader lang={lang} />
       <h1>{dictionary[lang].checkout.title}</h1>
       <CheckoutForm
         lang={lang}

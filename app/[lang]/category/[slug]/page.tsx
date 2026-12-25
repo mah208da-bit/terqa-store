@@ -1,3 +1,4 @@
+import SiteHeader from "@/components/SiteHeader";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CardRating from "@/components/CardRating";
@@ -42,10 +43,8 @@ export default async function CategoryPage({
   const s = dictionary[lang].shop;
 
   return (
-    <main className="product-page">
-      <a className="auth-brand" href={`/${lang}`}>
-        {s.back}
-      </a>
+    <main className="product-page tq-shop">
+      <SiteHeader lang={lang} />
       <h1>{lang === "ar" ? c.name_ar : c.name_en}</h1>
       {c.products.length === 0 ? (
         <p className="admin-empty">{s.emptyCategory}</p>

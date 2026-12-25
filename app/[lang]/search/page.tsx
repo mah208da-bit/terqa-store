@@ -1,3 +1,4 @@
+import SiteHeader from "@/components/SiteHeader";
 import { notFound } from "next/navigation";
 import CardRating from "@/components/CardRating";
 import { dictionary, isLocale } from "@/lib/dictionary";
@@ -32,10 +33,8 @@ export default async function SearchPage({
   const ar = lang === "ar";
 
   return (
-    <main className="product-page">
-      <a className="auth-brand" href={`/${lang}`}>
-        {s.back}
-      </a>
+    <main className="product-page tq-shop">
+      <SiteHeader lang={lang} />
       <form key={JSON.stringify(sp)} className="auth-form search-filters" role="search" action={`/${lang}/search`}>
         <input type="search" name="q" defaultValue={query} placeholder={t.search} aria-label={t.search} />
         <div className="filter-grid">

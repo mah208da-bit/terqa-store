@@ -1,3 +1,4 @@
+import SiteHeader from "@/components/SiteHeader";
 import { notFound } from "next/navigation";
 import AuthForm from "@/components/AuthForm";
 import { dictionary, isLocale } from "@/lib/dictionary";
@@ -13,10 +14,8 @@ export default async function Page({
   const a = t.auth;
 
   return (
-    <main className="auth-wrap">
-      <a className="auth-brand" href={`/${lang}`}>
-        {t.brand}
-      </a>
+    <main className="auth-wrap tq-shop">
+      <SiteHeader lang={lang} />
       <h1>{a.loginTitle}</h1>
       <AuthForm mode="login" lang={lang} t={a} />
       <p className="auth-switch">

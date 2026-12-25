@@ -1,3 +1,4 @@
+import SiteHeader from "@/components/SiteHeader";
 import { notFound, redirect } from "next/navigation";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { formatPrice } from "@/lib/format";
@@ -49,10 +50,8 @@ export default async function OrderPage({
   const currentStep = trackingSteps.indexOf(order.status);
 
   return (
-    <main className="admin-wrap">
-      <a className="auth-brand" href={`/${lang}`}>
-        {dictionary[lang].brand}
-      </a>
+    <main className="admin-wrap tq-shop">
+      <SiteHeader lang={lang} />
       <h1>
         {t.order} #{order.id.slice(0, 8)}
       </h1>

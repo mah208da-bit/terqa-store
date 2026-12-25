@@ -1,3 +1,4 @@
+import SiteHeader from "@/components/SiteHeader";
 import { notFound } from "next/navigation";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { createClient } from "@/lib/supabase/server";
@@ -28,9 +29,9 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
   });
 
   return (
-    <main className="account-page">
+    <main className="account-page tq-shop">
+      <SiteHeader lang={lang} />
       <header className="account-hero">
-        <a className="auth-brand" href={`/${lang}`}>{dictionary[lang].brand}</a>
         <span className="account-eyebrow">TERQA · CONTACT</span>
         <h1>{ar ? "تواصل معنا" : "Contact us"}</h1>
         <p>{ar ? "يسعدنا تواصلك معنا. اختر وسيلة التواصل المناسبة." : "We would be happy to hear from you. Choose your preferred contact method."}</p>

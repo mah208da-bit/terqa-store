@@ -1,3 +1,4 @@
+import SiteHeader from "@/components/SiteHeader";
 import { notFound, redirect } from "next/navigation";
 import RewardCoupons from "@/components/RewardCoupons";
 import CopyButton from "@/components/CopyButton";
@@ -43,9 +44,9 @@ export default async function PointsPage({
 
 
   return (
-    <main className="account-page">
+    <main className="account-page tq-shop">
+      <SiteHeader lang={lang} />
       <header className="account-hero">
-        <a className="auth-brand" href={`/${lang}`}>{dictionary[lang].brand}</a>
         <span className="account-eyebrow">TERQA · PERSONAL SPACE</span>
         <h1>{lang === "ar" ? "نقاطي" : "My points"}</h1>
         <p><a className="btn btn-line-dark" href={`/${lang}/account`}>{lang === "ar" ? "العودة إلى حسابي" : "Back to my account"}</a></p>

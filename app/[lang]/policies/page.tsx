@@ -1,3 +1,4 @@
+import SiteHeader from "@/components/SiteHeader";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { dictionary, isLocale } from "@/lib/dictionary";
@@ -33,10 +34,8 @@ export default async function PoliciesPage({
     [t.returnTitle, t.returns],
   ];
   return (
-    <main className="admin-wrap policies">
-      <a className="auth-brand" href={`/${lang}`}>
-        {dictionary[lang].brand}
-      </a>
+    <main className="admin-wrap policies tq-shop">
+      <SiteHeader lang={lang} />
       <h1>{t.title}</h1>
       {sections.map(([title, lines]) => (
         <section key={title}>
