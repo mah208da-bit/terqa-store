@@ -44,7 +44,7 @@ export default function ResetForm({ lang }: { lang: string }) {
       }
     } else {
       const { error } = await supabase.auth.resetPasswordForEmail(value, { redirectTo: `${location.origin}/${lang}/reset` });
-      if (error) setError(ar ? "ما انبعت الإيميل. استنى شوي وجرّب، أو راسلنا على واتساب." : "Email not sent. Try again later or contact us.");
+      if (error) setError(ar ? "ما انبعت الإيميل. جرّب بعدين، أو تواصل معنا من صفحة «اتصل بنا»." : "Email not sent. Try again later or contact us.");
       else setInfo(ar ? "إذا الإيميل مسجّل عنا، رح يوصلك رابط. افتحه من نفس المتصفح، وشوف مجلد الرسائل المزعجة كمان." : "If this email is registered you will get a link. Open it in this browser.");
     }
     setBusy(false);
