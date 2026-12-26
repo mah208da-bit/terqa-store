@@ -122,6 +122,7 @@ create policy "authorized staff manage products" on public.products
   with check (public.has_admin_permission('products'));
 
 drop policy if exists "read own orders" on public.orders;
+drop policy if exists "customers and authorized staff read orders" on public.orders;
 create policy "customers and authorized staff read orders" on public.orders
   for select using (user_id = auth.uid() or public.has_admin_permission('orders'));
 drop policy if exists "order managers update orders" on public.orders;
@@ -133,6 +134,7 @@ create policy "authorized staff update orders" on public.orders
 
 drop policy if exists "read order items for customers and order managers" on public.order_items;
 drop policy if exists "read own order items" on public.order_items;
+drop policy if exists "customers and authorized staff read order items" on public.order_items;
 create policy "customers and authorized staff read order items" on public.order_items
   for select using (exists (
     select 1 from public.orders o where o.id = order_id
