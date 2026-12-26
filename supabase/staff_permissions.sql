@@ -254,3 +254,64 @@ revoke all on function public.admin_stats(integer) from public, anon;
 grant execute on function public.admin_stats(integer) to authenticated;
 
 notify pgrst, 'reload schema';
+
+
+-- Customer management must be able to read customer profiles, but not edit them.
+drop policy if exists "read own profile" on public.profiles;
+create policy "customers and owners read profiles" on public.profiles
+  for select using (
+    id = auth.uid()
+    or public.has_admin_permission('customers')
+  );
+
+-- Cart follow-up access is separately assigned.
+drop policy if exists "admins read carts" on public.carts;
+create policy "authorized staff read carts" on public.carts
+  for select to authenticated using (public.has_admin_permission('carts'));
+
+-- The shipping workspace can read carrier choices even without order-management access.
+drop policy if exists "staff read shipping companies" on public.shipping_companies;
+create policy "authorized staff read shipping companies" on public.shipping_companies
+  for select using (
+    public.has_admin_permission('shipping') or public.has_admin_permission('orders')
+  );
+
+-- Inventory-specific RPCs.
+create or replace function public.sales_last_30_days()
+returns table (product_id uuid, sold bigint)
+language sql stable security definer set search_path = public as $$
+  select i.product_id, sum(i.quantity)
+    from public.order_items i
+    join public.orders o on o.id = i.order_id
+   where public.has_admin_permission('inventory')
+     and o.status <> 'cancelled' and o.created_at > now() - interval '30 days'
+     and i.product_id is not null
+   group by i.product_id;
+$$;
+revoke all on function public.sales_last_30_days() from public, anon;
+grant execute on function public.sales_last_30_days() to authenticated;
+
+-- Only the trash permission may move/restore orders; permanent deletion remains owner-only.
+create or replace function public.move_order_to_trash(p_order_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.has_admin_permission('order_trash') then raise exception 'not_authorized'; end if;
+  update public.orders set deleted_at = now()
+   where id = p_order_id and deleted_at is null;
+  if not found then raise exception 'order_not_found'; end if;
+end;
+$$;
+
+create or replace function public.restore_order_from_trash(p_order_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.has_admin_permission('order_trash') then raise exception 'not_authorized'; end if;
+  update public.orders set deleted_at = null
+   where id = p_order_id and deleted_at is not null;
+  if not found then raise exception 'order_not_found'; end if;
+end;
+$$;
+revoke all on function public.move_order_to_trash(uuid) from public, anon;
+revoke all on function public.restore_order_from_trash(uuid) from public, anon;
+grant execute on function public.move_order_to_trash(uuid) to authenticated;
+grant execute on function public.restore_order_from_trash(uuid) to authenticated;
