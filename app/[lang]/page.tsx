@@ -229,7 +229,7 @@ export default async function Home({
           <small>{ar ? "ترقا، تسوّق بهوية سورية" : "TERQA — Shop with a Syrian identity"}</small>
         </div>
         <p className="lx-copy">© 2026 {t.brand}</p>
-      </footer>ooter>
+      </footer>
     </div>
   );
 }
