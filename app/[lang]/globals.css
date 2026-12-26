@@ -3062,3 +3062,14 @@ textarea {
     transform: none;
   }
 }
+
+
+/* Employee permission matrix */
+.staff-access-choice{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.staff-access-choice label{display:flex;align-items:center;gap:9px;padding:11px 14px;border:1px solid var(--tq-border,#d8d8d0);border-radius:12px;background:var(--tq-surface,#fff);cursor:pointer}
+.staff-access-choice input,.staff-permission-option input{width:18px;height:18px;accent-color:#14785d;flex:0 0 auto}
+.staff-permission-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:12px 0 18px}
+.staff-permission-option{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--tq-border,#d8d8d0);border-radius:10px;background:var(--tq-surface,#fff);font-size:.92rem}
+.staff-card-main{min-width:0;flex:1}
+.staff-card-main>.btn{margin:8px 0}
+@media(max-width:640px){.staff-permission-grid{grid-template-columns:1fr 1fr}.staff-access-choice{flex-direction:column}.staff-card{align-items:stretch}}
