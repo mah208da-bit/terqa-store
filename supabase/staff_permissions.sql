@@ -283,7 +283,7 @@ drop policy if exists "customers and owners read profiles" on public.profiles;
 create policy "customers and owners read profiles" on public.profiles
   for select using (
     id = auth.uid()
-    or public.has_admin_permission('customers')
+    or public.is_admin()
   );
 
 -- Cart follow-up access is separately assigned.
@@ -448,6 +448,43 @@ create policy "staff read own access" on public.staff_members
   for select to authenticated using (user_id = auth.uid());
 
 
+
+-- Customer managers receive a minimal directory summary, not raw order rows.
+create or replace function public.customer_directory_summary()
+returns table (
+  id uuid,
+  full_name text,
+  phone text,
+  city text,
+  address text,
+  created_at timestamptz,
+  order_count bigint
+)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $function$
+begin
+  if not public.has_admin_permission('customers') then
+    raise exception 'not_authorized';
+  end if;
+
+  return query
+  select p.id, p.full_name, p.phone, p.city, p.address, p.created_at,
+         count(o.id)::bigint
+    from public.profiles p
+    left join public.orders o
+      on o.user_id = p.id and o.deleted_at is null
+   group by p.id, p.full_name, p.phone, p.city, p.address, p.created_at
+   order by p.created_at desc
+   limit 1000;
+end;
+$function$;
+
+revoke all on function public.customer_directory_summary() from public, anon;
+grant execute on function public.customer_directory_summary() to authenticated;
+
 -- Customer support and cart follow-up screens need read-only product/order context.
 drop policy if exists "customers and authorized staff read orders" on public.orders;
 create policy "customers and authorized staff read orders" on public.orders
@@ -456,7 +493,6 @@ create policy "customers and authorized staff read orders" on public.orders
     or public.has_admin_permission('orders')
     or public.has_admin_permission('order_archive')
     or public.has_admin_permission('order_trash')
-    or public.has_admin_permission('customers')
   );
 
 drop policy if exists "customers and authorized staff read order items" on public.order_items;
@@ -467,7 +503,7 @@ create policy "customers and authorized staff read order items" on public.order_
         or public.has_admin_permission('orders')
         or public.has_admin_permission('order_archive')
         or public.has_admin_permission('order_trash')
-        or public.has_admin_permission('customers'))
+        or public.has_admin_permission('order_trash'))
   ));
 
 drop policy if exists "authorized staff read carts" on public.carts;
