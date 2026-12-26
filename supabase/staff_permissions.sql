@@ -377,7 +377,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $function$
 begin
   if new.payment_status is distinct from old.payment_status
      and not public.is_admin() then
@@ -395,7 +395,7 @@ begin
   end if;
   return new;
 end;
-$;
+$function$;
 
 drop trigger if exists orders_payment_status_guard on public.orders;
 create trigger orders_payment_status_guard
