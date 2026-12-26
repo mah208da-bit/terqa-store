@@ -118,13 +118,6 @@ export default async function Home({
 
   return (
     <div className="lx">
-      <div className="lx-strip">
-        <a href={`/${lang}/offers`} className="lx-strip-offer"><Icon name="gift" />{maxOff > 0 ? (ar ? `خصم حتى ${maxOff}%` : `Up to ${maxOff}% off`) : ar ? "عروض ترقا" : "TERQA offers"}</a>
-        <span><Icon name="truck" />{ar ? "توصيل لكل المحافظات" : "Delivery across Syria"}</span>
-        <span><Icon name="shield" />{ar ? "الدفع عند الاستلام" : "Cash on delivery"}</span>
-        <a href={t.switchHref} lang={ar ? "en" : "ar"}>{t.switchLabel}</a>
-      </div>
-
       <header className="lx-header">
         <a className="lx-logo" href={`/${lang}`} aria-label={t.brand}>
           <StarMark />
