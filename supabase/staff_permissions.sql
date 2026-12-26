@@ -368,6 +368,41 @@ create policy "authorized staff delete product images" on storage.objects
   for delete using (bucket_id = 'products' and public.has_admin_permission('products'));
 
 
+-- Payment confirmation is owner-only. Order staff may update logistics/status,
+-- but cannot mark a Sham Cash payment as paid through direct table updates.
+-- Customers may only submit/update their own Sham Cash reference through the
+-- dedicated RPC's exact unpaid/submitted -> submitted transition.
+create or replace function public.guard_order_payment_status()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  if new.payment_status is distinct from old.payment_status
+     and not public.is_admin() then
+    if not (
+      auth.uid() = old.user_id
+      and old.payment_method = 'sham_cash'
+      and new.payment_method = old.payment_method
+      and new.payment_status = 'submitted'
+      and old.payment_status in ('unpaid', 'submitted')
+      and coalesce(trim(new.payment_reference), '') <> ''
+      and new.payment_reference is distinct from old.payment_reference
+    ) then
+      raise exception 'payment_status_owner_only';
+    end if;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists orders_payment_status_guard on public.orders;
+create trigger orders_payment_status_guard
+  before update on public.orders
+  for each row execute function public.guard_order_payment_status();
+
+
 -- Restrict direct product updates by module: offers staff can change discount fields only.
 create or replace function public.guard_staff_product_columns()
 returns trigger language plpgsql security definer set search_path = public as $$
