@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { createClient as createMailer } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 
 /** Asks for the email first; when opened from the emailed link, asks for the new password. */
@@ -15,18 +16,21 @@ export default function ResetForm({ lang }: { lang: string }) {
   const [info, setInfo] = useState("");
 
   useEffect(() => {
-    const supabase = createClient();
-    const fromLink = new URLSearchParams(location.search).has("code") || location.hash.includes("type=recovery");
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") { setValue(""); setRecovering(true); }
-    });
-    if (fromLink) {
-      supabase.auth.getSession().then(({ data }) => {
-        if (data.session) setRecovering(true);
-        else setError(ar ? "الرابط منتهي أو انفتح بمتصفح تاني. اطلب رابط جديد من هالمتصفح." : "This link expired or opened in another browser. Request a new one.");
+    // Read the link before the client is created, so nothing can rewrite the address first.
+    const link = new URLSearchParams(location.hash.slice(1));
+    const access_token = link.get("access_token");
+    const refresh_token = link.get("refresh_token");
+    const expired = () => setError(ar ? "الرابط منتهي أو مستعمل. اطلب رابط جديد." : "This link expired or was already used. Request a new one.");
+    if (link.get("error")) return expired();
+    if (!access_token || !refresh_token) return;
+    createClient()
+      .auth.setSession({ access_token, refresh_token })
+      .then(({ error }) => {
+        if (error) return expired();
+        history.replaceState(null, "", location.pathname);
+        setValue("");
+        setRecovering(true);
       });
-    }
-    return () => data.subscription.unsubscribe();
   }, [ar]);
 
   async function submit(e: React.FormEvent) {
@@ -43,10 +47,14 @@ export default function ResetForm({ lang }: { lang: string }) {
         router.refresh();
       }
     } else {
-      const { error } = await supabase.auth.resetPasswordForEmail(value, { redirectTo: `${location.origin}/${lang}/reset` });
+      // Implicit flow: the emailed link then works in any browser (mail apps often open their own).
+      const mailer = createMailer(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+        auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      });
+      const { error } = await mailer.auth.resetPasswordForEmail(value, { redirectTo: `${location.origin}/${lang}/reset` });
       if (error?.status === 429) setInfo(ar ? "طلبت الرابط قبل شوي. شوف بريدك (والمزعج)، وإذا ما وصل استنى دقيقة وجرّب." : "You just asked for a link. Check your inbox, or wait a minute.");
       else if (error) setError(ar ? "ما انبعت الإيميل. جرّب بعدين، أو تواصل معنا من صفحة «خدمة العملاء»." : "Email not sent. Try again later or contact us.");
-      else setInfo(ar ? "إذا الإيميل مسجّل عنا، رح يوصلك رابط. افتحه من نفس المتصفح، وشوف مجلد الرسائل المزعجة كمان." : "If this email is registered you will get a link. Open it in this browser.");
+      else setInfo(ar ? "إذا الإيميل مسجّل عنا، رح يوصلك رابط. شوف مجلد الرسائل المزعجة كمان." : "If this email is registered you will get a link. Check your spam folder too.");
     }
     setBusy(false);
   }
