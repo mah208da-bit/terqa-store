@@ -6,7 +6,8 @@ import Icon from "@/components/home/Icon";
 import { getFavorites } from "@/lib/favorites";
 
 export default function HeaderCounts({ lang }: { lang: string }) {
-  const ar = lang === "ar";
+  const locale: "ar" | "en" = lang === "en" ? "en" : "ar";
+  const ar = locale === "ar";
   const { count } = useCart();
   const [favorites, setFavorites] = useState(0);
   useEffect(() => {
@@ -26,9 +27,9 @@ export default function HeaderCounts({ lang }: { lang: string }) {
   );
   return (
     <div className="lx-actions">
-      {item(`/${lang}/cart`, "cart", ar ? "سلة التسوق" : "Cart", count)}
-      {item(`/${lang}/favorites`, "heart", ar ? "المفضلة" : "Favorites", favorites)}
-      {item(`/${lang}/account`, "user", ar ? "حسابي" : "Account")}
+      {item(`/${locale}/cart`, "cart", ar ? "سلة التسوق" : "Cart", count)}
+      {item(`/${locale}/favorites`, "heart", ar ? "المفضلة" : "Favorites", favorites)}
+      {item(`/${locale}/account`, "user", ar ? "حسابي" : "Account")}
     </div>
   );
 }
