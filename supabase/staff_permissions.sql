@@ -42,7 +42,7 @@ declare
   v_staff_id uuid;
   v_allowed constant text[] := array[
     'orders','order_archive','order_trash','products','customers','inventory',
-    'coupons','offers','shipping','stats','carts','subscribers','settings','team'
+    'coupons','offers','shipping','stats','carts','subscribers','settings'
   ];
 begin
   if not public.is_admin() then raise exception 'not_authorized'; end if;
@@ -134,5 +134,123 @@ create policy "customers and authorized staff read order items" on public.order_
     select 1 from public.orders o where o.id = order_id
       and (o.user_id = auth.uid() or public.has_admin_permission('orders'))
   ));
+
+notify pgrst, 'reload schema';
+
+
+-- Other admin modules.
+drop policy if exists "admins manage shipping companies" on public.shipping_companies;
+create policy "authorized staff manage shipping companies" on public.shipping_companies
+  for all using (public.has_admin_permission('shipping'))
+  with check (public.has_admin_permission('shipping'));
+
+drop policy if exists "admins manage coupons" on public.coupons;
+create policy "authorized staff manage coupons" on public.coupons
+  for all using (public.has_admin_permission('coupons'))
+  with check (public.has_admin_permission('coupons'));
+
+drop policy if exists "admins manage settings" on public.store_settings;
+create policy "authorized staff manage settings" on public.store_settings
+  for all using (public.has_admin_permission('settings'))
+  with check (public.has_admin_permission('settings'));
+
+drop policy if exists "admins read subscribers" on public.subscribers;
+create policy "authorized staff read subscribers" on public.subscribers
+  for select to authenticated using (public.has_admin_permission('subscribers'));
+
+drop policy if exists "admins manage hidden customers" on public.hidden_customers;
+create policy "authorized staff manage hidden customers" on public.hidden_customers
+  for all to authenticated
+  using (public.has_admin_permission('customers'))
+  with check (public.has_admin_permission('customers'));
+
+-- Staff can view the orders they are assigned to manage, including archive/trash-only roles.
+drop policy if exists "customers and authorized staff read orders" on public.orders;
+create policy "customers and authorized staff read orders" on public.orders
+  for select using (
+    user_id = auth.uid()
+    or public.has_admin_permission('orders')
+    or public.has_admin_permission('order_archive')
+    or public.has_admin_permission('order_trash')
+  );
+
+drop policy if exists "customers and authorized staff read order items" on public.order_items;
+create policy "customers and authorized staff read order items" on public.order_items
+  for select using (exists (
+    select 1 from public.orders o where o.id = order_id
+      and (o.user_id = auth.uid()
+        or public.has_admin_permission('orders')
+        or public.has_admin_permission('order_archive')
+        or public.has_admin_permission('order_trash'))
+  ));
+
+-- Product promotions are a separate module from core product catalogue access.
+drop policy if exists "authorized staff manage products" on public.products;
+create policy "authorized staff manage products" on public.products
+  for all using (
+    public.has_admin_permission('products') or public.has_admin_permission('offers')
+  )
+  with check (
+    public.has_admin_permission('products') or public.has_admin_permission('offers')
+  );
+
+-- Existing SECURITY DEFINER admin functions must enforce the same module permissions.
+create or replace function public.adjust_stock(p_product uuid, p_delta integer)
+returns integer language plpgsql security definer set search_path = public as $$
+declare v_stock integer;
+begin
+  if not public.has_admin_permission('inventory') then raise exception 'not_allowed'; end if;
+  update public.products set stock = stock + p_delta
+   where id = p_product and stock + p_delta >= 0 returning stock into v_stock;
+  if v_stock is null then raise exception 'bad_stock'; end if;
+  return v_stock;
+end;
+$$;
+revoke all on function public.adjust_stock(uuid, integer) from public, anon;
+grant execute on function public.adjust_stock(uuid, integer) to authenticated;
+
+create or replace function public.admin_stats(p_days integer default 30)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  v_days integer := least(greatest(coalesce(p_days, 30), 1), 365);
+  v_today date := (now() at time zone 'Asia/Damascus')::date;
+  v_from date;
+  result jsonb;
+begin
+  if not public.has_admin_permission('stats') then raise exception 'not_allowed'; end if;
+  v_from := v_today - (v_days - 1);
+  with o as (
+    select *, (created_at at time zone 'Asia/Damascus')::date as day from public.orders
+     where deleted_at is null and (created_at at time zone 'Asia/Damascus')::date >= v_from
+  )
+  select jsonb_build_object(
+    'orders', (select count(*) from o),
+    'delivered', (select count(*) from o where status = 'delivered'),
+    'cancelled', (select count(*) from o where status = 'cancelled'),
+    'open', (select count(*) from o where status not in ('delivered', 'cancelled')),
+    'customers', (select count(*) from public.profiles where (created_at at time zone 'Asia/Damascus')::date >= v_from),
+    'money', coalesce((select jsonb_agg(x order by x.currency) from (
+        select currency,
+               coalesce(sum(total) filter (where status = 'delivered'), 0) as delivered,
+               coalesce(sum(total) filter (where status not in ('delivered', 'cancelled')), 0) as pending,
+               round(avg(total) filter (where status <> 'cancelled'), 2) as average,
+               coalesce(sum(discount_amount) filter (where status <> 'cancelled'), 0) as discounts
+          from o group by currency) x), '[]'::jsonb),
+    'daily', (select jsonb_agg(jsonb_build_object('day', d::date,
+                 'orders', (select count(*) from o where o.day = d::date and o.status <> 'cancelled')) order by d)
+                from generate_series(v_from::timestamp, v_today::timestamp, interval '1 day') d),
+    'top', coalesce((select jsonb_agg(x order by x.sold desc) from (
+        select i.product_name as name, sum(i.quantity) as sold from public.order_items i
+          join o on o.id = i.order_id and o.status <> 'cancelled'
+         group by i.product_name order by sum(i.quantity) desc limit 5) x), '[]'::jsonb),
+    'cities', coalesce((select jsonb_agg(x order by x.orders desc) from (
+        select trim(shipping_city) as name, count(*) as orders from o where status <> 'cancelled'
+         group by trim(shipping_city) order by count(*) desc limit 5) x), '[]'::jsonb)
+  ) into result;
+  return result;
+end;
+$$;
+revoke all on function public.admin_stats(integer) from public, anon;
+grant execute on function public.admin_stats(integer) to authenticated;
 
 notify pgrst, 'reload schema';
