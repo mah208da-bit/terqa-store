@@ -44,6 +44,9 @@ export default async function Account({
 
   const hiddenOrderIds = new Set((hiddenOrders ?? []).map((item) => item.order_id));
   const orderRows = ((orders ?? []).filter((order) => !hiddenOrderIds.has(order.id)).slice(0, 20)) as CustomerOrder[];
+  // Keep completed/cancelled records intact; only separate their presentation.
+  const archivedOrderRows = orderRows.filter((order) => order.status === "delivered" || order.status === "cancelled");
+  const activeOrderRows = orderRows.filter((order) => order.status !== "delivered" && order.status !== "cancelled");
   const statusLabels: Record<string, string> = {
     pending: t.pending, confirmed: t.confirmed, shipped: t.shipped,
     in_transit: t.in_transit, delivered: t.delivered, cancelled: t.cancelled,
@@ -95,9 +98,9 @@ export default async function Account({
           <h2>{ar ? "طلباتي" : "My orders"}</h2>
           <p>{ar ? "تابع طلباتك وحالة كل طلب من مكان واحد." : "Review your orders and their latest status in one place."}</p>
         </div>
-        {orderRows.length ? (
+        {activeOrderRows.length ? (
           <ul>
-            {orderRows.map((order) => {
+            {activeOrderRows.map((order) => {
               const step = steps.indexOf(order.status);
               return (
                 <li key={order.id} className="tq-card">
@@ -132,6 +135,35 @@ export default async function Account({
           </div>
         )}
       </section>
+
+      {archivedOrderRows.length > 0 && (
+        <section className="tq-orders tq-archived-orders">
+          <div className="tq-orders-head">
+            <span>TERQA · COMPLETED ORDERS</span>
+            <h2>{ar ? "الطلبات السابقة" : "Past orders"}</h2>
+            <p>{ar ? "طلباتك التي تم توصيلها أو إلغاؤها محفوظة هنا للرجوع إليها." : "Delivered and cancelled orders are kept here for reference."}</p>
+          </div>
+          <ul>
+            {archivedOrderRows.map((order) => (
+              <li key={order.id} className="tq-card">
+                <div className="tq-order-top">
+                  <strong>{t.order} <bdi>#{order.id.slice(0, 8).toUpperCase()}</bdi></strong>
+                  <span className={`tq-status ${order.status}`}>{statusLabels[order.status] ?? order.status}</span>
+                </div>
+                <p>{(order.order_items ?? []).map((item) => `${item.product_name} × ${item.quantity}`).join("، ")}</p>
+                <div className="tq-order-meta">
+                  <small>{new Date(order.created_at).toLocaleDateString(ar ? "ar-SY-u-nu-latn" : "en-US")}</small>
+                  <b>{formatPrice(order.total, order.currency, lang)}</b>
+                </div>
+                <div className="tq-order-actions">
+                  <a className="tq-gold" href={`/${lang}/orders/${order.id}`}>{t.trackOrder}</a>
+                  <HideOrderButton orderId={order.id} lang={lang} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <nav className="account-actions tq-tiles" aria-label={ar ? "روابط الحساب" : "Account links"}>
         <a href={`/${lang}/favorites`}><Icon name="heart" /><span>{ar ? "المفضلة" : "Favorites"}</span></a>
