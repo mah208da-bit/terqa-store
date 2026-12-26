@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import OrderTrashActions from "@/components/OrderTrashActions";
-import { requireOrderManager } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { formatPrice } from "@/lib/format";
 
