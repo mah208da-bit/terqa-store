@@ -55,6 +55,39 @@ export default async function LangLayout({
         <CartProvider>
           {children}
           <CartSync />
+          <a
+            href={`/${lang}/contact`}
+            aria-label={lang === "ar" ? "خدمة العملاء" : "Customer service"}
+            style={{
+              position: "fixed",
+              right: "20px",
+              bottom: "22px",
+              zIndex: 80,
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "10px",
+              minHeight: "52px",
+              padding: "0 18px",
+              borderRadius: "999px",
+              background: "#0b5b43",
+              color: "#fffaf0",
+              border: "1px solid #c5a45b",
+              boxShadow: "0 8px 26px rgba(0,0,0,.22)",
+              textDecoration: "none",
+              fontSize: "14px",
+              fontWeight: 700,
+              lineHeight: 1,
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 13v-2a9 9 0 0 1 18 0v2" />
+              <path d="M3 13a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2Z" />
+              <path d="M21 13a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2Z" />
+              <path d="M18 16a6 6 0 0 1-6 4h-1" />
+            </svg>
+            <span>{lang === "ar" ? "خدمة العملاء" : "Customer service"}</span>
+          </a>
         </CartProvider>
       </body>
     </html>
