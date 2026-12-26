@@ -11,7 +11,7 @@ export default async function AdminTeam({ params }: { params: Promise<{ lang: st
   const { supabase } = await requireAdmin(lang);
   const { data, error } = await supabase
     .from("staff_members")
-    .select("id, email, display_name, user_id, can_manage_orders, is_active, created_at")
+    .select("id, email, display_name, user_id, can_manage_orders, full_access, permissions, is_active, created_at")
     .order("created_at", { ascending: false });
 
   return (
