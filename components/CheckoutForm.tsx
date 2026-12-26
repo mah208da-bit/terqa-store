@@ -181,7 +181,6 @@ export default function CheckoutForm({
                 ? t.errMixed
                 : t.errGeneric),
         );
-        checkoutRequestId.current = null; sessionStorage.removeItem("terqa_checkout_request_id");
         setBusy(false);
         return;
       }
@@ -201,27 +200,27 @@ export default function CheckoutForm({
         <h2>{t.shipping}</h2>
         <label>
           <span>{t.name}</span>
-          <input required autoComplete="name" value={name} onChange={(e) => { checkoutRequestId.current = null; setName(e.target.value); }} />
+          <input required autoComplete="name" value={name} onChange={(e) => { checkoutRequestId.current = null; sessionStorage.removeItem("terqa_checkout_request_id"); setName(e.target.value); }} />
         </label>
         <label>
           <span>{t.phone}</span>
-          <input required type="tel" dir="ltr" autoComplete="tel" value={phone} onChange={(e) => { checkoutRequestId.current = null; setPhone(e.target.value); }} />
+          <input required type="tel" dir="ltr" autoComplete="tel" value={phone} onChange={(e) => { checkoutRequestId.current = null; sessionStorage.removeItem("terqa_checkout_request_id"); setPhone(e.target.value); }} />
         </label>
         <label>
           <span>{t.city}</span>
-          <input required value={city} onChange={(e) => { checkoutRequestId.current = null; setCity(e.target.value); }} />
+          <input required value={city} onChange={(e) => { checkoutRequestId.current = null; sessionStorage.removeItem("terqa_checkout_request_id"); setCity(e.target.value); }} />
         </label>
         <label>
           <span>{t.address}</span>
-          <textarea required rows={3} value={address} onChange={(e) => { checkoutRequestId.current = null; setAddress(e.target.value); }} />
+          <textarea required rows={3} value={address} onChange={(e) => { checkoutRequestId.current = null; sessionStorage.removeItem("terqa_checkout_request_id"); setAddress(e.target.value); }} />
         </label>
         <label>
           <span>{t.notes}</span>
-          <textarea rows={2} value={notes} onChange={(e) => { checkoutRequestId.current = null; setNotes(e.target.value); }} />
+          <textarea rows={2} value={notes} onChange={(e) => { checkoutRequestId.current = null; sessionStorage.removeItem("terqa_checkout_request_id"); setNotes(e.target.value); }} />
         </label>
         <label>
           <span>{lang === "ar" ? "كود خصم (اختياري)" : "Discount code (optional)"}</span>
-          <input dir="ltr" value={code} onChange={(e) => { checkoutRequestId.current = null; setCode(e.target.value); setCoupon(null); setCouponMsg(""); }} />
+          <input dir="ltr" value={code} onChange={(e) => { checkoutRequestId.current = null; sessionStorage.removeItem("terqa_checkout_request_id"); setCode(e.target.value); setCoupon(null); setCouponMsg(""); }} />
           <small>{lang === "ar" ? "أول طلب إلك؟ جرّب WELCOME10" : "First order? Try WELCOME10"}</small>
         </label>
         <button type="button" className="btn btn-line-dark" disabled={!productsReady || mixed} onClick={applyCoupon}>
@@ -231,11 +230,11 @@ export default function CheckoutForm({
         <fieldset className="pay-methods">
           <legend>{t.payMethod}</legend>
           <label className={method === "sham_cash" ? "pay-opt on" : "pay-opt"}>
-            <input type="radio" name="pay" checked={method === "sham_cash"} onChange={() => { checkoutRequestId.current = null; setMethod("sham_cash"); }} />
+            <input type="radio" name="pay" checked={method === "sham_cash"} onChange={() => { checkoutRequestId.current = null; sessionStorage.removeItem("terqa_checkout_request_id"); setMethod("sham_cash"); }} />
             <span><strong>{t.payShamName}</strong><small>{t.payShamHelp}</small></span>
           </label>
           <label className={method === "cod" ? "pay-opt on" : "pay-opt"}>
-            <input type="radio" name="pay" checked={method === "cod"} onChange={() => { checkoutRequestId.current = null; setMethod("cod"); }} />
+            <input type="radio" name="pay" checked={method === "cod"} onChange={() => { checkoutRequestId.current = null; sessionStorage.removeItem("terqa_checkout_request_id"); setMethod("cod"); }} />
             <span><strong>{t.payCod}</strong><small>{t.payCodHelp}</small></span>
           </label>
         </fieldset>
