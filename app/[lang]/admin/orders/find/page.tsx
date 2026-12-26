@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { requireOrderManager } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { isLocale } from "@/lib/dictionary";
 import { codeRange } from "@/lib/orderCode";
 
@@ -16,7 +16,7 @@ export default async function FindOrder({
   if (!isLocale(lang)) notFound();
   const ar = lang === "ar";
   const code = String((await searchParams).code ?? "");
-  const { supabase } = await requireOrderManager(lang);
+  const { supabase } = await requirePermission(lang, "orders");
   const range = codeRange(code);
   if (range) {
     const { data } = await supabase.from("orders").select("id").gte("id", range.from).lte("id", range.to).limit(1);
