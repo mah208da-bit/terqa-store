@@ -2858,3 +2858,207 @@ input:focus-visible {
 .tq-lost { display: grid; justify-items: center; align-content: center; gap: 14px; min-height: 80vh; padding: 24px; text-align: center; }
 .tq-lost > span { font-size: 4rem; color: var(--gold); line-height: 1; }
 .tq-lost h1, .tq-lost p { margin: 0; }
+
+
+/* ---------- TERQA unified responsive design layer ---------- */
+:root {
+  --terqa-radius-sm: 10px;
+  --terqa-radius-md: 16px;
+  --terqa-radius-lg: 22px;
+  --terqa-border: 1px solid #ded4bd;
+  --terqa-surface: #fffdf7;
+  --terqa-surface-soft: #f3efe5;
+  --terqa-focus: 0 0 0 4px rgb(185 154 96 / 18%);
+}
+
+html {
+  scroll-padding-top: 24px;
+}
+
+body {
+  overflow-x: clip;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  box-shadow: var(--terqa-focus);
+}
+
+.tq-top {
+  box-shadow: 0 12px 30px rgb(8 47 37 / 12%);
+}
+
+.tq-top-logo {
+  flex: none;
+  min-width: 76px;
+}
+
+.tq-top-search {
+  min-height: 48px;
+  box-shadow: inset 0 1px 2px rgb(20 20 20 / 5%);
+}
+
+.tq-top-search input {
+  min-width: 0;
+  outline: 0;
+}
+
+.tq-top-search input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+
+.tq-top nav a {
+  transition: color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.tq-top nav a:hover {
+  color: var(--gold-soft);
+  background: rgb(255 255 255 / 9%);
+  transform: translateY(-1px);
+}
+
+.tq-page,
+.tq-shop,
+.product-page,
+.account-page,
+.admin-wrap {
+  min-width: 0;
+}
+
+.tq-page > *,
+.tq-shop > *,
+.product-page > *,
+.account-page > *,
+.admin-wrap > * {
+  min-width: 0;
+}
+
+.tq-page .admin-empty,
+.tq-shop .admin-empty,
+.product-page .admin-empty {
+  border-radius: var(--terqa-radius-md);
+  background: var(--terqa-surface);
+}
+
+.tq-shop .product,
+.product-page .product {
+  overflow: hidden;
+  border-radius: var(--terqa-radius-md);
+  box-shadow: 0 6px 20px rgb(20 30 25 / 5%);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.tq-shop .product:hover,
+.product-page .product:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+  box-shadow: var(--shadow-hover);
+}
+
+.tq-shop .product-body,
+.product-page .product-body {
+  gap: 8px;
+  padding: clamp(12px, 2vw, 18px);
+}
+
+.tq-page .btn,
+.tq-shop .btn,
+.product-page .btn,
+.admin-wrap .btn {
+  min-height: 44px;
+}
+
+.tq-page input:not([type="checkbox"]):not([type="radio"]),
+.tq-page select,
+.tq-page textarea,
+.tq-shop input:not([type="checkbox"]):not([type="radio"]),
+.tq-shop select,
+.tq-shop textarea,
+.admin-wrap input:not([type="checkbox"]):not([type="radio"]),
+.admin-wrap select,
+.admin-wrap textarea {
+  max-width: 100%;
+}
+
+.tq-page input:focus,
+.tq-page select:focus,
+.tq-page textarea:focus,
+.tq-shop input:focus,
+.tq-shop select:focus,
+.tq-shop textarea:focus,
+.admin-wrap input:focus,
+.admin-wrap select:focus,
+.admin-wrap textarea:focus {
+  border-color: var(--gold);
+  box-shadow: var(--terqua-focus);
+}
+
+.tq-page img,
+.tq-shop img,
+.product-page img,
+.account-page img,
+.admin-wrap img {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .tq-page,
+  .tq-shop,
+  .product-page {
+    padding-inline: 12px;
+  }
+
+  .tq-top {
+    gap: 10px;
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .tq-top-row {
+    flex-wrap: wrap;
+  }
+
+  .tq-top nav {
+    scrollbar-width: thin;
+    padding-block: 2px 5px;
+  }
+
+  .tq-top nav a {
+    min-height: 40px;
+  }
+
+  .tq-page .tq-hero h1 {
+    font-size: clamp(1.55rem, 7vw, 2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tq-top nav a,
+  .tq-shop .product,
+  .product-page .product {
+    transition: none;
+  }
+
+  .tq-top nav a:hover,
+  .tq-shop .product:hover,
+  .product-page .product:hover {
+    transform: none;
+  }
+}
