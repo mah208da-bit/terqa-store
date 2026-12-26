@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import CustomerTrashButton from "@/components/CustomerTrashButton";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { isLocale } from "@/lib/dictionary";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export default async function Customers({
   const query = await searchParams;
   const q = String(query.q ?? "").trim().toLowerCase();
   const trash = query.view === "trash";
-  const { supabase } = await requireAdmin(lang);
+  const { supabase } = await requirePermission(lang, "customers");
   const [{ data, error }, { data: orders }, { data: hiddenData }, { data: cartData }] = await Promise.all([
     supabase.from("profiles").select("id, full_name, phone, city, address, created_at").order("created_at", { ascending: false }).limit(1000),
     supabase.from("orders").select("user_id").is("deleted_at", null).limit(5000),
