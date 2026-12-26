@@ -117,7 +117,7 @@ export default async function Home({
       const off = hasActiveDiscount(p) && p.price > 0 ? Math.round(((p.price - price) / p.price) * 100) : 0;
       const fresh = Date.parse(p.created_at ?? "") > newSince;
       return (
-        <li key={p.id}>
+        <li key={p.id} className="lx-product-card">
           <div className="lx-media">
             <a href={`/${lang}/product/${p.slug}`} aria-label={productName(p, lang)}>
               {p.image_url ? (
@@ -208,6 +208,21 @@ export default async function Home({
         )}
 
         {!products.length && <p className="lx-empty">{ar ? "المنتجات قريباً.. تابعونا" : "Products coming soon"}</p>}
+
+
+        <section className="lx-contact-panel" aria-labelledby="lx-contact-title">
+          <div className="lx-contact-copy">
+            <span>TERQA · CUSTOMER CARE</span>
+            <h2 id="lx-contact-title">{ar ? "نحن هنا لمساعدتك" : "Here whenever you need us"}</h2>
+            <p>{ar ? "عندك سؤال عن منتج أو طلب؟ فريق ترقا جاهز لمساعدتك." : "Have a question about a product or an order? TERQA is here to help."}</p>
+          </div>
+          <div className="lx-contact-actions">
+            <a className="lx-gold" href={`/${lang}/contact`}>{ar ? "تواصل مع خدمة العملاء" : "Contact customer service"}</a>
+            {contactItems.slice(0, 3).map((item) => (
+              <a key={item.key} className="lx-contact-link" href={item.href} target={item.href.startsWith("http") ? "_blank" : undefined} rel={item.href.startsWith("http") ? "noreferrer" : undefined}>{item.label}</a>
+            ))}
+          </div>
+        </section>
 
         <ul className="lx-trust">
           {trust.map(([icon, title, text]) => (
