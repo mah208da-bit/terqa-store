@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import { notFound } from "next/navigation";
 import CardRating from "@/components/CardRating";
 import FavoriteButton from "@/components/FavoriteButton";
@@ -134,6 +135,19 @@ export default async function Home({
 
   return (
     <div className="lx">
+      {/* اسم المتجر لمحركات البحث */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "متجر ترقا",
+            alternateName: ["ترقا", "TERQA"],
+            url: `${SITE_URL}/ar`,
+          }),
+        }}
+      />
       <div className="lx-strip">
         <a href={`/${lang}/offers`} className="lx-strip-offer"><Icon name="gift" />{maxOff > 0 ? (ar ? `خصم حتى ${maxOff}%` : `Up to ${maxOff}% off`) : ar ? "عروض ترقا" : "TERQA offers"}</a>
         <span><Icon name="truck" />{ar ? "توصيل لكل المحافظات" : "Delivery across Syria"}</span>

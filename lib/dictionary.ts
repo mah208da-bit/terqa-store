@@ -8,9 +8,9 @@ export function isLocale(value: string): value is Locale {
 export const dictionary = {
   ar: {
     brand: "ترقا",
-    metaTitle: "ترقا | تسوّق كل ما تحتاجه",
+    metaTitle: "متجر ترقا | TERQA - تسوّق أونلاين بسوريا",
     metaDescription:
-      "ترقا متجر إلكتروني بهوية سورية ومستوى عالمي. أقسام متنوعة، دفع عند الاستلام، ونقاط ولاء على كل طلب.",
+      "متجر ترقا (TERQA) متجر إلكتروني بهوية سورية ومستوى عالمي. أقسام متنوعة، دفع عند الاستلام، ونقاط ولاء على كل طلب.",
     switchLabel: "English",
     switchHref: "/en",
     nav: ["الأقسام", "وصل حديثاً", "نقاط ترقا", "خدمة العملاء"],
