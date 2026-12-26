@@ -54,6 +54,14 @@ export default async function LangLayout({
       <body>
         <CartProvider>
           {children}
+          <a className="tq-customer-float" href={`/${lang}/contact`} aria-label={lang === "ar" ? "خدمة العملاء" : "Customer service"}>
+            <span className="tq-customer-float-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 13v-1a8 8 0 0 1 16 0v1M4 13h3v6H5a1 1 0 0 1-1-1v-5Zm16 0h-3v6h2a1 1 0 0 0 1-1v-5ZM17 19a5 5 0 0 1-5 2" />
+              </svg>
+            </span>
+            <span className="tq-customer-float-label">{lang === "ar" ? "خدمة العملاء" : "Customer service"}</span>
+          </a>
           <CartSync />
         </CartProvider>
       </body>
