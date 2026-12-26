@@ -29,6 +29,8 @@ $$;
 revoke all on function public.can_manage_orders() from public, anon;
 grant execute on function public.can_manage_orders() to authenticated;
 
+drop function if exists public.admin_add_staff(text, text);
+
 create or replace function public.admin_add_staff(
   p_email text,
   p_display_name text default null,
@@ -82,7 +84,7 @@ returns void language plpgsql security definer set search_path = public as $$
 declare
   v_allowed constant text[] := array[
     'orders','order_archive','order_trash','products','customers','inventory',
-    'coupons','offers','shipping','stats','carts','subscribers','settings','team'
+    'coupons','offers','shipping','stats','carts','subscribers','settings'
   ];
 begin
   if not public.is_admin() then raise exception 'not_authorized'; end if;
@@ -106,6 +108,7 @@ grant execute on function public.admin_update_staff_permissions(uuid, boolean, j
 
 -- Catalogue and orders are protected by the same permission source used by page guards.
 drop policy if exists "admins manage categories" on public.categories;
+drop policy if exists "authorized staff manage categories" on public.categories;
 create policy "authorized staff manage categories" on public.categories
   for all using (public.has_admin_permission('products'))
   with check (public.has_admin_permission('products'));
@@ -123,6 +126,7 @@ create policy "customers and authorized staff read orders" on public.orders
   for select using (user_id = auth.uid() or public.has_admin_permission('orders'));
 drop policy if exists "order managers update orders" on public.orders;
 drop policy if exists "admins update orders" on public.orders;
+drop policy if exists "authorized staff update orders" on public.orders;
 create policy "authorized staff update orders" on public.orders
   for update using (public.has_admin_permission('orders'))
   with check (public.has_admin_permission('orders'));
@@ -140,25 +144,30 @@ notify pgrst, 'reload schema';
 
 -- Other admin modules.
 drop policy if exists "admins manage shipping companies" on public.shipping_companies;
+drop policy if exists "authorized staff manage shipping companies" on public.shipping_companies;
 create policy "authorized staff manage shipping companies" on public.shipping_companies
   for all using (public.has_admin_permission('shipping'))
   with check (public.has_admin_permission('shipping'));
 
 drop policy if exists "admins manage coupons" on public.coupons;
+drop policy if exists "authorized staff manage coupons" on public.coupons;
 create policy "authorized staff manage coupons" on public.coupons
   for all using (public.has_admin_permission('coupons'))
   with check (public.has_admin_permission('coupons'));
 
 drop policy if exists "admins manage settings" on public.store_settings;
+drop policy if exists "authorized staff manage settings" on public.store_settings;
 create policy "authorized staff manage settings" on public.store_settings
   for all using (public.has_admin_permission('settings'))
   with check (public.has_admin_permission('settings'));
 
 drop policy if exists "admins read subscribers" on public.subscribers;
+drop policy if exists "authorized staff read subscribers" on public.subscribers;
 create policy "authorized staff read subscribers" on public.subscribers
   for select to authenticated using (public.has_admin_permission('subscribers'));
 
 drop policy if exists "admins manage hidden customers" on public.hidden_customers;
+drop policy if exists "authorized staff manage hidden customers" on public.hidden_customers;
 create policy "authorized staff manage hidden customers" on public.hidden_customers
   for all to authenticated
   using (public.has_admin_permission('customers'))
@@ -186,9 +195,11 @@ create policy "customers and authorized staff read order items" on public.order_
 
 -- Product promotions are a separate module from core product catalogue access.
 drop policy if exists "authorized staff manage products" on public.products;
+drop policy if exists "product managers manage products" on public.products;
 create policy "product managers manage products" on public.products
   for all using (public.has_admin_permission('products'))
   with check (public.has_admin_permission('products'));
+drop policy if exists "offers managers update products" on public.products;
 create policy "offers managers update products" on public.products
   for update using (public.has_admin_permission('offers'))
   with check (public.has_admin_permission('offers'));
@@ -257,6 +268,7 @@ notify pgrst, 'reload schema';
 
 -- Customer management must be able to read customer profiles, but not edit them.
 drop policy if exists "read own profile" on public.profiles;
+drop policy if exists "customers and owners read profiles" on public.profiles;
 create policy "customers and owners read profiles" on public.profiles
   for select using (
     id = auth.uid()
@@ -265,11 +277,13 @@ create policy "customers and owners read profiles" on public.profiles
 
 -- Cart follow-up access is separately assigned.
 drop policy if exists "admins read carts" on public.carts;
+drop policy if exists "authorized staff read carts" on public.carts;
 create policy "authorized staff read carts" on public.carts
   for select to authenticated using (public.has_admin_permission('carts'));
 
 -- The shipping workspace can read carrier choices even without order-management access.
 drop policy if exists "staff read shipping companies" on public.shipping_companies;
+drop policy if exists "authorized staff read shipping companies" on public.shipping_companies;
 create policy "authorized staff read shipping companies" on public.shipping_companies
   for select using (
     public.has_admin_permission('shipping') or public.has_admin_permission('orders')
@@ -318,6 +332,7 @@ grant execute on function public.restore_order_from_trash(uuid) to authenticated
 
 -- Product and inventory workspaces need to see inactive catalogue items too.
 drop policy if exists "active products and authorized staff read" on public.products;
+drop policy if exists "public and authorized staff read products" on public.products;
 create policy "public and authorized staff read products" on public.products
   for select using (
     is_active
@@ -330,11 +345,14 @@ create policy "public and authorized staff read products" on public.products
 drop policy if exists "admins upload product images" on storage.objects;
 drop policy if exists "admins update product images" on storage.objects;
 drop policy if exists "admins delete product images" on storage.objects;
+drop policy if exists "authorized staff upload product images" on storage.objects;
 create policy "authorized staff upload product images" on storage.objects
   for insert with check (bucket_id = 'products' and public.has_admin_permission('products'));
+drop policy if exists "authorized staff update product images" on storage.objects;
 create policy "authorized staff update product images" on storage.objects
   for update using (bucket_id = 'products' and public.has_admin_permission('products'))
   with check (bucket_id = 'products' and public.has_admin_permission('products'));
+drop policy if exists "authorized staff delete product images" on storage.objects;
 create policy "authorized staff delete product images" on storage.objects
   for delete using (bucket_id = 'products' and public.has_admin_permission('products'));
 
