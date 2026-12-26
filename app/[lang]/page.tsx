@@ -135,7 +135,7 @@ export default async function Home({
             <li key={title}>
               <span className="tq-medal"><Icon name={icon} /></span>
               <span><strong>{title}</strong><small>{text}</small></span>
-              {index === 3 && <a className="lx-trust-contact" href={`/${lang}/contact`} aria-label={ar ? "تواصل معنا بأي سؤال" : "Contact us with any question"}>{ar ? "تواصل معنا" : "Contact us"}</a>}
+              {index === 0 && <a className="lx-trust-contact" href={`/${lang}/contact`} aria-label={ar ? "تواصل معنا بأي سؤال" : "Contact us with any question"}>{ar ? "تواصل معنا" : "Contact us"}</a>}
             </li>
           ))}
         </ul>
