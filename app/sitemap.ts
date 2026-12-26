@@ -4,22 +4,9 @@ import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
 
+// بس الأساسي لجوجل: الصفحة الرئيسية وصفحات المنتجات
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const entries: MetadataRoute.Sitemap = [];
-  const add = (path: string, lastModified?: string) => {
-    entries.push({
-      url: `${SITE_URL}/ar${path}`,
-      lastModified,
-      alternates: { languages: { ar: `${SITE_URL}/ar${path}`, en: `${SITE_URL}/en${path}` } },
-    });
-    entries.push({
-      url: `${SITE_URL}/en${path}`,
-      lastModified,
-      alternates: { languages: { ar: `${SITE_URL}/ar${path}`, en: `${SITE_URL}/en${path}` } },
-    });
-  };
-  add("");
-  add("/policies");
+  const entries: MetadataRoute.Sitemap = [{ url: `${SITE_URL}/ar` }];
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -30,14 +17,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(5000) }),
         },
       });
-      const [{ data: cats }, { data: prods }] = await Promise.all([
-        supabase.from("categories").select("slug"),
-        supabase.from("products").select("slug, created_at").eq("is_active", true),
-      ]);
-      for (const c of cats ?? []) add(`/category/${c.slug}`);
-      for (const p of prods ?? []) add(`/product/${p.slug}`, p.created_at ?? undefined);
+      const { data: prods } = await supabase.from("products").select("slug, created_at").eq("is_active", true);
+      for (const p of prods ?? []) {
+        entries.push({ url: `${SITE_URL}/ar/product/${p.slug}`, lastModified: p.created_at ?? undefined });
+      }
     } catch {
-      /* database unreachable: static pages only */
+      /* database unreachable: home page only */
     }
   }
   return entries;
