@@ -1,5 +1,5 @@
 -- TERQA checkout idempotency and deterministic inventory locking.
--- Run after schema.sql, orders.sql, product_promotions_inventory.sql and coupons.sql.
+-- Run after all existing migrations, including coupons.sql and staff_permissions.sql.
 
 alter table public.orders
   add column if not exists checkout_request_id uuid,
