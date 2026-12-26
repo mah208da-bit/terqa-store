@@ -1,5 +1,5 @@
 -- TERQA per-employee permissions.
--- Run AFTER staff.sql and the base schema/grants migrations.
+-- Run LAST, after schema.sql and all enabled feature SQL files (orders, staff, shipping, coupons, carts, home, hidden_customers, inventory, stats, order_trash, and product promotions).
 -- The owner remains the only account allowed to manage team permissions.
 
 alter table public.staff_members
@@ -315,3 +315,26 @@ revoke all on function public.move_order_to_trash(uuid) from public, anon;
 revoke all on function public.restore_order_from_trash(uuid) from public, anon;
 grant execute on function public.move_order_to_trash(uuid) to authenticated;
 grant execute on function public.restore_order_from_trash(uuid) to authenticated;
+
+
+-- Product and inventory workspaces need to see inactive catalogue items too.
+drop policy if exists "active products and authorized staff read" on public.products;
+create policy "public and authorized staff read products" on public.products
+  for select using (
+    is_active
+    or public.has_admin_permission('products')
+    or public.has_admin_permission('inventory')
+    or public.has_admin_permission('offers')
+  );
+
+-- Product-image storage permissions follow product management access.
+drop policy if exists "admins upload product images" on storage.objects;
+drop policy if exists "admins update product images" on storage.objects;
+drop policy if exists "admins delete product images" on storage.objects;
+create policy "authorized staff upload product images" on storage.objects
+  for insert with check (bucket_id = 'products' and public.has_admin_permission('products'));
+create policy "authorized staff update product images" on storage.objects
+  for update using (bucket_id = 'products' and public.has_admin_permission('products'))
+  with check (bucket_id = 'products' and public.has_admin_permission('products'));
+create policy "authorized staff delete product images" on storage.objects
+  for delete using (bucket_id = 'products' and public.has_admin_permission('products'));
