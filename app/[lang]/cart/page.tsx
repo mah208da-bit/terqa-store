@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import SiteHeader from "@/components/SiteHeader";
 import HideOrderButton from "@/components/HideOrderButton";
 import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/format";
@@ -53,6 +54,7 @@ export default async function CartPage({
 
   return (
     <main className="tq-page">
+      <SiteHeader lang={lang} />
       <header className="tq-hero">
         <a href={`/${lang}`}>{lang === "ar" ? "→ المتجر" : "← Store"}</a>
         <span>TERQA · ترقا</span>
