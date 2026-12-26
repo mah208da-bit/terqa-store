@@ -2901,3 +2901,61 @@ input:focus-visible {
   .lx-contact-actions { width: 100%; }
   .lx-contact-actions > a:first-child { flex: 1 1 100%; }
 }
+
+
+/* Compact full-width TERQA trust strip — replaces the oversized customer-care panel */
+.lx-contact-panel { display: none; }
+.lx-trust {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 0;
+  width: auto;
+  margin: 4px 12px 24px;
+  padding: 10px 8px;
+  border: 1px solid rgba(176,141,74,.48);
+  border-radius: 14px;
+  background: #fffdf8;
+  color: var(--emerald-deep);
+  box-shadow: 0 5px 18px rgba(8,47,37,.055);
+}
+.lx-trust li {
+  min-width: 0;
+  min-height: 58px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 10px;
+  text-align: start;
+  border: 0;
+  border-inline-end: 1px solid rgba(176,141,74,.25);
+  border-radius: 0;
+  background: transparent;
+}
+.lx-trust li:last-child { border-inline-end: 0; }
+.lx-trust .tq-medal {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #f1eadb;
+  box-shadow: none;
+}
+.lx-trust .lx-icon { width: 19px; height: 19px; color: var(--emerald); }
+.lx-trust li > span:not(.tq-medal) { min-width: 0; display: grid; gap: 1px; line-height: 1.3; }
+.lx-trust strong { color: var(--emerald-deep); font-size: .88rem; font-weight: 750; }
+.lx-trust small { color: #68645b; font-size: .72rem; line-height: 1.35; }
+.lx-trust-contact { display: inline-flex; width: fit-content; color: var(--emerald); font-size: .72rem; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 700px) {
+  .lx-trust { grid-template-columns: repeat(2, minmax(0,1fr)); margin: 4px 8px 18px; padding: 6px; }
+  .lx-trust li { min-height: 54px; justify-content: flex-start; padding: 7px; gap: 7px; }
+  .lx-trust li:nth-child(2) { border-inline-end: 0; }
+  .lx-trust li:nth-child(-n+2) { border-bottom: 1px solid rgba(176,141,74,.25); }
+  .lx-trust .tq-medal { flex-basis: 30px; width: 30px; height: 30px; }
+  .lx-trust strong { font-size: .8rem; }
+  .lx-trust small, .lx-trust-contact { font-size: .67rem; }
+}
