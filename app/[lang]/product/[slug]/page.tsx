@@ -89,7 +89,7 @@ export default async function ProductPage({
           <div className="product-photo img-1" aria-hidden="true" />
         )}
         <div className="product-info-panel">
-          <span className="product-detail-kicker">TERQA · SELECTED FOR YOU</span>
+          <span className="product-detail-kicker">{lang === "ar" ? "ترقا · اختير بعناية" : "TERQA · SELECTED FOR YOU"}</span>
           <h1>{productName(p, lang)}</h1>
           <p className="product-price">{discounted && <del className="product-old-price">{formatPrice(p.price, p.currency, lang)}</del>} <strong>{formatPrice(salePrice, p.currency, lang)}</strong>{discounted && p.price > 0 && <span className="product-sale-label">{lang === "ar" ? "وفر " + Math.round(((p.price - salePrice) / p.price) * 100) + "%" : "SAVE " + Math.round(((p.price - salePrice) / p.price) * 100) + "%"}</span>}</p>
           {discounted && <Countdown endsOn={p.discount_ends_on} lang={lang} />}
