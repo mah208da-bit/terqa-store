@@ -233,20 +233,6 @@ export default async function Home({
           <span className="tq-divider" aria-hidden="true">✦</span>
           <small>{t.footerNote}</small>
         </div>
-        <div>
-          <strong>{ar ? "روابط سريعة" : "Quick links"}</strong>
-          <a href={`/${lang}`}>{ar ? "الرئيسية" : "Home"}</a>
-          <a href={filled.length ? "#categories" : `/${lang}/search`}>{ar ? "التصنيفات" : "Categories"}</a>
-          <a href={`/${lang}/offers`}>{ar ? "العروض" : "Offers"}</a>
-          <a href={`/${lang}/about`}>{ar ? "من نحن" : "About"}</a>
-        </div>
-        <div>
-          <strong>{ar ? "المساعدة" : "Help"}</strong>
-          <a href={`/${lang}/contact`}>{ar ? "خدمة العملاء" : "Customer service"}</a>
-          <a href={`/${lang}/policies`}>{t.policies.link}</a>
-          <a href={`/${lang}/account`}>{ar ? "تتبع طلبي" : "Track my order"}</a>
-          <a href={`/${lang}/points`}>{ar ? "نقاطي ودعوة الأصدقاء" : "Points and invites"}</a>
-        </div>
         {contactItems.length > 0 && (
           <div>
             <strong>{ar ? "تابعنا" : "Follow us"}</strong>
