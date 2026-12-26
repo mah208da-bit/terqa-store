@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import CouponsManager, { type CouponRow } from "@/components/CouponsManager";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { isLocale } from "@/lib/dictionary";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminCoupons({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const { supabase } = await requireAdmin(lang);
+  const { supabase } = await requirePermission(lang, "coupons");
   // Personal (points) codes are not listed here.
   const { data } = await supabase.from("coupons").select("*").is("user_id", null).order("created_at", { ascending: false });
   return (
