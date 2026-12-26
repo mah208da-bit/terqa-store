@@ -155,13 +155,28 @@ export default function CheckoutForm({
     if (!productsReady) return;
     setBusy(true);
     setError("");
-    if (!checkoutRequestId.current) checkoutRequestId.current = crypto.randomUUID();
+    const requestPayload = {
+      items: items.map((i) => ({ product_id: i.id, quantity: i.quantity })),
+      name,
+      phone,
+      city,
+      address,
+      notes: notes || null,
+      payment_method: method,
+      coupon: applied?.code ?? null,
+    };
+    const requestFingerprint = JSON.stringify(requestPayload);
+    const savedFingerprint = sessionStorage.getItem("terqa_checkout_request_fingerprint");
+    if (!checkoutRequestId.current || savedFingerprint !== requestFingerprint) {
+      checkoutRequestId.current = crypto.randomUUID();
+    }
     sessionStorage.setItem("terqa_checkout_request_id", checkoutRequestId.current);
+    sessionStorage.setItem("terqa_checkout_request_fingerprint", requestFingerprint);
     try {
       const { data, error: rpcErr } = await createClient().rpc(applied ? "place_order_with_coupon" : "place_order", {
         ...(applied ? { p_coupon: applied.code } : {}),
         p_request_id: checkoutRequestId.current,
-        p_items: items.map((i) => ({ product_id: i.id, quantity: i.quantity })),
+        p_items: requestPayload.items,
         p_name: name,
         p_phone: phone,
         p_city: city,
@@ -186,6 +201,7 @@ export default function CheckoutForm({
       }
       checkoutRequestId.current = null;
       sessionStorage.removeItem("terqa_checkout_request_id");
+      sessionStorage.removeItem("terqa_checkout_request_fingerprint");
       clear();
       router.push(`/${lang}/orders/${data}?placed=1`);
     } catch {
