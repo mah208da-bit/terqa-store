@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { isLocale } from "@/lib/dictionary";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +8,7 @@ export default async function Subscribers({ params }: { params: Promise<{ lang: 
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const ar = lang === "ar";
-  const { supabase } = await requireAdmin(lang);
+  const { supabase } = await requirePermission(lang, "subscribers");
   const { data } = await supabase.from("subscribers").select("email").order("created_at", { ascending: false }).limit(1000);
   return (
     <main className="admin-wrap">
