@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { toSVG } from "bwip-js/node";
 import PrintButton from "@/components/PrintButton";
-import { requireOrderManager } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { isLocale } from "@/lib/dictionary";
 import { formatPrice } from "@/lib/format";
 import { orderCode } from "@/lib/orderCode";
@@ -24,7 +24,7 @@ export default async function OrderLabel({
   const ar = lang === "ar";
   // الافتراضي: باركود بس، بدون أي معلومة عن الزبون
   const full = (await searchParams).full === "1";
-  const { supabase } = await requireOrderManager(lang);
+  const { supabase } = await requirePermission(lang, "orders");
   const { data: o } = await supabase.from("orders").select("*, order_items(product_name, quantity, free_shipping)").eq("id", id).is("deleted_at", null).maybeSingle();
   if (!o) notFound();
 
