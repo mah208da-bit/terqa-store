@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { isLocale } from "@/lib/dictionary";
 import { formatPrice } from "@/lib/format";
 
@@ -25,7 +25,7 @@ export default async function StatsPage({
   const ar = lang === "ar";
   const asked = Number((await searchParams).days);
   const days = [7, 30, 90, 365].includes(asked) ? asked : 30;
-  const { supabase } = await requireAdmin(lang);
+  const { supabase } = await requirePermission(lang, "stats");
   const { data, error } = await supabase.rpc("admin_stats", { p_days: days });
   const s = data as Stats | null;
   const peak = Math.max(1, ...(s?.daily ?? []).map((d) => d.orders));
