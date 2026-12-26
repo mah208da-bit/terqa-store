@@ -49,6 +49,9 @@ export default function CheckoutForm({
 }) {
   const router = useRouter();
   const checkoutRequestId = useRef<string | null>(null);
+  useEffect(() => {
+    checkoutRequestId.current = sessionStorage.getItem("terqa_checkout_request_id");
+  }, []);
   const { items, ready, clear } = useCart();
   const [name, setName] = useState(defaultName);
   const [phone, setPhone] = useState("");
@@ -153,6 +156,7 @@ export default function CheckoutForm({
     setBusy(true);
     setError("");
     if (!checkoutRequestId.current) checkoutRequestId.current = crypto.randomUUID();
+    sessionStorage.setItem("terqa_checkout_request_id", checkoutRequestId.current);
     try {
       const { data, error: rpcErr } = await createClient().rpc(applied ? "place_order_with_coupon" : "place_order", {
         ...(applied ? { p_coupon: applied.code } : {}),
@@ -177,11 +181,12 @@ export default function CheckoutForm({
                 ? t.errMixed
                 : t.errGeneric),
         );
-        checkoutRequestId.current = null;
+        checkoutRequestId.current = null; sessionStorage.removeItem("terqa_checkout_request_id");
         setBusy(false);
         return;
       }
       checkoutRequestId.current = null;
+      sessionStorage.removeItem("terqa_checkout_request_id");
       clear();
       router.push(`/${lang}/orders/${data}?placed=1`);
     } catch {
