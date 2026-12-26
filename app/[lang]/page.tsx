@@ -105,11 +105,8 @@ export default async function Home({
     ["users", ar ? "من نحن" : "About", `/${lang}/about`],
     ["headset", ar ? "خدمة العملاء" : "Customer service", `/${lang}/contact`],
   ];
-  const trust = [
-    ["gift", ar ? "استبدال سهل" : "Easy exchange", ar ? "للقطعة غير المستعملة بتغليفها" : "Unused items in original packaging"],
-    ["truck", ar ? "توصيل لكل سوريا" : "All of Syria", ar ? "عن طريق شركات الشحن" : "Through shipping companies"],
-    ["shield", ar ? "دفع مريح" : "Easy payment", ar ? "عند الاستلام أو شام كاش" : "Cash on delivery or Sham Cash"],
-  ];
+  const trust: string[][] = [];
+
 
   const card = (p: Product) => {
     const price = getEffectivePrice(p);
@@ -208,11 +205,6 @@ export default async function Home({
 
         {!products.length && <p className="lx-empty">{ar ? "المنتجات قريباً.. تابعونا" : "Products coming soon"}</p>}
 
-        <ul className="lx-trust">
-          {trust.map(([icon, title, text]) => (
-            <li key={title}><span className="tq-medal"><Icon name={icon} /></span><span><strong>{title}</strong><small>{text}</small></span></li>
-          ))}
-        </ul>
 
         <Recommendations lang={lang} />
 
