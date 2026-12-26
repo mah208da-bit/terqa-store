@@ -21,14 +21,11 @@ export default async function Customers({
   const q = String(query.q ?? "").trim().toLowerCase();
   const trash = query.view === "trash";
   const { supabase } = await requirePermission(lang, "customers");
-  const [{ data, error }, { data: orders }, { data: hiddenData }, { data: cartData }] = await Promise.all([
-    supabase.from("profiles").select("id, full_name, phone, city, address, created_at").order("created_at", { ascending: false }).limit(1000),
-    supabase.from("orders").select("user_id").is("deleted_at", null).limit(5000),
+  const [{ data, error }, { data: hiddenData }, { data: cartData }] = await Promise.all([
+    supabase.rpc("customer_directory_summary"),
     supabase.from("hidden_customers").select("user_id"),
     supabase.from("carts").select("user_id, items").limit(1000),
   ]);
-  const counts = new Map<string, number>();
-  for (const o of orders ?? []) counts.set(o.user_id, (counts.get(o.user_id) ?? 0) + 1);
   const hidden = new Set((hiddenData ?? []).map((h) => h.user_id));
   const all = (data ?? []).filter((c) => hidden.has(c.id) === trash);
 
@@ -67,7 +64,7 @@ export default async function Customers({
               <strong>{c.full_name || (ar ? "بدون اسم" : "No name")}</strong>
               {c.phone && <span><bdi dir="ltr">{c.phone}</bdi></span>}
               {(c.city || c.address) && <span>{[c.city, c.address].filter(Boolean).join("، ")}</span>}
-              <small>{ar ? "طلباته" : "Orders"}: {counts.get(c.id) ?? 0} · {ar ? "انضم" : "Joined"} {new Date(c.created_at).toLocaleDateString(ar ? "ar-SY-u-nu-latn" : "en-GB", { timeZone: "Asia/Damascus" })}</small>
+              <small>{ar ? "طلباته" : "Orders"}: {Number(c.order_count) || 0} · {ar ? "انضم" : "Joined"} {new Date(c.created_at).toLocaleDateString(ar ? "ar-SY-u-nu-latn" : "en-GB", { timeZone: "Asia/Damascus" })}</small>
               {cartText(c.id) && <span className="tq-incart">🛒 {ar ? "بسلته" : "In cart"}: {cartText(c.id)}</span>}
             </div>
             {c.phone && (
