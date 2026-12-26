@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import ShippingCompaniesManager from "@/components/ShippingCompaniesManager";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { dictionary, isLocale } from "@/lib/dictionary";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminShipping({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const { supabase } = await requireAdmin(lang);
+  const { supabase } = await requirePermission(lang, "shipping");
   const { data } = await supabase
     .from("shipping_companies")
     .select("id, name, phone, tracking_url, notes, is_active")
