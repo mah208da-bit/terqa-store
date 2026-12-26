@@ -2975,48 +2975,49 @@ input:focus-visible {
 .lx-footer > .lx-foot-brand { flex-basis: 100%; }
 
 
-/* Floating premium customer-service shortcut */
+/* Floating customer-service shortcut — compact, premium and unobtrusive */
 .tq-customer-float {
   position: fixed;
   z-index: 80;
-  inset-inline-end: max(18px, env(safe-area-inset-right));
-  bottom: max(22px, env(safe-area-inset-bottom));
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 58px;
-  padding: 7px 17px 7px 8px;
-  border: 1px solid rgba(176, 141, 74, .55);
+  min-height: 60px;
+  padding: 7px 18px 7px 7px;
+  border: 1px solid rgba(176, 141, 74, .48);
   border-radius: 999px;
-  background: rgba(255, 253, 246, .97);
-  color: var(--emerald-deep);
-  box-shadow: 0 8px 28px rgba(8, 47, 37, .18), 0 2px 7px rgba(20, 20, 20, .08);
+  background: #fff;
+  color: #082f25;
+  box-shadow: 0 7px 26px rgba(8, 47, 37, .16), 0 1px 5px rgba(20, 20, 20, .06);
   text-decoration: none;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  animation: tq-customer-arrive .55s ease-out both;
 }
-.tq-customer-float:hover {
+.tq-customer-float:hover,
+.tq-customer-float:focus-visible {
   transform: translateY(-3px);
-  border-color: var(--gold);
-  box-shadow: 0 12px 32px rgba(8, 47, 37, .22);
+  border-color: #b08d4a;
+  box-shadow: 0 12px 30px rgba(8, 47, 37, .2);
 }
 .tq-customer-float-icon {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border: 1px solid rgba(176, 141, 74, .38);
   border-radius: 50%;
-  color: #fffdf6;
-  background: linear-gradient(145deg, #17634d, #082f25);
-  box-shadow: inset 0 0 0 1px rgba(217, 195, 146, .5);
+  color: #0e4a3a;
+  background: linear-gradient(145deg, #fff 0%, #f7f3e8 100%);
+  box-shadow: inset 0 0 0 3px #fff, 0 2px 8px rgba(8, 47, 37, .09);
 }
 .tq-customer-float-icon svg {
-  width: 22px;
-  height: 22px;
+  width: 23px;
+  height: 23px;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -3026,13 +3027,16 @@ input:focus-visible {
   white-space: nowrap;
   letter-spacing: 0;
 }
+@keyframes tq-customer-arrive {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 @media (max-width: 520px) {
   .tq-customer-float {
-    inset-inline-end: 14px;
+    right: max(14px, env(safe-area-inset-right));
     bottom: max(16px, env(safe-area-inset-bottom));
     min-height: 54px;
-    padding-inline-start: 7px;
-    padding-inline-end: 14px;
+    padding: 6px 13px 6px 6px;
     gap: 8px;
   }
   .tq-customer-float-icon {
@@ -3043,5 +3047,5 @@ input:focus-visible {
   .tq-customer-float-label { font-size: .86rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tq-customer-float { transition: none; }
+  .tq-customer-float { transition: none; animation: none; }
 }
