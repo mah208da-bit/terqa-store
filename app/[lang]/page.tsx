@@ -7,7 +7,6 @@ import AddButton from "@/components/home/AddButton";
 import HeaderCounts from "@/components/home/HeaderCounts";
 import HeroSlider from "@/components/home/HeroSlider";
 import Icon from "@/components/home/Icon";
-import Newsletter from "@/components/home/Newsletter";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { getHomeData } from "@/lib/home";
 import { getActiveOffers } from "@/lib/offers";
@@ -72,25 +71,6 @@ export default async function Home({
     && Boolean(settings.reward_announcement_gift?.trim())
     && (!rewardStart || today >= rewardStart)
     && (!rewardEnd || today <= rewardEnd);
-  const contactItems: { key: string; label: string; href: string; icon: string }[] = [];
-  const addContact = (key: string, label: string, value: string, href: string, icon: string) => {
-    if (value.trim() && href.trim()) contactItems.push({ key, label, href, icon });
-  };
-  const isUrl = (value: string) => value.startsWith("http://") || value.startsWith("https://");
-  const whatsapp = settings.contact_whatsapp ?? "";
-  // wa.me needs the international form: 09xxxxxxxx becomes 9639xxxxxxxx.
-  addContact("whatsapp", "WhatsApp", whatsapp, isUrl(whatsapp) ? whatsapp : `https://wa.me/${whatsapp.replace(/[^0-9]/g, "").replace(/^00/, "").replace(/^09/, "9639")}`, "whatsapp");
-  addContact("instagram", "Instagram", settings.contact_instagram ?? "", settings.contact_instagram ?? "", "instagram");
-  addContact("facebook", "Facebook", settings.contact_facebook ?? "", settings.contact_facebook ?? "", "facebook");
-  addContact("email", lang === "ar" ? "البريد الإلكتروني" : "Email", settings.contact_email ?? "", `mailto:${settings.contact_email ?? ""}`, "email");
-  const service = settings.contact_customer_service ?? "";
-  addContact("service", lang === "ar" ? "خدمة العملاء" : "Customer service", service, isUrl(service) ? service : `tel:${service.replace(/\s/g, "")}`, "phone");
-  const mainPhone = settings.contact_main_phone ?? "";
-  addContact("phone", lang === "ar" ? "اتصل بنا" : "Call us", mainPhone, `tel:${mainPhone.replace(/\s/g, "")}`, "phone");
-  (settings.contact_extra_links ?? "").split("\n").map((line) => line.trim()).filter(Boolean).forEach((line, index) => {
-    const [label, url] = line.split("|").map((part) => part.trim());
-    if (label && url && isUrl(url)) addContact(`extra-${index}`, label, url, url, "link");
-  });
   const slides = [
     { kicker: "TERQA · ترقا", title: ar ? "تسوّق بذكاء.. وعِش تجربة فريدة" : "Shop smart, enjoy more", text: ar ? "مع ترقا، الجودة دايماً باختيارك." : "With TERQA, quality is your choice.", cta: ar ? "تسوّق الآن" : "Shop now", href: `/${lang}/search` },
     { kicker: ar ? "لفترة محدودة" : "Limited time", title: ar ? "عروض ترقا" : "TERQA offers", text: maxOff > 0 ? (ar ? `خصم حتى ${maxOff}% على منتجات مختارة.` : `Up to ${maxOff}% off selected items.`) : ar ? "تابع صفحة العروض لتشوف الجديد." : "Watch the offers page.", cta: ar ? "شوف العروض" : "See offers", href: `/${lang}/offers` },
@@ -106,10 +86,10 @@ export default async function Home({
     ["headset", ar ? "خدمة العملاء" : "Customer service", `/${lang}/contact`],
   ];
   const trust = [
+    ["headset", ar ? "تواصل معنا" : "Contact us", ar ? "نحن جاهزون لمساعدتك" : "We are ready to help"],
+    ["truck", ar ? "توصيل لكل سوريا" : "Delivery across Syria", ar ? "عن طريق شركات الشحن" : "Through shipping companies"],
     ["gift", ar ? "استبدال سهل" : "Easy exchange", ar ? "للقطعة غير المستعملة بتغليفها" : "Unused items in original packaging"],
-    ["truck", ar ? "توصيل لكل سوريا" : "All of Syria", ar ? "عن طريق شركات الشحن" : "Through shipping companies"],
     ["shield", ar ? "دفع مريح" : "Easy payment", ar ? "عند الاستلام أو شام كاش" : "Cash on delivery or Sham Cash"],
-    ["headset", ar ? "منساعدك" : "We help", ar ? "تواصل معنا بأي سؤال" : "Contact us any time"],
   ];
 
   const card = (p: Product) => {
@@ -150,10 +130,20 @@ export default async function Home({
         <a href={t.switchHref} lang={ar ? "en" : "ar"}>{t.switchLabel}</a>
       </div>
 
+        <ul className="lx-trust">
+          {trust.map(([icon, title, text], index) => (
+            <li key={title}>
+              <span className="tq-medal"><Icon name={icon} /></span>
+              <span><strong>{title}</strong><small>{text}</small></span>
+              {index === 3 && <a className="lx-trust-contact" href={`/${lang}/contact`} aria-label={ar ? "تواصل معنا بأي سؤال" : "Contact us with any question"}>{ar ? "تواصل معنا" : "Contact us"}</a>}
+            </li>
+          ))}
+        </ul>
+
       <header className="lx-header">
         <a className="lx-logo" href={`/${lang}`} aria-label={t.brand}>
           <StarMark />
-          <span><b>TERQA</b><i>ترقا</i></span>
+          <span><b>TERQĀ</b><i>ترقا</i><small className="lx-brand-tagline">{ar ? "ترقا، تسوّق بهوية سورية" : "TERQA — Shop with a Syrian identity"}</small></span>
         </a>
         <form className="lx-search" role="search" action={`/${lang}/search`}>
           <input type="search" name="q" placeholder={ar ? "ابحث عن المنتج اللي بدك ياه..." : "Search products..."} aria-label={t.search} />
@@ -210,15 +200,6 @@ export default async function Home({
         {!products.length && <p className="lx-empty">{ar ? "المنتجات قريباً.. تابعونا" : "Products coming soon"}</p>}
 
 
-        <ul className="lx-trust">
-          {trust.map(([icon, title, text], index) => (
-            <li key={title}>
-              <span className="tq-medal"><Icon name={icon} /></span>
-              <span><strong>{title}</strong><small>{text}</small></span>
-              {index === 3 && <a className="lx-trust-contact" href={`/${lang}/contact`} aria-label={ar ? "تواصل معنا بأي سؤال" : "Contact us with any question"}>{ar ? "تواصل معنا" : "Contact us"}</a>}
-            </li>
-          ))}
-        </ul>
 
         <Recommendations lang={lang} />
 
@@ -243,35 +224,12 @@ export default async function Home({
 
       <footer className="lx-footer" id="footer">
         <div className="lx-foot-brand">
-          <b>TERQA</b><i>ترقا</i>
+          <b>TERQĀ</b><i>ترقا</i>
           <span className="tq-divider" aria-hidden="true">✦</span>
-          <small>{t.footerNote}</small>
+          <small>{ar ? "ترقا، تسوّق بهوية سورية" : "TERQA — Shop with a Syrian identity"}</small>
         </div>
-        <div>
-          <strong>{ar ? "روابط سريعة" : "Quick links"}</strong>
-          <a href={`/${lang}`}>{ar ? "الرئيسية" : "Home"}</a>
-          <a href={filled.length ? "#categories" : `/${lang}/search`}>{ar ? "التصنيفات" : "Categories"}</a>
-          <a href={`/${lang}/offers`}>{ar ? "العروض" : "Offers"}</a>
-          <a href={`/${lang}/about`}>{ar ? "من نحن" : "About"}</a>
-        </div>
-        <div>
-          <strong>{ar ? "المساعدة" : "Help"}</strong>
-          <a href={`/${lang}/contact`}>{ar ? "خدمة العملاء" : "Customer service"}</a>
-          <a href={`/${lang}/policies`}>{t.policies.link}</a>
-          <a href={`/${lang}/account`}>{ar ? "تتبع طلبي" : "Track my order"}</a>
-          <a href={`/${lang}/points`}>{ar ? "نقاطي ودعوة الأصدقاء" : "Points and invites"}</a>
-        </div>
-        {contactItems.length > 0 && (
-          <div>
-            <strong>{ar ? "تابعنا" : "Follow us"}</strong>
-            {contactItems.map((item) => (
-              <a key={item.key} href={item.href} target={item.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{item.label}</a>
-            ))}
-          </div>
-        )}
-        <Newsletter ar={ar} />
         <p className="lx-copy">© 2026 {t.brand}</p>
-      </footer>
+      </footer>ooter>
     </div>
   );
 }
