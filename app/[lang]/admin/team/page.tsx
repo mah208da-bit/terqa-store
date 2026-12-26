@@ -18,7 +18,7 @@ export default async function AdminTeam({ params }: { params: Promise<{ lang: st
     <main className="admin-wrap">
       <a className="auth-brand" href={`/${lang}/admin`}>{dictionary[lang].admin.back}</a>
       <StaffManager staff={error ? [] : data ?? []} lang={lang} />
-      {error && <p className="auth-msg auth-error">{lang === "ar" ? "يجب تشغيل ملف إعداد صلاحيات الموظفين في قاعدة البيانات أولاً." : "Run the staff access SQL setup before using this page."}</p>}
+      {error && <p className="auth-msg auth-error">{lang === "ar" ? "يجب تشغيل ملف staff_permissions.sql بعد بقية ملفات إعداد قاعدة البيانات أولاً." : "Run supabase/staff_permissions.sql after the other database setup files."}</p>}
     </main>
   );
 }
