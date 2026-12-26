@@ -125,13 +125,6 @@ export default async function Home({
         <a href={t.switchHref} lang={ar ? "en" : "ar"}>{t.switchLabel}</a>
       </div>
 
-        <div className="lx-trust lx-trust-single">
-          <a className="lx-trust-single-link" href={`/${lang}/contact`}>
-            <span className="tq-medal"><Icon name="headset" /></span>
-            <strong>{ar ? "تواصل معنا" : "Contact us"}</strong>
-          </a>
-        </div>
-
       <header className="lx-header">
         <a className="lx-logo" href={`/${lang}`} aria-label={t.brand}>
           <StarMark />
