@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import StockAdjust from "@/components/StockAdjust";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { isLocale } from "@/lib/dictionary";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,7 @@ export default async function Inventory({ params }: { params: Promise<{ lang: st
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const ar = lang === "ar";
-  const { supabase } = await requireAdmin(lang);
+  const { supabase } = await requirePermission(lang, "inventory");
   const [{ data: products }, { data: sales }] = await Promise.all([
     supabase.from("products").select("id, name_ar, name_en, stock, min_stock, is_active"),
     supabase.rpc("sales_last_30_days"),
