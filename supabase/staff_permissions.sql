@@ -502,7 +502,6 @@ create policy "customers and authorized staff read order items" on public.order_
       and (o.user_id = auth.uid()
         or public.has_admin_permission('orders')
         or public.has_admin_permission('order_archive')
-        or public.has_admin_permission('order_trash')
         or public.has_admin_permission('order_trash'))
   ));
 
