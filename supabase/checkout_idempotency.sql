@@ -1,5 +1,6 @@
 -- TERQA checkout idempotency and deterministic inventory locking.
--- Run after all existing migrations, including coupons.sql and staff_permissions.sql.
+-- Run after orders.sql, product_promotions_inventory.sql and coupons.sql, but BEFORE staff_permissions.sql.
+-- staff_permissions.sql remains the final migration so its RLS and storage policies are applied last.
 
 alter table public.orders
   add column if not exists checkout_request_id uuid,
