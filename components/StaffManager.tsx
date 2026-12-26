@@ -78,7 +78,7 @@ export default function StaffManager({ staff, lang }: { staff: StaffMember[]; la
     ? {
         title: "إضافة موظف جديد", name: "اسم الموظف (اختياري)", email: "البريد الإلكتروني",
         add: "إضافة الموظف", adding: "جارٍ الإضافة...", active: "نشط", paused: "موقوف",
-        linked: "حسابه مربوط", pending: "بانتظار إنشاء الحساب", full: "صلاحية إدارية كاملة",
+        linked: "حسابه مربوط", pending: "بانتظار إنشاء الحساب", full: "صلاحية كاملة لأقسام المتجر",
         custom: "صلاحيات مخصصة", choose: "حدد الأقسام التي تسمح لهذا الموظف بإدارتها:",
         save: "حفظ الصلاحيات", saved: "تم حفظ صلاحيات الموظف.", pause: "إيقاف الوصول",
         enable: "إعادة التفعيل", remove: "حذف نهائياً", removing: "جارٍ الحذف...",
@@ -90,7 +90,7 @@ export default function StaffManager({ staff, lang }: { staff: StaffMember[]; la
     : {
         title: "Add a team member", name: "Employee name (optional)", email: "Email address",
         add: "Add employee", adding: "Adding...", active: "Active", paused: "Paused",
-        linked: "Account linked", pending: "Waiting for account signup", full: "Full administrator access",
+        linked: "Account linked", pending: "Waiting for account signup", full: "Full access to store modules",
         custom: "Custom permissions", choose: "Choose the modules this employee may manage:",
         save: "Save permissions", saved: "Employee permissions saved.", pause: "Suspend access",
         enable: "Reactivate", remove: "Delete permanently", removing: "Deleting...",
@@ -163,7 +163,7 @@ export default function StaffManager({ staff, lang }: { staff: StaffMember[]; la
       <header className="staff-manager-hero">
         <span className="admin-eyebrow">TERQA · TEAM ACCESS</span>
         <h2>{labels.team}</h2>
-        <p>{ar ? "أنت وحدك تحدد صلاحية كل موظف، ويمكنك تغييرها أو إيقافها بأي وقت." : "You control each employee's access and can change or revoke it at any time."}</p>
+        <p>{ar ? "أنت وحدك تحدد صلاحية كل موظف، ويمكنك تغييرها أو إيقافها بأي وقت. إدارة الفريق تبقى للمالك فقط." : "You control each employee's access and can change or revoke it. Team management remains owner-only."}</p>
       </header>
 
       <form className="staff-add-form" onSubmit={addStaff}>
