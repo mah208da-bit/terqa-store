@@ -16,8 +16,8 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
     if (value.trim()) items.push({ key, label, value: value.trim(), href });
   };
   const wa = s.contact_whatsapp ?? "";
-  const isUrl = (value: string) => /^https?:\\/\\//i.test(value);
-  const waDigits = wa.replace(/\\D/g, "").replace(/^00/, "").replace(/^09/, "9639");
+  const isUrl = (value: string) => value.startsWith("http://") || value.startsWith("https://");
+  const waDigits = wa.replace(/[^0-9]/g, "").replace(/^00/, "").replace(/^09/, "9639");
   add("whatsapp", "WhatsApp", wa, isUrl(wa) ? wa : `https://wa.me/${waDigits}`);
   add("facebook", "Facebook", s.contact_facebook ?? "", s.contact_facebook ?? "");
   const instagram = s.contact_instagram?.trim() || "https://www.instagram.com/terqa_sy/";
@@ -44,7 +44,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
           <article className="account-stat-card" key={item.key}>
             <span className="account-stat-label">{item.label}</span>
             <strong style={{ fontSize: "1.1rem" }}>{item.value}</strong>
-            <a className="account-track-button" href={item.href} target={/^https?:\\/\\//i.test(item.href) ? "_blank" : undefined} rel={/^https?:\\/\\//i.test(item.href) ? "noreferrer" : undefined}>
+            <a className="account-track-button" href={item.href} target={item.href.startsWith("http://") || item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("http://") || item.href.startsWith("https://") ? "noreferrer" : undefined}>
               {ar ? "تواصل الآن" : "Contact now"}
             </a>
           </article>
