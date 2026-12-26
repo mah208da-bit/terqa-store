@@ -13,8 +13,8 @@ permissions:
   contents: read
 
 jobs:
-  typecheck:
-    name: TypeScript validation
+  quality:
+    name: TypeScript and production build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -28,3 +28,8 @@ jobs:
         run: npm ci
       - name: Check TypeScript
         run: npx tsc --noEmit
+      - name: Build production app
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
