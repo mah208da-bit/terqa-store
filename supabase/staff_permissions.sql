@@ -375,3 +375,10 @@ drop trigger if exists products_staff_column_guard on public.products;
 create trigger products_staff_column_guard
   before update on public.products
   for each row execute function public.guard_staff_product_columns();
+
+
+-- An employee may read only their own access record so the admin entry route
+-- can send them to the first module they are allowed to use.
+drop policy if exists "staff read own access" on public.staff_members;
+create policy "staff read own access" on public.staff_members
+  for select to authenticated using (user_id = auth.uid());
