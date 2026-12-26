@@ -405,13 +405,18 @@ create trigger orders_payment_status_guard
 
 -- Restrict direct product updates by module: offers staff can change discount fields only.
 create or replace function public.guard_staff_product_columns()
-returns trigger language plpgsql security definer set search_path = public as $$
+returns trigger language plpgsql security invoker set search_path = public as $$
 declare
   v_old jsonb := to_jsonb(old);
   v_new jsonb := to_jsonb(new);
   v_key text;
   v_allowed text[] := array[]::text[];
 begin
+  -- Invoker on purpose: checkout, restock and inventory functions run as the
+  -- owner and must pass. Only direct client updates are restricted.
+  if current_user not in ('authenticated', 'anon') then
+    return new;
+  end if;
   if public.is_admin() or public.has_admin_permission('products') then
     return new;
   end if;
