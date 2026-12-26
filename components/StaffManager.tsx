@@ -18,7 +18,6 @@ const MODULES = [
   ["carts", "السلات المتروكة", "Abandoned carts"],
   ["subscribers", "مشتركو النشرة", "Newsletter subscribers"],
   ["settings", "إعدادات المتجر", "Store settings"],
-  ["team", "إدارة الفريق", "Team management"],
 ] as const;
 
 type PermissionKey = typeof MODULES[number][0];
