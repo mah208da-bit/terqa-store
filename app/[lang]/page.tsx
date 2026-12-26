@@ -109,7 +109,6 @@ export default async function Home({
     ["gift", ar ? "استبدال سهل" : "Easy exchange", ar ? "للقطعة غير المستعملة بتغليفها" : "Unused items in original packaging"],
     ["truck", ar ? "توصيل لكل سوريا" : "All of Syria", ar ? "عن طريق شركات الشحن" : "Through shipping companies"],
     ["shield", ar ? "دفع مريح" : "Easy payment", ar ? "عند الاستلام أو شام كاش" : "Cash on delivery or Sham Cash"],
-    ["headset", ar ? "منساعدك" : "We help", ar ? "تواصل معنا بأي سؤال" : "Contact us any time"],
   ];
 
   const card = (p: Product) => {
