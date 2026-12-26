@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import SiteHeader from "@/components/SiteHeader";
 import AccountProfileForm from "@/components/AccountProfileForm";
 import HideOrderButton from "@/components/HideOrderButton";
 import Icon from "@/components/home/Icon";
@@ -52,10 +53,11 @@ export default async function Account({
   const steps = ["pending", "confirmed", "shipped", "in_transit", "delivered"];
 
   return (
-    <main className="account-page">
+    <main className="account-page tq-shop">
+      <SiteHeader lang={lang} />
       <header className="account-hero">
         <a className="auth-brand" href={`/${lang}`}>{dictionary[lang].brand}</a>
-        <span className="account-eyebrow">TERQA · PERSONAL SPACE</span>
+        <span className="account-eyebrow">{ar ? "ترقا · مساحتك الشخصية" : "TERQA · PERSONAL SPACE"}</span>
         <h1>{a.accountTitle}</h1>
         <p>{a.welcome}، {profile?.full_name || user.email}</p>
         <p><a className="btn btn-line-dark" href={`/${lang}/points`}>{ar ? "الانتقال إلى نقاطي" : "Go to my points"}</a></p>

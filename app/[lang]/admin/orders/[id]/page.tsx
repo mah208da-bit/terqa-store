@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import MoveOrderToTrashButton from "@/components/MoveOrderToTrashButton";
 import OrderShippingForm from "@/components/OrderShippingForm";
 import OrderStatusSelect from "@/components/OrderStatusSelect";
-import { requireOrderManager } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { formatPrice } from "@/lib/format";
 import { orderCode } from "@/lib/orderCode";
@@ -14,7 +14,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ lang: s
   if (!isLocale(lang)) notFound();
   const ar = lang === "ar";
   const t = dictionary[lang].orders;
-  const { supabase } = await requireOrderManager(lang);
+  const { supabase } = await requirePermission(lang, "orders");
   const [{ data: o }, { data: companies }] = await Promise.all([
     supabase.from("orders").select("*, order_items(product_name, quantity)").eq("id", id).is("deleted_at", null).maybeSingle(),
     supabase.from("shipping_companies").select("id, name, phone, tracking_url").eq("is_active", true).order("name"),

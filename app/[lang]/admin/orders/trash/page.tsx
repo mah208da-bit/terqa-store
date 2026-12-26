@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import OrderTrashActions from "@/components/OrderTrashActions";
-import { requireOrderManager } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { formatPrice } from "@/lib/format";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminOrderTrash({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const { supabase, user } = await requireOrderManager(lang);
+  const { supabase, user } = await requirePermission(lang, "order_trash");
   const [{ data: orders }, { data: profile }] = await Promise.all([
     supabase.from("orders")
       .select("id, total, currency, created_at, shipping_name, shipping_phone, deleted_at")

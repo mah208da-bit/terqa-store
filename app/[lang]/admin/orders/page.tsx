@@ -21,7 +21,7 @@ export default async function AdminOrders({
   const t = dictionary[lang].orders;
   const { supabase } = await requireOrderManager(lang);
 
-  const [{ data }, { data: companyData }] = await Promise.all([
+  const [{ data }, { data: companyData }, { data: canTrash }] = await Promise.all([
     supabase
       .from("orders")
       .select(
@@ -36,6 +36,7 @@ export default async function AdminOrders({
       .select("id, name, phone, tracking_url")
       .eq("is_active", true)
       .order("name"),
+    supabase.rpc("has_admin_permission", { p_permission: "order_trash" }),
   ]);
   const orders = data ?? [];
   const companies = (companyData ?? []) as Company[];
@@ -108,7 +109,7 @@ export default async function AdminOrders({
                 errorLabel={t.error}
               />
               <a className="tq-label-link" href={`/${lang}/admin/orders/${o.id}/label`}>{lang === "ar" ? "🖨 ملصق" : "🖨 Label"}</a>
-              <MoveOrderToTrashButton orderId={o.id} lang={lang} />
+              {canTrash && <MoveOrderToTrashButton orderId={o.id} lang={lang} />}
               <OrderShippingForm
                 orderId={o.id}
                 lang={lang}

@@ -16,9 +16,12 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
     if (value.trim()) items.push({ key, label, value: value.trim(), href });
   };
   const wa = s.contact_whatsapp ?? "";
-  add("whatsapp", "WhatsApp", wa, wa.startsWith("http") ? wa : `https://wa.me/${wa.replace(/[^0-9]/g, "")}`);
+  const isUrl = (value: string) => value.startsWith("http://") || value.startsWith("https://");
+  const waDigits = wa.replace(/[^0-9]/g, "").replace(/^00/, "").replace(/^09/, "9639");
+  add("whatsapp", "WhatsApp", wa, isUrl(wa) ? wa : `https://wa.me/${waDigits}`);
   add("facebook", "Facebook", s.contact_facebook ?? "", s.contact_facebook ?? "");
-  add("instagram", "Instagram", s.contact_instagram ?? "", s.contact_instagram ?? "");
+  const instagram = s.contact_instagram?.trim() || "https://www.instagram.com/terqa_sy/";
+  add("instagram", "Instagram", instagram, instagram);
   add("email", ar ? "البريد الإلكتروني" : "Email", s.contact_email ?? "", `mailto:${s.contact_email ?? ""}`);
   add("service", ar ? "خدمة العملاء" : "Customer service", s.contact_customer_service ?? "", s.contact_customer_service?.startsWith("http") ? s.contact_customer_service : `tel:${(s.contact_customer_service ?? "").replace(/\s/g, "")}`);
   add("phone", ar ? "رقم التواصل الرئيسي" : "Main phone", s.contact_main_phone ?? "", `tel:${(s.contact_main_phone ?? "").replace(/\s/g, "")}`);
@@ -41,7 +44,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
           <article className="account-stat-card" key={item.key}>
             <span className="account-stat-label">{item.label}</span>
             <strong style={{ fontSize: "1.1rem" }}>{item.value}</strong>
-            <a className="account-track-button" href={item.href} target="_blank" rel="noreferrer">
+            <a className="account-track-button" href={item.href} target={item.href.startsWith("http://") || item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("http://") || item.href.startsWith("https://") ? "noreferrer" : undefined}>
               {ar ? "تواصل الآن" : "Contact now"}
             </a>
           </article>

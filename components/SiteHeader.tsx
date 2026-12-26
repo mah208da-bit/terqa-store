@@ -8,7 +8,6 @@ export default function SiteHeader({ lang }: { lang: "ar" | "en" }) {
     ["home", ar ? "الرئيسية" : "Home", `/${lang}`],
     ["tag", ar ? "العروض" : "Offers", `/${lang}/offers`],
     ["users", ar ? "من نحن" : "About", `/${lang}/about`],
-    ["headset", ar ? "خدمة العملاء" : "Customer service", `/${lang}/contact`],
   ];
   return (
     <div className="tq-top">

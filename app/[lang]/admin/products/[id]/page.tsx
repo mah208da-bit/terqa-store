@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import ProductForm from "@/components/ProductForm";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import type { Product } from "@/lib/products";
 
@@ -14,7 +14,7 @@ export default async function EditProduct({
   const { lang, id } = await params;
   if (!isLocale(lang)) notFound();
   const t = dictionary[lang].admin;
-  const { supabase } = await requireAdmin(lang);
+  const { supabase } = await requirePermission(lang, "products");
 
   const { data: row } = await supabase
     .from("products")

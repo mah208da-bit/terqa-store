@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { isLocale } from "@/lib/dictionary";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ export default async function AbandonedCarts({ params }: { params: Promise<{ lan
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const ar = lang === "ar";
-  const { supabase } = await requireAdmin(lang);
+  const { supabase } = await requirePermission(lang, "carts");
   const { data } = await supabase
     .from("carts")
     .select("user_id, items, updated_at, profiles(full_name, phone)")

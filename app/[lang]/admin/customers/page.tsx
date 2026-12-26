@@ -1,11 +1,21 @@
 import { notFound } from "next/navigation";
 import CustomerTrashButton from "@/components/CustomerTrashButton";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { isLocale } from "@/lib/dictionary";
 
 export const dynamic = "force-dynamic";
 
 const waNumber = (phone: string) => phone.replace(/[^0-9]/g, "").replace(/^00/, "").replace(/^09/, "9639");
+
+type CustomerRow = {
+  id: string;
+  full_name: string | null;
+  phone: string | null;
+  city: string | null;
+  address: string | null;
+  created_at: string;
+  order_count: number | string;
+};
 
 export default async function Customers({
   params,
@@ -20,17 +30,15 @@ export default async function Customers({
   const query = await searchParams;
   const q = String(query.q ?? "").trim().toLowerCase();
   const trash = query.view === "trash";
-  const { supabase } = await requireAdmin(lang);
-  const [{ data, error }, { data: orders }, { data: hiddenData }, { data: cartData }] = await Promise.all([
-    supabase.from("profiles").select("id, full_name, phone, city, address, created_at").order("created_at", { ascending: false }).limit(1000),
-    supabase.from("orders").select("user_id").is("deleted_at", null).limit(5000),
+  const { supabase } = await requirePermission(lang, "customers");
+  const [{ data, error }, { data: hiddenData }, { data: cartData }] = await Promise.all([
+    supabase.rpc("customer_directory_summary"),
     supabase.from("hidden_customers").select("user_id"),
     supabase.from("carts").select("user_id, items").limit(1000),
   ]);
-  const counts = new Map<string, number>();
-  for (const o of orders ?? []) counts.set(o.user_id, (counts.get(o.user_id) ?? 0) + 1);
+  const customerRows = (data ?? []) as CustomerRow[];
   const hidden = new Set((hiddenData ?? []).map((h) => h.user_id));
-  const all = (data ?? []).filter((c) => hidden.has(c.id) === trash);
+  const all = customerRows.filter((c) => hidden.has(c.id) === trash);
 
   // What each customer has in their shopping cart right now.
   const carts = new Map((cartData ?? []).map((c) => [c.user_id, c.items as { id: string; quantity: number }[]]));
@@ -67,7 +75,7 @@ export default async function Customers({
               <strong>{c.full_name || (ar ? "بدون اسم" : "No name")}</strong>
               {c.phone && <span><bdi dir="ltr">{c.phone}</bdi></span>}
               {(c.city || c.address) && <span>{[c.city, c.address].filter(Boolean).join("، ")}</span>}
-              <small>{ar ? "طلباته" : "Orders"}: {counts.get(c.id) ?? 0} · {ar ? "انضم" : "Joined"} {new Date(c.created_at).toLocaleDateString(ar ? "ar-SY-u-nu-latn" : "en-GB", { timeZone: "Asia/Damascus" })}</small>
+              <small>{ar ? "طلباته" : "Orders"}: {Number(c.order_count) || 0} · {ar ? "انضم" : "Joined"} {new Date(c.created_at).toLocaleDateString(ar ? "ar-SY-u-nu-latn" : "en-GB", { timeZone: "Asia/Damascus" })}</small>
               {cartText(c.id) && <span className="tq-incart">🛒 {ar ? "بسلته" : "In cart"}: {cartText(c.id)}</span>}
             </div>
             {c.phone && (

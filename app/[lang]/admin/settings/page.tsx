@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import SettingsForm from "@/components/SettingsForm";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { getSettings } from "@/lib/settings";
 
@@ -14,7 +14,7 @@ export default async function AdminSettings({
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = dictionary[lang].settings;
-  const { supabase } = await requireAdmin(lang);
+  const { supabase } = await requirePermission(lang, "settings");
   const settings = await getSettings(supabase);
   return (
     <main className="admin-wrap">
