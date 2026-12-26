@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import OffersManager, { type OfferRow } from "@/components/OffersManager";
-import { requireAdmin } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { isLocale } from "@/lib/dictionary";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminOffers({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const { supabase } = await requireAdmin(lang);
+  const { supabase } = await requirePermission(lang, "offers");
   const { data } = await supabase
     .from("products")
     .select("id, name_ar, name_en, price, currency, discount_type, discount_value, discount_starts_on, discount_ends_on")
