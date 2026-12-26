@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import MoveOrderToTrashButton from "@/components/MoveOrderToTrashButton";
 import OrderStatusSelect from "@/components/OrderStatusSelect";
-import { requireOrderManager } from "@/lib/admin";
+import { requirePermission } from "@/lib/admin";
 import { dictionary, isLocale } from "@/lib/dictionary";
 import { formatPrice } from "@/lib/format";
 
@@ -13,7 +13,7 @@ export default async function AdminOrderArchive({ params }: { params: Promise<{ 
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = dictionary[lang].orders;
-  const { supabase } = await requireOrderManager(lang);
+  const { supabase } = await requirePermission(lang, "order_archive");
   const { data } = await supabase
     .from("orders")
     .select("id, status, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, notes, order_items(product_name, quantity, free_shipping)")
