@@ -7,6 +7,16 @@ export const dynamic = "force-dynamic";
 
 const waNumber = (phone: string) => phone.replace(/[^0-9]/g, "").replace(/^00/, "").replace(/^09/, "9639");
 
+type CustomerRow = {
+  id: string;
+  full_name: string | null;
+  phone: string | null;
+  city: string | null;
+  address: string | null;
+  created_at: string;
+  order_count: number | string;
+};
+
 export default async function Customers({
   params,
   searchParams,
@@ -26,8 +36,9 @@ export default async function Customers({
     supabase.from("hidden_customers").select("user_id"),
     supabase.from("carts").select("user_id, items").limit(1000),
   ]);
+  const customerRows = (data ?? []) as CustomerRow[];
   const hidden = new Set((hiddenData ?? []).map((h) => h.user_id));
-  const all = (data ?? []).filter((c) => hidden.has(c.id) === trash);
+  const all = customerRows.filter((c) => hidden.has(c.id) === trash);
 
   // What each customer has in their shopping cart right now.
   const carts = new Map((cartData ?? []).map((c) => [c.user_id, c.items as { id: string; quantity: number }[]]));
