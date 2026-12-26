@@ -85,12 +85,7 @@ export default async function Home({
     ["users", ar ? "من نحن" : "About", `/${lang}/about`],
     ["headset", ar ? "خدمة العملاء" : "Customer service", `/${lang}/contact`],
   ];
-  const trust = [
-    ["headset", ar ? "تواصل معنا" : "Contact us", ar ? "نحن جاهزون لمساعدتك" : "We are ready to help"],
-    ["truck", ar ? "توصيل لكل سوريا" : "Delivery across Syria", ar ? "عن طريق شركات الشحن" : "Through shipping companies"],
-    ["gift", ar ? "استبدال سهل" : "Easy exchange", ar ? "للقطعة غير المستعملة بتغليفها" : "Unused items in original packaging"],
-    ["shield", ar ? "دفع مريح" : "Easy payment", ar ? "عند الاستلام أو شام كاش" : "Cash on delivery or Sham Cash"],
-  ];
+  const trust = [["headset", ar ? "تواصل معنا" : "Contact us"]];
 
   const card = (p: Product) => {
     const price = getEffectivePrice(p);
@@ -130,15 +125,12 @@ export default async function Home({
         <a href={t.switchHref} lang={ar ? "en" : "ar"}>{t.switchLabel}</a>
       </div>
 
-        <ul className="lx-trust">
-          {trust.map(([icon, title, text], index) => (
-            <li key={title}>
-              <span className="tq-medal"><Icon name={icon} /></span>
-              <span><strong>{title}</strong><small>{text}</small></span>
-              {index === 0 && <a className="lx-trust-contact" href={`/${lang}/contact`} aria-label={ar ? "تواصل معنا بأي سؤال" : "Contact us with any question"}>{ar ? "تواصل معنا" : "Contact us"}</a>}
-            </li>
-          ))}
-        </ul>
+        <div className="lx-trust lx-trust-single">
+          <a className="lx-trust-single-link" href={`/${lang}/contact`}>
+            <span className="tq-medal"><Icon name="headset" /></span>
+            <strong>{ar ? "تواصل معنا" : "Contact us"}</strong>
+          </a>
+        </div>
 
       <header className="lx-header">
         <a className="lx-logo" href={`/${lang}`} aria-label={t.brand}>
@@ -223,11 +215,6 @@ export default async function Home({
       </main>
 
       <footer className="lx-footer" id="footer">
-        <div className="lx-foot-brand">
-          <b>TERQĀ</b><i>ترقا</i>
-          <span className="tq-divider" aria-hidden="true">✦</span>
-          <small>{ar ? "ترقا، تسوّق بهوية سورية" : "TERQA — Shop with a Syrian identity"}</small>
-        </div>
         <p className="lx-copy">© 2026 {t.brand}</p>
       </footer>
     </div>
