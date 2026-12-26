@@ -60,7 +60,7 @@ export default async function Home({
   // مربع القسم بيظهر بس إذا فيه منتج
   const filled = categories.filter((c) => products.some((p) => p.category_id === c.id));
   const maxOff = Math.max(0, ...offers.map((p) => (p.price > 0 ? Math.round(((p.price - getEffectivePrice(p)) / p.price) * 100) : 0)));
-  const newSince = Date.now() - 14 * 86400000;
+  const newSince = Date.now() - 24 * 60 * 60 * 1000;
   const settings = await getSettings(await createClient());
   const today = new Date().toISOString().slice(0, 10);
   const rewardPoints = Number(settings.reward_announcement_points ?? 0);
