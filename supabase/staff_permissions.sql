@@ -186,13 +186,12 @@ create policy "customers and authorized staff read order items" on public.order_
 
 -- Product promotions are a separate module from core product catalogue access.
 drop policy if exists "authorized staff manage products" on public.products;
-create policy "authorized staff manage products" on public.products
-  for all using (
-    public.has_admin_permission('products') or public.has_admin_permission('offers')
-  )
-  with check (
-    public.has_admin_permission('products') or public.has_admin_permission('offers')
-  );
+create policy "product managers manage products" on public.products
+  for all using (public.has_admin_permission('products'))
+  with check (public.has_admin_permission('products'));
+create policy "offers managers update products" on public.products
+  for update using (public.has_admin_permission('offers'))
+  with check (public.has_admin_permission('offers'));
 
 -- Existing SECURITY DEFINER admin functions must enforce the same module permissions.
 create or replace function public.adjust_stock(p_product uuid, p_delta integer)
@@ -338,3 +337,41 @@ create policy "authorized staff update product images" on storage.objects
   with check (bucket_id = 'products' and public.has_admin_permission('products'));
 create policy "authorized staff delete product images" on storage.objects
   for delete using (bucket_id = 'products' and public.has_admin_permission('products'));
+
+
+-- Restrict direct product updates by module: offers staff can change discount fields only.
+create or replace function public.guard_staff_product_columns()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  v_old jsonb := to_jsonb(old);
+  v_new jsonb := to_jsonb(new);
+  v_key text;
+  v_allowed text[] := array[]::text[];
+begin
+  if public.is_admin() or public.has_admin_permission('products') then
+    return new;
+  end if;
+  if public.has_admin_permission('offers') then
+    v_allowed := v_allowed || array[
+      'discount_type','discount_value','discount_starts_on','discount_ends_on'
+    ];
+  end if;
+  if public.has_admin_permission('inventory') then
+    v_allowed := v_allowed || array['stock','min_stock'];
+  end if;
+  if cardinality(v_allowed) = 0 then raise exception 'not_authorized'; end if;
+
+  for v_key in select key from jsonb_each(v_new) loop
+    if (v_new -> v_key) is distinct from (v_old -> v_key)
+       and not (v_key = any(v_allowed)) then
+      raise exception 'not_authorized_product_field';
+    end if;
+  end loop;
+  return new;
+end;
+$$;
+
+drop trigger if exists products_staff_column_guard on public.products;
+create trigger products_staff_column_guard
+  before update on public.products
+  for each row execute function public.guard_staff_product_columns();
