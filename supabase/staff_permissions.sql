@@ -6,6 +6,13 @@ alter table public.staff_members
   add column if not exists full_access boolean not null default false,
   add column if not exists permissions jsonb not null default '{}'::jsonb;
 
+-- Preserve the existing orders-only access of current staff when migrating.
+update public.staff_members
+   set permissions = jsonb_build_object('orders', true)
+ where can_manage_orders = true
+   and full_access = false
+   and permissions = '{}'::jsonb;
+
 alter table public.staff_members
   drop constraint if exists staff_members_permissions_object_check,
   add constraint staff_members_permissions_object_check
