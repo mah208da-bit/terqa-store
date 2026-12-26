@@ -27,7 +27,9 @@ returns boolean language sql stable security definer set search_path = public as
   );
 $$;
 revoke all on function public.has_admin_permission(text) from public, anon;
-grant execute on function public.has_admin_permission(text) to authenticated;
+-- Public catalogue/settings RLS policies also call this helper; anonymous users
+-- receive only a false result because they have no authenticated user/staff row.
+grant execute on function public.has_admin_permission(text) to anon, authenticated;
 
 create or replace function public.can_manage_orders()
 returns boolean language sql stable security definer set search_path = public as $$
