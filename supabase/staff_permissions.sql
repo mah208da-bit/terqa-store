@@ -411,3 +411,43 @@ create trigger products_staff_column_guard
 drop policy if exists "staff read own access" on public.staff_members;
 create policy "staff read own access" on public.staff_members
   for select to authenticated using (user_id = auth.uid());
+
+
+-- Customer support and cart follow-up screens need read-only product/order context.
+drop policy if exists "customers and authorized staff read orders" on public.orders;
+create policy "customers and authorized staff read orders" on public.orders
+  for select using (
+    user_id = auth.uid()
+    or public.has_admin_permission('orders')
+    or public.has_admin_permission('order_archive')
+    or public.has_admin_permission('order_trash')
+    or public.has_admin_permission('customers')
+  );
+
+drop policy if exists "customers and authorized staff read order items" on public.order_items;
+create policy "customers and authorized staff read order items" on public.order_items
+  for select using (exists (
+    select 1 from public.orders o where o.id = order_id
+      and (o.user_id = auth.uid()
+        or public.has_admin_permission('orders')
+        or public.has_admin_permission('order_archive')
+        or public.has_admin_permission('order_trash')
+        or public.has_admin_permission('customers'))
+  ));
+
+drop policy if exists "authorized staff read carts" on public.carts;
+create policy "authorized staff read carts" on public.carts
+  for select to authenticated using (
+    public.has_admin_permission('carts') or public.has_admin_permission('customers')
+  );
+
+drop policy if exists "public and authorized staff read products" on public.products;
+create policy "public and authorized staff read products" on public.products
+  for select using (
+    is_active
+    or public.has_admin_permission('products')
+    or public.has_admin_permission('inventory')
+    or public.has_admin_permission('offers')
+    or public.has_admin_permission('carts')
+    or public.has_admin_permission('customers')
+  );
