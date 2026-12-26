@@ -35,6 +35,7 @@ export default async function OrderPage({
       "id, coupon_code, discount_amount, status, payment_method, payment_status, payment_reference, total, currency, created_at, shipping_name, shipping_phone, shipping_city, shipping_address, shipping_company_name, shipping_company_phone, shipping_tracking_url, shipping_tracking_number, shipping_expected_date, shipping_note, order_items(product_name, unit_price, quantity, free_shipping)",
     )
     .eq("id", id)
+    .eq("user_id", user.id)
     .maybeSingle();
   if (!order) notFound();
 
