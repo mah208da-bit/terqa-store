@@ -2973,3 +2973,75 @@ input:focus-visible {
 .lx-trust { margin-top: 8px; }
 .lx-footer { padding-top: 24px; }
 .lx-footer > .lx-foot-brand { flex-basis: 100%; }
+
+
+/* Floating premium customer-service shortcut */
+.tq-customer-float {
+  position: fixed;
+  z-index: 80;
+  inset-inline-end: max(18px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 7px 17px 7px 8px;
+  border: 1px solid rgba(176, 141, 74, .55);
+  border-radius: 999px;
+  background: rgba(255, 253, 246, .97);
+  color: var(--emerald-deep);
+  box-shadow: 0 8px 28px rgba(8, 47, 37, .18), 0 2px 7px rgba(20, 20, 20, .08);
+  text-decoration: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.tq-customer-float:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+  box-shadow: 0 12px 32px rgba(8, 47, 37, .22);
+}
+.tq-customer-float-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 50%;
+  color: #fffdf6;
+  background: linear-gradient(145deg, #17634d, #082f25);
+  box-shadow: inset 0 0 0 1px rgba(217, 195, 146, .5);
+}
+.tq-customer-float-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tq-customer-float-label {
+  font-size: .92rem;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+@media (max-width: 520px) {
+  .tq-customer-float {
+    inset-inline-end: 14px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    min-height: 54px;
+    padding-inline-start: 7px;
+    padding-inline-end: 14px;
+    gap: 8px;
+  }
+  .tq-customer-float-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+  .tq-customer-float-label { font-size: .86rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tq-customer-float { transition: none; }
+}
