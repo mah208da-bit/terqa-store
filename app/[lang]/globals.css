@@ -2959,3 +2959,17 @@ input:focus-visible {
   .lx-trust strong { font-size: .8rem; }
   .lx-trust small, .lx-trust-contact { font-size: .67rem; }
 }
+
+/* TERQA brand line and top-positioned benefits */
+.lx-logo .lx-brand-tagline {
+  margin-top: 3px;
+  color: var(--gold-soft);
+  font-size: .68rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-align: center;
+}
+.lx-trust { margin-top: 8px; }
+.lx-footer { padding-top: 24px; }
+.lx-footer > .lx-foot-brand { flex-basis: 100%; }
