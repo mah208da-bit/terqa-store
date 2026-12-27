@@ -12,6 +12,8 @@ export type Product = {
   currency: string;
   stock: number;
   image_url: string | null;
+  extra_images?: string[] | null;
+  video_url?: string | null;
   is_active: boolean;
   category_id: string | null;
   free_shipping: boolean;
@@ -81,7 +83,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     if (!supabase) return null;
     const { data, error } = await supabase
       .from("products")
-      .select(COLUMNS)
+      .select(`${COLUMNS}, extra_images, video_url`)
       .eq("slug", slug)
       .eq("is_active", true)
       .maybeSingle();

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Product } from "@/lib/products";
+import ProductMediaInput, { shrinkImage, type ImageItem, type VideoItem } from "@/components/ProductMediaInput";
 
 type Strings = Record<string, string>;
 type Category = { id: string; name: string };
@@ -43,7 +44,12 @@ export default function ProductForm({
   const [categoryId, setCategoryId] = useState(product?.category_id ?? "");
   const [freeShip, setFreeShip] = useState(product?.free_shipping ?? false);
   const [active, setActive] = useState(product?.is_active ?? true);
-  const [file, setFile] = useState<File | null>(null);
+  const [images, setImages] = useState<ImageItem[]>(
+    [product?.image_url, ...(product?.extra_images ?? [])]
+      .filter((u): u is string => !!u)
+      .map((url) => ({ key: url, url })),
+  );
+  const [video, setVideo] = useState<VideoItem>(product?.video_url ? { url: product.video_url } : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -53,17 +59,37 @@ export default function ProductForm({
     setError("");
     try {
       const supabase = createClient();
-      let imageUrl = product?.image_url ?? null;
-
-      if (file) {
-        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+      // الملفات الجديدة بترتفع، والمرفوعة من قبل بتضل متل ما هي
+      const upload = async (file: File, ext: string) => {
         const path = `${crypto.randomUUID()}.${ext}`;
         const { error: upErr } = await supabase.storage
           .from("products")
           .upload(path, file, { contentType: file.type });
         if (upErr) throw upErr;
-        imageUrl = supabase.storage.from("products").getPublicUrl(path).data
-          .publicUrl;
+        return supabase.storage.from("products").getPublicUrl(path).data.publicUrl;
+      };
+      const extOf = (file: File, fallback: string) =>
+        (file.name.split(".").pop() || fallback).toLowerCase();
+
+      const imageUrls: string[] = [];
+      const savedImages = [...images];
+      for (let n = 0; n < savedImages.length; n++) {
+        const item = savedImages[n];
+        if (!item.file) {
+          imageUrls.push(item.url);
+          continue;
+        }
+        const small = await shrinkImage(item.file);
+        const url = await upload(small, extOf(small, "jpg"));
+        imageUrls.push(url);
+        // إذا فشل شي بعدين، ما منرجع نرفع اللي انرفع
+        savedImages[n] = { key: item.key, url };
+        setImages([...savedImages]);
+      }
+      let videoUrl = video?.url ?? null;
+      if (video?.file) {
+        videoUrl = await upload(video.file, extOf(video.file, "mp4"));
+        setVideo({ url: videoUrl });
       }
 
       const row = {
@@ -82,7 +108,9 @@ export default function ProductForm({
         category_id: categoryId || null,
         is_active: active,
         free_shipping: freeShip,
-        image_url: imageUrl,
+        image_url: imageUrls[0] ?? null,
+        extra_images: imageUrls.slice(1),
+        video_url: videoUrl,
       };
 
       const { error: dbErr } = product
@@ -199,15 +227,7 @@ export default function ProductForm({
           ))}
         </select>
       </label>
-      <label>
-        <span>{t.image}</span>
-        {product?.image_url && !file && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="admin-thumb" src={product.image_url} alt="" />
-        )}
-        <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-        <small>{t.imageHelp}</small>
-      </label>
+      <ProductMediaInput ar={lang === "ar"} images={images} setImages={setImages} video={video} setVideo={setVideo} />
       <label className="admin-check">
         <input type="checkbox" checked={freeShip} onChange={(e) => setFreeShip(e.target.checked)} />
         <span>{t.freeShipping}</span>

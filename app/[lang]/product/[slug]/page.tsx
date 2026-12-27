@@ -1,6 +1,7 @@
 import SiteHeader from "@/components/SiteHeader";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import ProductGallery from "@/components/ProductGallery";
 import AddToCartButton from "@/components/AddToCartButton";
 import FavoriteButton from "@/components/FavoriteButton";
 import Countdown from "@/components/Countdown";
@@ -64,7 +65,7 @@ export default async function ProductPage({
     "@type": "Product",
     name: productName(p, lang),
     description: productDescription(p, lang) || undefined,
-    image: p.image_url ? [p.image_url] : undefined,
+    image: p.image_url ? [p.image_url, ...(p.extra_images ?? [])] : undefined,
     offers: {
       "@type": "Offer",
       price: salePrice,
@@ -82,12 +83,13 @@ export default async function ProductPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <div className="product-detail product-detail-premium">
-        {p.image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="product-photo" src={p.image_url} alt={productName(p, lang)} />
-        ) : (
-          <div className="product-photo img-1" aria-hidden="true" />
-        )}
+        <ProductGallery
+          key={p.id}
+          ar={lang === "ar"}
+          alt={productName(p, lang)}
+          images={[p.image_url, ...(p.extra_images ?? [])].filter((u): u is string => !!u)}
+          video={p.video_url ?? null}
+        />
         <div className="product-info-panel">
           <span className="product-detail-kicker">{lang === "ar" ? "ترقا · اختير بعناية" : "TERQA · SELECTED FOR YOU"}</span>
           <h1>{productName(p, lang)}</h1>
